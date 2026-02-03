@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "bunx convex deploy --cmd 'bun run build'",
+  "buildCommand": "bunx convex deploy --cmd-url-env-var-name PUBLIC_CONVEX_URL --cmd 'bun run build'",
   "installCommand": "bun install",
   "framework": "sveltekit"
 }
