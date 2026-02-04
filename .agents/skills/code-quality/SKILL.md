@@ -96,6 +96,23 @@ Examples:
 - **No proposed solutions** - Solutions come during research when the issue is picked up
 - **No code examples** - Keep issues focused on the problem, not implementation details
 
+## CI Workflows
+
+Projects should have two GitHub Actions workflows in `.github/workflows/`:
+
+### Lint Workflow
+
+- Triggers on PRs and pushes to main
+- Uses `oven-sh/setup-bun` for bun
+- Runs `bun install`, `bun run lint`, and `bun run check`
+
+### Test Workflow
+
+- Triggers on PRs and pushes to main
+- Uses `oven-sh/setup-bun` for bun
+- Installs Playwright with `bunx playwright install --with-deps chromium`
+- Runs `bun run test`
+
 ## Anti-patterns
 
 - **Never mention AI tools in commits** - No references to Claude, GPT, etc.
