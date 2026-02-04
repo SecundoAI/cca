@@ -28,14 +28,16 @@ Load skills with `mcp_skill` to get domain-specific guidance.
 
 ### Workflow Skills
 
-| Skill                | When to Load                             |
-| -------------------- | ---------------------------------------- |
-| `pm`                 | When orchestrating multi-step work       |
-| `setup`              | When creating a new worktree             |
-| `verify`             | When testing against preview deployments |
-| `deliver`            | When creating PRs                        |
-| `failure-discipline` | When debugging failed deployments        |
-| `secundo-space`      | When updating the team dashboard         |
+| Skill                 | When to Load                                |
+| --------------------- | ------------------------------------------- |
+| `pm`                  | When orchestrating multi-step work          |
+| `project-init`        | When bootstrapping a brand new project      |
+| `docker-workflow`     | When working with Docker containers for PRs |
+| `preview-environment` | When working with Vercel/Convex previews    |
+| `verify`              | When testing against preview deployments    |
+| `deliver`             | When creating PRs                           |
+| `failure-discipline`  | When debugging failed deployments           |
+| `secundo-space`       | When updating the team dashboard            |
 
 ## Directory Structure
 
