@@ -1,9 +1,9 @@
 ---
 name: code-quality
-description: TypeScript strict mode, Prettier, conventional commits, code style, git workflow
+description: TypeScript strict mode, Prettier formatting, conventional commits, code style guidelines, and git workflow rules for maintaining high code quality
 ---
 
-# Code Quality Conventions
+# Code Quality
 
 ## Overview
 
@@ -75,12 +75,11 @@ Examples:
 - **Sentence case for UI labels** - Except acronyms/proper names
 - **No trailing periods in UI text** - Labels, buttons, headings, and descriptions should not end with periods
 - **No ellipsis for loading states** - Use "Refreshing" instead of "Refreshing..."
-- **Use project dependencies** - Don't manually implement what libraries provide (e.g., `date-fns` for time)
+- **Use project dependencies** - Don't manually implement what libraries provide
 
 ## Dependencies
 
 - Always install as `devDependencies`
-- Use `date-fns` for time calculations
 - Use `bun install` (not npm)
 
 ## Git Workflow
@@ -95,23 +94,6 @@ Examples:
 - **High-level problem descriptions** - Describe what's broken or needed, not how to fix it
 - **No proposed solutions** - Solutions come during research when the issue is picked up
 - **No code examples** - Keep issues focused on the problem, not implementation details
-
-## CI Workflows
-
-Projects should have two GitHub Actions workflows in `.github/workflows/`:
-
-### Lint Workflow
-
-- Triggers on PRs and pushes to main
-- Uses `oven-sh/setup-bun` for bun
-- Runs `bun install`, `bun run lint`, and `bun run check`
-
-### Test Workflow
-
-- Triggers on PRs and pushes to main
-- Uses `oven-sh/setup-bun` for bun
-- Installs Playwright with `bunx playwright install --with-deps chromium`
-- Runs `bun run test`
 
 ## Anti-patterns
 
