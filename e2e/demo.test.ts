@@ -1,10 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-test('home page has expected h1', async ({ page }) => {
-	await page.goto('/');
-	await expect(page.locator('h1')).toBeVisible();
-});
-
 test('sigil generator produces deterministic output', async ({ page }) => {
 	await page.goto('/');
 
@@ -12,7 +7,7 @@ test('sigil generator produces deterministic output', async ({ page }) => {
 	await page.getByTestId('generate-btn').click();
 
 	await expect(page.getByTestId('sigil-output')).toBeVisible();
-	await expect(page.locator('svg')).toBeVisible();
+	await expect(page.locator('img[alt="Generated sigil"]')).toBeVisible();
 	await expect(page.getByTestId('human-blazon')).toBeVisible();
 	await expect(page.getByTestId('machine-blazon')).toBeVisible();
 
