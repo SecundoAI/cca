@@ -138,48 +138,48 @@ Shows the current task being worked on and its workflow stages.
 
 ```json
 {
-  "title": "Current Task",
-  "description": "Brief description of what's being worked on",
-  "steps": [
-    {
-      "id": "1",
-      "label": "Plan",
-      "description": "Explored codebase, identified files",
-      "status": "completed"
-    },
-    {
-      "id": "2",
-      "label": "Setup",
-      "description": "Worktree created, deps installed",
-      "status": "completed"
-    },
-    {
-      "id": "3",
-      "label": "Test",
-      "description": "Writing failing E2E test",
-      "status": "in-progress"
-    },
-    {
-      "id": "4",
-      "label": "Implement",
-      "status": "pending"
-    },
-    {
-      "id": "5",
-      "label": "Quality",
-      "status": "pending"
-    },
-    {
-      "id": "6",
-      "label": "Review",
-      "status": "pending"
-    },
-    {
-      "id": "7",
-      "label": "Ship",
-      "status": "pending"
-    }
-  ]
+	"title": "Current Task",
+	"description": "Brief description of what's being worked on",
+	"steps": [
+		{
+			"id": "1",
+			"label": "Plan",
+			"description": "Explored codebase, identified files",
+			"status": "completed"
+		},
+		{
+			"id": "2",
+			"label": "Setup",
+			"description": "Worktree created, deps installed",
+			"status": "completed"
+		},
+		{
+			"id": "3",
+			"label": "Test",
+			"description": "Writing failing E2E test",
+			"status": "in-progress"
+		},
+		{
+			"id": "4",
+			"label": "Implement",
+			"status": "pending"
+		},
+		{
+			"id": "5",
+			"label": "Quality",
+			"status": "pending"
+		},
+		{
+			"id": "6",
+			"label": "Review",
+			"status": "pending"
+		},
+		{
+			"id": "7",
+			"label": "Ship",
+			"status": "pending"
+		}
+	]
 }
 ```
 
@@ -195,27 +195,27 @@ Shows all issues/epics and their completion status.
 
 ```json
 {
-  "title": "Clawdius Roadmap",
-  "description": "College of Crustaceous Arms - issue tracker",
-  "showProgress": true,
-  "todos": [
-    {
-      "id": "B1",
-      "label": "Organization setup",
-      "description": "RBAC, verification gating",
-      "status": "completed"
-    },
-    {
-      "id": "B2",
-      "label": "Agent creation and key management",
-      "status": "in-progress"
-    },
-    {
-      "id": "A1",
-      "label": "Market discovery",
-      "status": "pending"
-    }
-  ]
+	"title": "Clawdius Roadmap",
+	"description": "College of Crustaceous Arms - issue tracker",
+	"showProgress": true,
+	"todos": [
+		{
+			"id": "B1",
+			"label": "Organization setup",
+			"description": "RBAC, verification gating",
+			"status": "completed"
+		},
+		{
+			"id": "B2",
+			"label": "Agent creation and key management",
+			"status": "in-progress"
+		},
+		{
+			"id": "A1",
+			"label": "Market discovery",
+			"status": "pending"
+		}
+	]
 }
 ```
 

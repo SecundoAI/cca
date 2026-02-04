@@ -51,11 +51,11 @@ let {children} = $props();
 Always use `resolve()` with `goto()` for static paths:
 
 ```typescript
-import { goto } from "$app/navigation";
-import { resolve } from "$app/paths";
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 
-goto(resolve("/threads")); // Correct
-goto("/threads"); // Wrong - won't work with base paths
+goto(resolve('/threads')); // Correct
+goto('/threads'); // Wrong - won't work with base paths
 ```
 
 For dynamic URLs (e.g., from sessionStorage), `resolve()` can't be used. Disable the lint rule with explanation:
