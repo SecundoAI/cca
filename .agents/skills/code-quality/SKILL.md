@@ -25,6 +25,7 @@ bun run check     # svelte-check only
 - **Never use explicit return types** - Let TypeScript infer (exceptions: Convex `internal.*` calls, class getters)
 - **Never use `@ts-ignore`** - Fix the underlying issue
 - **Never disable linter rules** - Fix the code instead
+  - Exception: `svelte/no-navigation-without-resolve` for dynamic URLs (see svelte5 skill)
 
 ### Type Narrowing
 
