@@ -55,14 +55,14 @@ Use in this order (most to least preferred):
 
 ```typescript
 // Correct: blank lines only after expect blocks
-await page.getByRole("button", { name: "Submit" }).click();
-await expect(page.getByText("Success")).toBeVisible();
+await page.getByRole('button', { name: 'Submit' }).click();
+await expect(page.getByText('Success')).toBeVisible();
 
-await page.getByRole("link", { name: "Next" }).click();
-await expect(page).toHaveURL("/next");
-await expect(page.getByText("Next Page")).toBeVisible();
+await page.getByRole('link', { name: 'Next' }).click();
+await expect(page).toHaveURL('/next');
+await expect(page.getByText('Next Page')).toBeVisible();
 
-await page.getByRole("button", { name: "Done" }).click();
+await page.getByRole('button', { name: 'Done' }).click();
 ```
 
 ## Test Utilities
