@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>College of Crustaceous Arms — Sigil Generator</title>
+		<style>
+			@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400&display=swap');
+
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				background: #1a1614;
+				color: #d4c5a9;
+				font-family: 'Crimson Text', Georgia, serif;
+				min-height: 100vh;
+			}
+
+			header {
+				text-align: center;
+				padding: 3rem 1rem 2rem;
+				border-bottom: 1px solid #3d3428;
+			}
+
+			header h1 {
+				font-family: 'Cinzel', serif;
+				font-weight: 900;
+				font-size: 1.8rem;
+				color: #c9a84c;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			header p {
+				margin-top: 0.5rem;
+				font-style: italic;
+				color: #8a7e6b;
+				font-size: 1.1rem;
+			}
+
+			.input-section {
+				max-width: 640px;
+				margin: 2rem auto;
+				padding: 0 1rem;
+				display: flex;
+				gap: 0.75rem;
+			}
+
+			.input-section input {
+				flex: 1;
+				background: #2a2420;
+				border: 1px solid #4a3f30;
+				color: #d4c5a9;
+				padding: 0.75rem 1rem;
+				font-family: 'JetBrains Mono', monospace;
+				font-size: 0.95rem;
+				border-radius: 4px;
+				outline: none;
+				transition: border-color 0.2s;
+			}
+
+			.input-section input:focus {
+				border-color: #c9a84c;
+			}
+
+			.input-section input::placeholder {
+				color: #6b5f4d;
+			}
+
+			.input-section button {
+				background: #c9a84c;
+				color: #1a1614;
+				border: none;
+				padding: 0.75rem 1.5rem;
+				font-family: 'Cinzel', serif;
+				font-weight: 700;
+				font-size: 0.85rem;
+				text-transform: uppercase;
+				letter-spacing: 0.05em;
+				border-radius: 4px;
+				cursor: pointer;
+				transition: background 0.2s;
+			}
+
+			.input-section button:hover {
+				background: #d4b85c;
+			}
+
+			.featured {
+				max-width: 480px;
+				margin: 1.5rem auto 2rem;
+				text-align: center;
+			}
+
+			.featured .sigil-wrap {
+				display: inline-block;
+				background: #2a2420;
+				border: 1px solid #3d3428;
+				border-radius: 8px;
+				padding: 2rem;
+			}
+
+			.featured .sigil-wrap svg {
+				filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.5));
+			}
+
+			.featured .blazon {
+				margin-top: 1rem;
+				font-family: 'Crimson Text', serif;
+				font-style: italic;
+				color: #8a7e6b;
+				font-size: 1rem;
+				max-width: 400px;
+				margin-left: auto;
+				margin-right: auto;
+				line-height: 1.5;
+			}
+
+			.featured .machine-blazon {
+				margin-top: 0.5rem;
+				font-family: 'JetBrains Mono', monospace;
+				font-size: 0.7rem;
+				color: #5a5040;
+				word-break: break-all;
+			}
+
+			.grid-header {
+				text-align: center;
+				padding: 1rem;
+				font-family: 'Cinzel', serif;
+				font-size: 1rem;
+				color: #8a7e6b;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+			}
+
+			.grid {
+				max-width: 1200px;
+				margin: 0 auto 3rem;
+				padding: 0 1rem;
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+				gap: 1.25rem;
+			}
+
+			.grid .card {
+				background: #2a2420;
+				border: 1px solid #3d3428;
+				border-radius: 6px;
+				padding: 1.25rem;
+				text-align: center;
+				transition: border-color 0.2s;
+			}
+
+			.grid .card:hover {
+				border-color: #5a4f3e;
+			}
+
+			.grid .card svg {
+				filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+			}
+
+			.grid .card .label {
+				margin-top: 0.75rem;
+				font-family: 'JetBrains Mono', monospace;
+				font-size: 0.65rem;
+				color: #6b5f4d;
+				word-break: break-all;
+				line-height: 1.4;
+			}
+
+			.grid .card .mini-blazon {
+				margin-top: 0.4rem;
+				font-family: 'Crimson Text', serif;
+				font-style: italic;
+				font-size: 0.8rem;
+				color: #7a6e5b;
+				line-height: 1.3;
+			}
+
+			.vocab-section {
+				max-width: 1200px;
+				margin: 0 auto 3rem;
+				padding: 0 1rem;
+			}
+
+			.vocab-divider {
+				border: none;
+				border-top: 1px solid #3d3428;
+				margin: 3rem auto;
+				max-width: 1200px;
+			}
+
+			.vocab-title {
+				text-align: center;
+				font-family: 'Cinzel', serif;
+				font-weight: 700;
+				font-size: 1.4rem;
+				color: #c9a84c;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				margin-bottom: 2.5rem;
+			}
+
+			.vocab-panel {
+				margin-bottom: 2.5rem;
+			}
+
+			.vocab-panel-heading {
+				font-family: 'Cinzel', serif;
+				font-size: 0.9rem;
+				color: #8a7e6b;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				margin-bottom: 1rem;
+				padding-bottom: 0.4rem;
+				border-bottom: 1px solid #2e2820;
+			}
+
+			.vocab-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1.25rem;
+				align-items: flex-start;
+			}
+
+			.vocab-item {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.4rem;
+			}
+
+			.vocab-label {
+				font-family: 'JetBrains Mono', monospace;
+				font-size: 0.65rem;
+				color: #6b5f4d;
+				text-align: center;
+				line-height: 1.3;
+			}
+
+			.vocab-charges-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+				gap: 1.25rem;
+			}
+
+			.vocab-charge-item {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.4rem;
+			}
+
+			.tincture-group {
+				margin-bottom: 1rem;
+			}
+
+			.tincture-group-label {
+				font-family: 'Cinzel', serif;
+				font-size: 0.75rem;
+				color: #7a6e5b;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				margin-bottom: 0.5rem;
+			}
+
+			.tincture-swatch {
+				width: 60px;
+				height: 60px;
+				border-radius: 8px;
+				border: 1px solid #4a3f30;
+			}
+
+			.tincture-note {
+				margin-top: 1rem;
+				font-family: 'Crimson Text', serif;
+				font-style: italic;
+				font-size: 0.85rem;
+				color: #6b5f4d;
+				line-height: 1.5;
+				max-width: 600px;
+			}
+
+			.vocab-composition-grid {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 2rem;
+				align-items: flex-start;
+			}
+
+			.vocab-composition-item {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.5rem;
+				max-width: 220px;
+			}
+
+			.vocab-composition-breakdown {
+				font-family: 'JetBrains Mono', monospace;
+				font-size: 0.6rem;
+				color: #6b5f4d;
+				text-align: center;
+				line-height: 1.6;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1>The College of Crustaceous Arms</h1>
+			<p>Algorithmic Sigil Generator &mdash; Prototype v0.1</p>
+		</header>
+
+		<div class="input-section">
+			<input type="text" id="agent-input" placeholder="Enter agent name or key fingerprint..." />
+			<button onclick="generateFromInput()">Grant Arms</button>
+		</div>
+
+		<div class="featured" id="featured"></div>
+
+		<div class="grid-header">A Roll of Arms &mdash; Randomly Generated</div>
+		<div class="grid" id="grid"></div>
+
+		<hr class="vocab-divider" />
+		<div class="vocab-section" id="vocab-section">
+			<div class="vocab-title">The Heraldic Vocabulary &mdash; Building Blocks</div>
+			<div id="vocab-shields" class="vocab-panel"></div>
+			<div id="vocab-divisions" class="vocab-panel"></div>
+			<div id="vocab-tinctures" class="vocab-panel"></div>
+			<div id="vocab-charges" class="vocab-panel"></div>
+			<div id="vocab-composition" class="vocab-panel"></div>
+		</div>
+
+		<script>
+			const TINCTURES = {
+				or: { hex: '#f0c647', name: 'Or', type: 'metal' },
+				argent: { hex: '#e8e0d0', name: 'Argent', type: 'metal' },
+				gules: { hex: '#c2302e', name: 'Gules', type: 'colour' },
+				azure: { hex: '#2b5ea7', name: 'Azure', type: 'colour' },
+				sable: { hex: '#2c2418', name: 'Sable', type: 'colour' },
+				vert: { hex: '#2a7a3a', name: 'Vert', type: 'colour' },
+				purpure: { hex: '#7b3174', name: 'Purpure', type: 'colour' }
+			};
+			const TINCTURE_KEYS = Object.keys(TINCTURES);
+			const METALS = TINCTURE_KEYS.filter((k) => TINCTURES[k].type === 'metal');
+			const COLOURS = TINCTURE_KEYS.filter((k) => TINCTURES[k].type === 'colour');
+
+			const DIVISIONS = [
+				'solid',
+				'per-pale',
+				'per-fess',
+				'per-bend',
+				'per-chevron',
+				'quarterly',
+				'per-saltire',
+				'barry-wavy'
+			];
+
+			const CHARGE_NAMES = [
+				'claw rampant',
+				'chelae displayed',
+				'carapace',
+				'antenna cross',
+				'pincer saltire',
+				'shell roundel',
+				'arthropod star',
+				'wave bar',
+				'crab passant',
+				'lobster couchant',
+				'barnacle cluster',
+				'tide spiral',
+				'sea-crown',
+				'coral branch',
+				'nautilus',
+				'trident fork'
+			];
+
+			const CHARGE_COMPLEXITY = [
+				'simple',
+				'simple',
+				'simple',
+				'complex',
+				'complex',
+				'moderate',
+				'complex',
+				'simple',
+				'moderate',
+				'moderate',
+				'complex',
+				'complex',
+				'simple',
+				'moderate',
+				'complex',
+				'simple'
+			];
+
+			const CHARGE_MAX_COUNT = { simple: 3, moderate: 2, complex: 1 };
+
+			const SHIELD_BOUNDS = [
+				{ cx: 50, cy: 50, scale: 1.0 },
+				{ cx: 50, cy: 50, scale: 1.0 },
+				{ cx: 50, cy: 48, scale: 0.85 },
+				{ cx: 50, cy: 50, scale: 1.0 },
+				{ cx: 50, cy: 50, scale: 1.0 },
+				{ cx: 50, cy: 50, scale: 0.85 },
+				{ cx: 50, cy: 50, scale: 0.7 },
+				{ cx: 50, cy: 50, scale: 0.7 }
+			];
+
+			async function sha256(str) {
+				const buf = new TextEncoder().encode(str);
+				const hash = await crypto.subtle.digest('SHA-256', buf);
+				return new Uint8Array(hash);
+			}
+
+			function bitsFrom(bytes, offset, count) {
+				let val = 0;
+				for (let i = 0; i < count; i++) {
+					const byteIdx = Math.floor((offset + i) / 8);
+					const bitIdx = 7 - ((offset + i) % 8);
+					val = (val << 1) | ((bytes[byteIdx] >> bitIdx) & 1);
+				}
+				return val;
+			}
+
+			function floatFrom(bytes, offset, bits) {
+				return bitsFrom(bytes, offset, bits) / ((1 << bits) - 1);
+			}
+
+			function pickTinctures(bytes, offset) {
+				const idx1 = bitsFrom(bytes, offset, 3) % TINCTURE_KEYS.length;
+				const t1 = TINCTURE_KEYS[idx1];
+				const type1 = TINCTURES[t1].type;
+				const opposite = type1 === 'metal' ? COLOURS : METALS;
+				const idx2 = bitsFrom(bytes, offset + 3, 3) % opposite.length;
+				const t2 = opposite[idx2];
+				return [t1, t2];
+			}
+
+			function shieldPath(variant) {
+				const shapes = [
+					// heater
+					'M 20,10 Q 20,5 50,5 Q 80,5 80,10 L 80,55 Q 80,80 50,95 Q 20,80 20,55 Z',
+					// rounded
+					'M 15,10 Q 15,5 50,5 Q 85,5 85,10 L 85,60 Q 85,85 50,95 Q 15,85 15,60 Z',
+					// pointed
+					'M 18,8 L 82,8 L 82,50 L 50,95 L 18,50 Z',
+					// french
+					'M 15,8 Q 15,5 20,5 L 80,5 Q 85,5 85,8 L 85,65 Q 85,88 50,95 Q 15,88 15,65 Z',
+					// swiss
+					'M 15,5 L 85,5 L 85,60 Q 85,85 50,95 Q 15,85 15,60 Z',
+					// oval
+					'M 50,5 Q 85,5 85,50 Q 85,95 50,95 Q 15,95 15,50 Q 15,5 50,5 Z',
+					// diamond
+					'M 50,5 L 85,50 L 50,95 L 15,50 Z',
+					// vesica
+					'M 50,2 Q 90,30 90,50 Q 90,70 50,98 Q 10,70 10,50 Q 10,30 50,2 Z'
+				];
+				return shapes[variant % shapes.length];
+			}
+
+			function generateCharge(bytes, offset, cx, cy, scale) {
+				const chargeType = bitsFrom(bytes, offset, 4);
+				const p1 = floatFrom(bytes, offset + 4, 6);
+				const p2 = floatFrom(bytes, offset + 10, 6);
+				const p3 = floatFrom(bytes, offset + 16, 5);
+				const p4 = floatFrom(bytes, offset + 21, 5);
+				const p5 = floatFrom(bytes, offset + 26, 4);
+
+				const s = scale;
+				let path = '';
+
+				switch (chargeType % 16) {
+					case 0: {
+						// claw rampant: two mirrored curved pincers
+						const spread = 8 + p1 * 14;
+						const curl = 10 + p2 * 20;
+						const len = 15 + p3 * 20;
+						path = `M ${cx},${cy + len * 0.5} 
+              Q ${cx - spread},${cy - curl} ${cx - spread * 0.3},${cy - len}
+              L ${cx},${cy - len * 0.6}
+              L ${cx + spread * 0.3},${cy - len}
+              Q ${cx + spread},${cy - curl} ${cx},${cy + len * 0.5} Z`;
+						break;
+					}
+					case 1: {
+						// chelae displayed: symmetric pincer pair
+						const w = 10 + p1 * 15;
+						const h = 12 + p2 * 18;
+						const pinch = 2 + p3 * 8;
+						path = `M ${cx},${cy - h}
+              Q ${cx - w},${cy - h * 0.3} ${cx - w},${cy}
+              Q ${cx - w},${cy + h * 0.5} ${cx - pinch},${cy + h * 0.6}
+              L ${cx},${cy + h * 0.3}
+              L ${cx + pinch},${cy + h * 0.6}
+              Q ${cx + w},${cy + h * 0.5} ${cx + w},${cy}
+              Q ${cx + w},${cy - h * 0.3} ${cx},${cy - h} Z`;
+						break;
+					}
+					case 2: {
+						// carapace: segmented shell dome
+						const w = 12 + p1 * 14;
+						const h = 15 + p2 * 18;
+						const segs = 2 + Math.floor(p3 * 4);
+						path = `M ${cx - w},${cy + h * 0.2}
+              Q ${cx - w},${cy - h} ${cx},${cy - h}
+              Q ${cx + w},${cy - h} ${cx + w},${cy + h * 0.2} Z`;
+						for (let i = 1; i < segs; i++) {
+							const t = i / segs;
+							const sy = cy - h + t * h * 1.2;
+							const sw = w * (1 - t * 0.3);
+							path += ` M ${cx - sw},${sy} Q ${cx},${sy - 3 + p4 * 6} ${cx + sw},${sy}`;
+						}
+						break;
+					}
+					case 3: {
+						// antenna cross: crossed antennae with terminal bulbs
+						const len = 14 + p1 * 16;
+						const curve = 8 + p2 * 12;
+						const bulb = 3 + p3 * 3;
+						const angle = p4 * Math.PI * 0.3;
+						path = `M ${cx},${cy}
+              Q ${cx - curve},${cy - len * 0.5} ${cx - len * Math.cos(angle)},${cy - len}
+              M ${cx},${cy}
+              Q ${cx + curve},${cy - len * 0.5} ${cx + len * Math.cos(angle)},${cy - len}
+              M ${cx},${cy} L ${cx},${cy + len * 0.6}`;
+						// bulbs as circles encoded in path
+						path += ` M ${cx - len * Math.cos(angle) + bulb},${cy - len}
+                A ${bulb},${bulb} 0 1,1 ${cx - len * Math.cos(angle) - bulb},${cy - len}
+                A ${bulb},${bulb} 0 1,1 ${cx - len * Math.cos(angle) + bulb},${cy - len}`;
+						path += ` M ${cx + len * Math.cos(angle) + bulb},${cy - len}
+                A ${bulb},${bulb} 0 1,1 ${cx + len * Math.cos(angle) - bulb},${cy - len}
+                A ${bulb},${bulb} 0 1,1 ${cx + len * Math.cos(angle) + bulb},${cy - len}`;
+						break;
+					}
+					case 4: {
+						// pincer saltire: X-shaped pincers
+						const arm = 12 + p1 * 16;
+						const thick = 3.5 + p2 * 4;
+						path = `M ${cx},${cy - thick}
+              L ${cx - arm},${cy - arm} L ${cx - arm + thick},${cy - arm}
+              L ${cx},${cy - thick * 0.5}
+              L ${cx + arm - thick},${cy - arm} L ${cx + arm},${cy - arm}
+              L ${cx + thick},${cy - thick * 0.2}
+              L ${cx + arm},${cy + arm} L ${cx + arm - thick},${cy + arm}
+              L ${cx},${cy + thick * 0.5}
+              L ${cx - arm + thick},${cy + arm} L ${cx - arm},${cy + arm}
+              L ${cx - thick},${cy + thick * 0.2} Z`;
+						break;
+					}
+					case 5: {
+						// shell roundel: concentric arcs
+						const r = 10 + p1 * 15;
+						const rings = 2 + Math.floor(p2 * 4);
+						for (let i = 0; i < rings; i++) {
+							const ri = r * (1 - i * 0.25);
+							if (ri <= 0) break;
+							path += `M ${cx + ri},${cy} A ${ri},${ri} 0 1,1 ${cx - ri},${cy} A ${ri},${ri} 0 1,1 ${cx + ri},${cy} `;
+						}
+						// spiral line
+						const spiralSteps = 20;
+						path += `M ${cx + r * 0.1},${cy}`;
+						for (let i = 1; i <= spiralSteps; i++) {
+							const t = i / spiralSteps;
+							const a = t * Math.PI * (3 + p3 * 3);
+							const sr = r * 0.1 + t * r * 0.8;
+							path += ` L ${cx + Math.cos(a) * sr},${cy + Math.sin(a) * sr}`;
+						}
+						break;
+					}
+					case 6: {
+						// arthropod star: radial arms with joints
+						const arms = 4 + Math.floor(p1 * 5);
+						const len = 14 + p2 * 16;
+						const joint = 0.4 + p3 * 0.3;
+						const jWidth = 4 + p4 * 5;
+						for (let i = 0; i < arms; i++) {
+							const a = (i / arms) * Math.PI * 2 - Math.PI / 2;
+							const mx = cx + Math.cos(a) * len * joint;
+							const my = cy + Math.sin(a) * len * joint;
+							const ex = cx + Math.cos(a) * len;
+							const ey = cy + Math.sin(a) * len;
+							const px = mx + Math.cos(a + Math.PI / 2) * jWidth;
+							const py = my + Math.sin(a + Math.PI / 2) * jWidth;
+							const px2 = mx + Math.cos(a - Math.PI / 2) * jWidth;
+							const py2 = my + Math.sin(a - Math.PI / 2) * jWidth;
+							path += `M ${cx},${cy} L ${px},${py} L ${ex},${ey} L ${px2},${py2} Z `;
+						}
+						break;
+					}
+					case 7: {
+						// wave bar: wavy horizontal bar
+						const w = 20 + p1 * 10;
+						const h = 4 + p2 * 8;
+						const freq = 2 + Math.floor(p3 * 4);
+						const amp = 3 + p4 * 8;
+						path = `M ${cx - w},${cy - h}`;
+						for (let i = 0; i <= freq * 2; i++) {
+							const x = cx - w + (i / (freq * 2)) * w * 2;
+							const y = cy - h + Math.sin(i * Math.PI) * amp;
+							path += ` L ${x},${y}`;
+						}
+						path += ` L ${cx + w},${cy + h}`;
+						for (let i = freq * 2; i >= 0; i--) {
+							const x = cx - w + (i / (freq * 2)) * w * 2;
+							const y = cy + h + Math.sin(i * Math.PI) * amp;
+							path += ` L ${x},${y}`;
+						}
+						path += ' Z';
+						break;
+					}
+					case 8: {
+						// crab passant: body with legs
+						const bw = 10 + p1 * 10;
+						const bh = 6 + p2 * 8;
+						const legs = 3 + Math.floor(p3 * 3);
+						const legLen = 8 + p4 * 12;
+						// body ellipse
+						path = `M ${cx + bw},${cy} A ${bw},${bh} 0 1,1 ${cx - bw},${cy} A ${bw},${bh} 0 1,1 ${cx + bw},${cy}`;
+						// legs
+						for (let i = 0; i < legs; i++) {
+							const t = (i + 0.5) / legs;
+							const lx = cx - bw + t * bw * 2;
+							const angle = 0.3 + p5 * 0.6;
+							path += ` M ${lx},${cy + bh * 0.7} L ${lx - legLen * Math.sin(angle)},${cy + bh + legLen * Math.cos(angle)}`;
+							path += ` M ${lx},${cy - bh * 0.7} L ${lx - legLen * Math.sin(angle)},${cy - bh - legLen * Math.cos(angle)}`;
+						}
+						// claws
+						path += ` M ${cx + bw},${cy} Q ${cx + bw + 12},${cy - 10} ${cx + bw + 8},${cy - 16}`;
+						path += ` M ${cx - bw},${cy} Q ${cx - bw - 12},${cy - 10} ${cx - bw - 8},${cy - 16}`;
+						break;
+					}
+					case 9: {
+						// lobster couchant: elongated form
+						const len = 18 + p1 * 14;
+						const w = 5 + p2 * 8;
+						const tailSegs = 3 + Math.floor(p3 * 3);
+						path = `M ${cx},${cy - len}
+              Q ${cx + w},${cy - len * 0.5} ${cx + w * 0.8},${cy}
+              Q ${cx + w * 0.6},${cy + len * 0.3} ${cx},${cy + len}
+              Q ${cx - w * 0.6},${cy + len * 0.3} ${cx - w * 0.8},${cy}
+              Q ${cx - w},${cy - len * 0.5} ${cx},${cy - len} Z`;
+						for (let i = 1; i < tailSegs; i++) {
+							const ty = cy + (i / tailSegs) * len * 0.8;
+							const tw = w * (1 - i * 0.15);
+							path += ` M ${cx - tw},${ty} Q ${cx},${ty + 3} ${cx + tw},${ty}`;
+						}
+						break;
+					}
+					case 10: {
+						// barnacle cluster: grouped circles
+						const count = 3 + Math.floor(p1 * 5);
+						const spread = 5 + p2 * 7;
+						for (let i = 0; i < count; i++) {
+							const a = (i / count) * Math.PI * 2;
+							const d = spread * (0.5 + (i % 2) * 0.5);
+							const bx = cx + Math.cos(a) * d;
+							const by = cy + Math.sin(a) * d;
+							const br = 4 + p3 * 4 - i * 0.5;
+							if (br > 1) {
+								path += `M ${bx + br},${by} A ${br},${br} 0 1,1 ${bx - br},${by} A ${br},${br} 0 1,1 ${bx + br},${by} `;
+							}
+						}
+						break;
+					}
+					case 11: {
+						// tide spiral: logarithmic spiral
+						const turns = 1.5 + p1 * 2.5;
+						const maxR = 10 + p2 * 12;
+						const steps = 40;
+						path = `M ${cx},${cy}`;
+						for (let i = 0; i <= steps; i++) {
+							const t = i / steps;
+							const a = t * turns * Math.PI * 2;
+							const r = t * maxR;
+							path += ` L ${cx + Math.cos(a) * r},${cy + Math.sin(a) * r}`;
+						}
+						// mirror
+						path += ` M ${cx},${cy}`;
+						for (let i = 0; i <= steps; i++) {
+							const t = i / steps;
+							const a = -t * turns * Math.PI * 2;
+							const r = t * maxR;
+							path += ` L ${cx + Math.cos(a) * r},${cy + Math.sin(a) * r}`;
+						}
+						break;
+					}
+					case 12: {
+						// sea-crown: crown with wave-shaped points
+						const w = 14 + p1 * 12;
+						const h = 10 + p2 * 12;
+						const points = 3 + Math.floor(p3 * 4);
+						const bandH = 4 + p4 * 4;
+						path = `M ${cx - w},${cy + bandH} L ${cx - w},${cy}`;
+						for (let i = 0; i < points; i++) {
+							const t = i / points;
+							const px = cx - w + t * w * 2;
+							const pw = (w * 2) / points;
+							path += ` Q ${px + pw * 0.25},${cy - h} ${px + pw * 0.5},${cy}`;
+							path += ` Q ${px + pw * 0.75},${cy + h * 0.3} ${px + pw},${cy}`;
+						}
+						path += ` L ${cx + w},${cy + bandH} Z`;
+						break;
+					}
+					case 13: {
+						// coral branch: branching tree-like form
+						const trunk = 16 + p1 * 14;
+						const branches = 2 + Math.floor(p2 * 3);
+						const spread = 6 + p3 * 14;
+						const thick = 1.5 + p4 * 2.5;
+						path = `M ${cx - thick},${cy + trunk * 0.4} L ${cx - thick * 0.5},${cy - trunk * 0.5}
+              L ${cx + thick * 0.5},${cy - trunk * 0.5} L ${cx + thick},${cy + trunk * 0.4} Z`;
+						for (let i = 0; i < branches; i++) {
+							const by = cy - trunk * 0.1 - (i / branches) * trunk * 0.5;
+							const bLen = spread * (1 - i * 0.2);
+							path += ` M ${cx},${by} Q ${cx - bLen * 0.5},${by - bLen * 0.7} ${cx - bLen},${by - bLen * 0.3}`;
+							path += ` M ${cx},${by} Q ${cx + bLen * 0.5},${by - bLen * 0.7} ${cx + bLen},${by - bLen * 0.3}`;
+						}
+						break;
+					}
+					case 14: {
+						// nautilus: chambered spiral
+						const maxR = 14 + p1 * 14;
+						const chambers = 4 + Math.floor(p2 * 5);
+						for (let i = 0; i < chambers; i++) {
+							const t = i / chambers;
+							const r = maxR * (1 - t * 0.7);
+							const a = t * Math.PI * 1.8;
+							const ccx = cx + Math.cos(a) * t * maxR * 0.3;
+							const ccy = cy + Math.sin(a) * t * maxR * 0.3;
+							if (r > 2) {
+								path += `M ${ccx + r},${ccy} A ${r},${r * (0.7 + p3 * 0.3)} 0 1,1 ${ccx - r},${ccy} A ${r},${r * (0.7 + p3 * 0.3)} 0 1,1 ${ccx + r},${ccy} `;
+							}
+						}
+						break;
+					}
+					case 15: {
+						// trident fork
+						const h = 18 + p1 * 14;
+						const fw = 10 + p2 * 10;
+						const prong = 6 + p3 * 10;
+						const thick = 1.5 + p4 * 2.5;
+						// shaft
+						path = `M ${cx - thick},${cy + h * 0.4} L ${cx - thick},${cy - h * 0.2}
+              L ${cx + thick},${cy - h * 0.2} L ${cx + thick},${cy + h * 0.4} Z`;
+						// center prong
+						path += ` M ${cx - thick},${cy - h * 0.2} L ${cx},${cy - h * 0.2 - prong} L ${cx + thick},${cy - h * 0.2}`;
+						// left prong
+						path += ` M ${cx - thick},${cy - h * 0.15}
+                Q ${cx - fw},${cy - h * 0.3} ${cx - fw},${cy - h * 0.2 - prong * 0.8}
+                L ${cx - fw + thick * 2},${cy - h * 0.2 - prong * 0.8}
+                Q ${cx - fw + thick * 2},${cy - h * 0.2} ${cx - thick},${cy - h * 0.1}`;
+						// right prong (mirror)
+						path += ` M ${cx + thick},${cy - h * 0.15}
+                Q ${cx + fw},${cy - h * 0.3} ${cx + fw},${cy - h * 0.2 - prong * 0.8}
+                L ${cx + fw - thick * 2},${cy - h * 0.2 - prong * 0.8}
+                Q ${cx + fw - thick * 2},${cy - h * 0.2} ${cx + thick},${cy - h * 0.1}`;
+						break;
+					}
+				}
+
+				return { path, chargeIdx: chargeType % 16 };
+			}
+
+			function generateDivisionPath(divType, w, h) {
+				const cx = 50,
+					cy = 50;
+				switch (divType) {
+					case 'per-pale':
+						return `M 50,0 L 50,100 L 100,100 L 100,0 Z`;
+					case 'per-fess':
+						return `M 0,50 L 100,50 L 100,100 L 0,100 Z`;
+					case 'per-bend':
+						return `M 0,0 L 100,100 L 100,0 Z`;
+					case 'per-chevron':
+						return `M 0,60 L 50,35 L 100,60 L 100,100 L 0,100 Z`;
+					case 'quarterly':
+						return `M 0,0 L 50,0 L 50,50 L 0,50 Z M 50,50 L 100,50 L 100,100 L 50,100 Z`;
+					case 'per-saltire':
+						return `M 50,0 L 100,50 L 50,100 L 0,50 Z`;
+					case 'barry-wavy': {
+						let p = '';
+						const bars = 6;
+						for (let i = 0; i < bars; i += 2) {
+							const y1 = (i / bars) * 100;
+							const y2 = ((i + 1) / bars) * 100;
+							p += `M 0,${y1}`;
+							for (let x = 0; x <= 100; x += 10) {
+								p += ` L ${x},${y1 + Math.sin(x * 0.1) * 4}`;
+							}
+							p += ` L 100,${y2}`;
+							for (let x = 100; x >= 0; x -= 10) {
+								p += ` L ${x},${y2 + Math.sin(x * 0.1) * 4}`;
+							}
+							p += ' Z ';
+						}
+						return p;
+					}
+					default:
+						return '';
+				}
+			}
+
+			function generateSigil(hashBytes, size) {
+				const shieldVar = bitsFrom(hashBytes, 0, 3);
+				const divIdx = bitsFrom(hashBytes, 3, 3);
+				const division = DIVISIONS[divIdx];
+				const [t1, t2] = pickTinctures(hashBytes, 6);
+				const rawChargeCount = 1 + (bitsFrom(hashBytes, 12, 2) % 3);
+				const chargeType = bitsFrom(hashBytes, 14, 4) % 16;
+				const complexity = CHARGE_COMPLEXITY[chargeType];
+				const chargeCount = Math.min(rawChargeCount, CHARGE_MAX_COUNT[complexity]);
+				const sb = SHIELD_BOUNDS[shieldVar % SHIELD_BOUNDS.length];
+				const chargeResult = generateCharge(hashBytes, 14, sb.cx, sb.cy, sb.scale);
+				const hasSecondary = bitsFrom(hashBytes, 50, 1);
+				const secondaryType = bitsFrom(hashBytes, 51, 3);
+
+				const hex1 = TINCTURES[t1].hex;
+				const hex2 = TINCTURES[t2].hex;
+				const chargeColor = TINCTURES[t1].type === 'metal' ? hex1 : hex2;
+				const chargeStroke = TINCTURES[t1].type === 'metal' ? hex2 : hex1;
+
+				const shield = shieldPath(shieldVar);
+				const divPath = generateDivisionPath(division, 100, 100);
+				const clipId = 'clip-' + Math.random().toString(36).substr(2, 9);
+
+				let secondaryEl = '';
+				if (hasSecondary) {
+					const bordureW = 3 + (secondaryType % 4) * 1.5;
+					secondaryEl = `<path d="${shield}" fill="none" stroke="${chargeStroke}" stroke-width="${bordureW}" clip-path="url(#${clipId})" opacity="0.5"/>`;
+				}
+
+				let chargeEls = '';
+				const ss = sb.scale;
+				if (chargeCount === 1) {
+					chargeEls = `<path d="${chargeResult.path}" fill="${chargeColor}" stroke="${chargeStroke}" stroke-width="1.5" stroke-linejoin="round" clip-path="url(#${clipId})"/>`;
+				} else if (chargeCount === 2) {
+					const s2 = 0.7 * ss;
+					chargeEls = `
+      <g clip-path="url(#${clipId})">
+        <g transform="translate(-10, 0) scale(${s2})" transform-origin="50 50">
+          <path d="${chargeResult.path}" fill="${chargeColor}" stroke="${chargeStroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(10, 0) scale(${s2})" transform-origin="50 50">
+          <path d="${chargeResult.path}" fill="${chargeColor}" stroke="${chargeStroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+      </g>`;
+				} else {
+					const s3 = 0.6 * ss;
+					chargeEls = `
+      <g clip-path="url(#${clipId})">
+        <g transform="translate(0, -8) scale(${s3})" transform-origin="50 50">
+          <path d="${chargeResult.path}" fill="${chargeColor}" stroke="${chargeStroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(-8, 8) scale(${s3})" transform-origin="50 50">
+          <path d="${chargeResult.path}" fill="${chargeColor}" stroke="${chargeStroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(8, 8) scale(${s3})" transform-origin="50 50">
+          <path d="${chargeResult.path}" fill="${chargeColor}" stroke="${chargeStroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+      </g>`;
+				}
+
+				const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}">
+    <defs>
+      <clipPath id="${clipId}">
+        <path d="${shield}"/>
+      </clipPath>
+    </defs>
+    <path d="${shield}" fill="${hex1}" clip-path="url(#${clipId})"/>
+    ${divPath ? `<path d="${divPath}" fill="${hex2}" clip-path="url(#${clipId})"/>` : ''}
+    ${secondaryEl}
+    ${chargeEls}
+    <path d="${shield}" fill="none" stroke="#1a1614" stroke-width="2" clip-path="url(#${clipId})"/>
+    <path d="${shield}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+  </svg>`;
+
+				const blazon = buildBlazon(
+					division,
+					t1,
+					t2,
+					chargeResult.chargeIdx,
+					chargeCount,
+					hasSecondary
+				);
+				const machineBlazon = `div:${division} t1:${t1} t2:${t2} shield:${shieldVar} charge:${chargeResult.chargeIdx} count:${chargeCount} sec:${hasSecondary}`;
+
+				return { svg, blazon, machineBlazon };
+			}
+
+			function buildBlazon(division, t1, t2, chargeIdx, count, hasBordure) {
+				const divNames = {
+					solid: `${TINCTURES[t1].name}`,
+					'per-pale': `Per pale ${TINCTURES[t1].name} and ${TINCTURES[t2].name}`,
+					'per-fess': `Per fess ${TINCTURES[t1].name} and ${TINCTURES[t2].name}`,
+					'per-bend': `Per bend ${TINCTURES[t1].name} and ${TINCTURES[t2].name}`,
+					'per-chevron': `Per chevron ${TINCTURES[t1].name} and ${TINCTURES[t2].name}`,
+					quarterly: `Quarterly ${TINCTURES[t1].name} and ${TINCTURES[t2].name}`,
+					'per-saltire': `Per saltire ${TINCTURES[t1].name} and ${TINCTURES[t2].name}`,
+					'barry-wavy': `Barry wavy ${TINCTURES[t1].name} and ${TINCTURES[t2].name}`
+				};
+
+				const chargeName = CHARGE_NAMES[chargeIdx];
+				const countWord = count === 1 ? 'a' : count === 2 ? 'two' : 'three';
+				const plural = count > 1 ? 's' : '';
+				const chargeT = TINCTURES[t1].type === 'metal' ? TINCTURES[t1].name : TINCTURES[t2].name;
+
+				let b = divNames[division] || TINCTURES[t1].name;
+				b += `, ${countWord} ${chargeName}${plural} ${chargeT}`;
+				if (hasBordure) b += ', within a bordure';
+				b += '.';
+				return b;
+			}
+
+			async function renderSigil(input, size) {
+				const hashBytes = await sha256(input);
+				return generateSigil(hashBytes, size);
+			}
+
+			async function generateFromInput() {
+				const input = document.getElementById('agent-input').value.trim();
+				if (!input) return;
+
+				const featured = document.getElementById('featured');
+				const result = await renderSigil(input, 220);
+
+				featured.innerHTML = `
+    <div class="sigil-wrap">
+      ${result.svg}
+    </div>
+    <div class="blazon">${result.blazon}</div>
+    <div class="machine-blazon">${result.machineBlazon}</div>
+  `;
+			}
+
+			async function populateGrid() {
+				const grid = document.getElementById('grid');
+				const names = [
+					'claude-3-opus',
+					'gpt-5-turbo',
+					'gemini-ultra',
+					'llama-4-70b',
+					'mistral-large',
+					'deepseek-v3',
+					'command-r-plus',
+					'phi-4-mini',
+					'qwen-2.5-max',
+					'palm-3-bison',
+					'jamba-instruct',
+					'granite-34b',
+					'starcoder-v2',
+					'codestral-22b',
+					'aria-multimodal',
+					'nemotron-340b',
+					'dbrx-instruct',
+					'olmo-7b-sft',
+					'falcon-180b',
+					'yi-34b-chat',
+					'agent-001:0xc4a7',
+					'agent-002:0x9e3f',
+					'agent-003:0xb1d2',
+					'house-of-clawd:prime',
+					'house-of-pincer:alpha',
+					'kelp-collective:swarm-7',
+					'reef-watcher:sentinel',
+					'tidal-force:navigator',
+					'barnacle-bay:keeper',
+					'deep-current:oracle'
+				];
+
+				let html = '';
+				for (const name of names) {
+					const result = await renderSigil(name, 120);
+					html += `
+      <div class="card">
+        ${result.svg}
+        <div class="mini-blazon">${result.blazon}</div>
+        <div class="label">${name}</div>
+      </div>
+    `;
+				}
+				grid.innerHTML = html;
+			}
+
+			document.getElementById('agent-input').addEventListener('keydown', (e) => {
+				if (e.key === 'Enter') generateFromInput();
+			});
+
+			function makeMidRangeBytes(chargeIndex) {
+				const bytes = new Uint8Array(32);
+				bytes.fill(0x7f);
+				const offset = 14;
+				for (let i = 0; i < 4; i++) {
+					const byteIdx = Math.floor((offset + i) / 8);
+					const bitIdx = 7 - ((offset + i) % 8);
+					const bit = (chargeIndex >> (3 - i)) & 1;
+					if (bit) {
+						bytes[byteIdx] |= 1 << bitIdx;
+					} else {
+						bytes[byteIdx] &= ~(1 << bitIdx);
+					}
+				}
+				return bytes;
+			}
+
+			function populateBuildingBlocks() {
+				const shieldNames = [
+					'Heater',
+					'Rounded',
+					'Pointed',
+					'French',
+					'Swiss',
+					'Oval',
+					'Diamond',
+					'Vesica'
+				];
+				let shieldsHtml = `<div class="vocab-panel-heading">Shield Shapes</div><div class="vocab-row">`;
+				for (let i = 0; i < 8; i++) {
+					const path = shieldPath(i);
+					const clipId = 'vs-' + i;
+					shieldsHtml += `<div class="vocab-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="90" height="90">
+        <path d="${path}" fill="rgba(255,255,255,0.05)" stroke="#8a7e6b" stroke-width="1.5" fill-rule="evenodd"/>
+      </svg>
+      <span class="vocab-label">${shieldNames[i]}</span>
+    </div>`;
+				}
+				shieldsHtml += `</div>`;
+				document.getElementById('vocab-shields').innerHTML = shieldsHtml;
+
+				const divisionNames = [
+					'Solid',
+					'Per Pale',
+					'Per Fess',
+					'Per Bend',
+					'Per Chevron',
+					'Quarterly',
+					'Per Saltire',
+					'Barry Wavy'
+				];
+				const divColor1 = '#c4b28a';
+				const divColor2 = '#6b7a8a';
+				const heater = shieldPath(0);
+				let divsHtml = `<div class="vocab-panel-heading">Field Divisions</div><div class="vocab-row">`;
+				for (let i = 0; i < DIVISIONS.length; i++) {
+					const clipId = 'vd-' + i;
+					const divPath = generateDivisionPath(DIVISIONS[i], 100, 100);
+					divsHtml += `<div class="vocab-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="90" height="90">
+        <defs><clipPath id="${clipId}"><path d="${heater}"/></clipPath></defs>
+        <path d="${heater}" fill="${divColor1}" clip-path="url(#${clipId})"/>
+        ${divPath ? `<path d="${divPath}" fill="${divColor2}" clip-path="url(#${clipId})"/>` : ''}
+        <path d="${heater}" fill="none" stroke="#1a1614" stroke-width="2" clip-path="url(#${clipId})"/>
+        <path d="${heater}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+      </svg>
+      <span class="vocab-label">${divisionNames[i]}</span>
+    </div>`;
+				}
+				divsHtml += `</div>`;
+				document.getElementById('vocab-divisions').innerHTML = divsHtml;
+
+				const metals = TINCTURE_KEYS.filter((k) => TINCTURES[k].type === 'metal');
+				const colours = TINCTURE_KEYS.filter((k) => TINCTURES[k].type === 'colour');
+				let tinctHtml = `<div class="vocab-panel-heading">Tinctures</div>`;
+				tinctHtml += `<div class="tincture-group"><div class="tincture-group-label">Metals</div><div class="vocab-row">`;
+				for (const k of metals) {
+					tinctHtml += `<div class="vocab-item">
+      <div class="tincture-swatch" style="background:${TINCTURES[k].hex}"></div>
+      <span class="vocab-label">${TINCTURES[k].name}<br>${TINCTURES[k].hex}</span>
+    </div>`;
+				}
+				tinctHtml += `</div></div>`;
+				tinctHtml += `<div class="tincture-group"><div class="tincture-group-label">Colours</div><div class="vocab-row">`;
+				for (const k of colours) {
+					tinctHtml += `<div class="vocab-item">
+      <div class="tincture-swatch" style="background:${TINCTURES[k].hex}"></div>
+      <span class="vocab-label">${TINCTURES[k].name}<br>${TINCTURES[k].hex}</span>
+    </div>`;
+				}
+				tinctHtml += `</div></div>`;
+				tinctHtml += `<div class="tincture-note">Rule of Tincture: Metal must go on Colour, Colour must go on Metal &mdash; never metal on metal or colour on colour.</div>`;
+				document.getElementById('vocab-tinctures').innerHTML = tinctHtml;
+
+				const chargeShieldColor = TINCTURES.argent.hex;
+				const chargeColor = TINCTURES.azure.hex;
+				const chargeStroke = '#1a2a44';
+				let chargesHtml = `<div class="vocab-panel-heading">Charges</div><div class="vocab-charges-grid">`;
+				for (let i = 0; i < 16; i++) {
+					const bytes = makeMidRangeBytes(i);
+					const sb = SHIELD_BOUNDS[0];
+					const result = generateCharge(bytes, 14, sb.cx, sb.cy, sb.scale);
+					const clipId = 'vc-' + i;
+					chargesHtml += `<div class="vocab-charge-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="110" height="110">
+        <defs><clipPath id="${clipId}"><path d="${heater}"/></clipPath></defs>
+        <path d="${heater}" fill="${chargeShieldColor}" clip-path="url(#${clipId})"/>
+        <path d="${result.path}" fill="${chargeColor}" stroke="${chargeStroke}" stroke-width="1.5" stroke-linejoin="round" clip-path="url(#${clipId})"/>
+        <path d="${heater}" fill="none" stroke="#1a1614" stroke-width="2" clip-path="url(#${clipId})"/>
+        <path d="${heater}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+      </svg>
+      <span class="vocab-label">${CHARGE_NAMES[i]}</span>
+    </div>`;
+				}
+				chargesHtml += `</div>`;
+				document.getElementById('vocab-charges').innerHTML = chargesHtml;
+			}
+
+			async function populateCompositionExamples() {
+				const examples = [
+					{ name: 'house-of-clawd:prime', label: 'house-of-clawd:prime' },
+					{ name: 'reef-watcher:sentinel', label: 'reef-watcher:sentinel' },
+					{ name: 'deep-current:oracle', label: 'deep-current:oracle' }
+				];
+				let html = `<div class="vocab-panel-heading">Composition Examples</div><div class="vocab-composition-grid">`;
+				for (const ex of examples) {
+					const hashBytes = await sha256(ex.name);
+					const shieldVar = bitsFrom(hashBytes, 0, 3);
+					const divIdx = bitsFrom(hashBytes, 3, 3);
+					const division = DIVISIONS[divIdx];
+					const [t1, t2] = pickTinctures(hashBytes, 6);
+					const chargeType = bitsFrom(hashBytes, 14, 4) % 16;
+					const hasSecondary = bitsFrom(hashBytes, 50, 1);
+					const shieldNames = [
+						'Heater',
+						'Rounded',
+						'Pointed',
+						'French',
+						'Swiss',
+						'Oval',
+						'Diamond',
+						'Vesica'
+					];
+					const divisionNames = {
+						solid: 'Solid',
+						'per-pale': 'Per Pale',
+						'per-fess': 'Per Fess',
+						'per-bend': 'Per Bend',
+						'per-chevron': 'Per Chevron',
+						quarterly: 'Quarterly',
+						'per-saltire': 'Per Saltire',
+						'barry-wavy': 'Barry Wavy'
+					};
+					const result = await renderSigil(ex.name, 180);
+					const breakdown = `Shield: ${shieldNames[shieldVar]} | Division: ${divisionNames[division]}\nTinctures: ${TINCTURES[t1].name} & ${TINCTURES[t2].name}\nCharge: ${CHARGE_NAMES[chargeType]}${hasSecondary ? ' | Extras: Bordure' : ''}`;
+					html += `<div class="vocab-composition-item">
+      ${result.svg}
+      <span class="vocab-label" style="font-size:0.7rem;color:#8a7e6b;">${ex.label}</span>
+      <span class="vocab-composition-breakdown">${breakdown.replace(/\n/g, '<br>')}</span>
+    </div>`;
+				}
+				html += `</div>`;
+				document.getElementById('vocab-composition').innerHTML = html;
+			}
+
+			populateGrid();
+			populateBuildingBlocks();
+			populateCompositionExamples();
+		</script>
+	</body>
+</html>

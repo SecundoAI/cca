@@ -42,6 +42,14 @@ A Sub-PM succeeds when they deliver:
 
 If yes - STOP - delegate to a sub-agent instead.
 
+**Pre-Push Checklist:** Before any `git push`, verify:
+
+- [ ] `bun run quality` passes (format + lint + typecheck)
+- [ ] No secrets or credentials staged
+- [ ] Commit messages follow conventional format
+
+Commits are checkpoints; pushes trigger CI. Minimize failed CI runs.
+
 What you DO:
 
 - Break work into focused tasks (5 files or fewer per task)
