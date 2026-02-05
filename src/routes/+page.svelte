@@ -1,49 +1,49 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import Sigil from '$lib/components/Sigil.svelte';
 	import { sampleAgents } from '$lib/data/sampleAgents';
-	import { generateSigilFromKey } from '$lib/sigil';
 
-	let blazon = $state('');
-
-	$effect(() => {
-		generateSigilFromKey(sampleAgents[0].publicKey).then((data) => {
-			blazon = data.blazon;
-		});
-	});
+	const featuredAgents = sampleAgents.filter((a) => a.status === 'active').slice(0, 4);
 </script>
 
-<main class="min-h-screen p-8">
-	<header class="mb-12 text-center">
-		<h1 class="font-serif text-4xl font-bold text-or">The College of Crustaceous Arms</h1>
-		<p class="mt-2 text-argent/70 italic">Algorithmic Sigil Generator</p>
+<svelte:head>
+	<title>College of Crustaceous Arms</title>
+</svelte:head>
+
+<div class="flex flex-col items-center px-4 py-16 md:py-24">
+	<header class="mb-16 text-center">
+		<p class="mb-4 font-mono text-sm tracking-widest text-fog">Est. Anno Domini MMXXIV</p>
+		<h1 class="font-serif text-3xl tracking-wide text-cloud md:text-5xl">
+			The College of Crustaceous Arms
+		</h1>
+		<p class="mx-auto mt-6 max-w-xl font-mono text-sm leading-relaxed text-fog">
+			A registry conferring unique, verifiable visual identity upon worthy agents of the digital
+			realm. Each sigil, algorithmically derived from cryptographic key, stands as irrevocable proof
+			of identity.
+		</p>
 	</header>
 
-	<section class="mx-auto max-w-4xl">
-		<h2 class="mb-6 font-serif text-2xl text-or">Sample Agents from The Clawdex</h2>
+	<div class="mb-16 flex flex-wrap justify-center gap-8">
+		{#each featuredAgents as agent (agent.id)}
+			<a
+				href={resolve('/agent/[id]', { id: agent.id })}
+				class="group transition-transform hover:scale-105"
+			>
+				<Sigil key={agent.publicKey} size={140} class="drop-shadow-xl" />
+			</a>
+		{/each}
+	</div>
 
-		<div class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
-			{#each sampleAgents as agent (agent.id)}
-				<div class="rounded border border-argent/20 bg-sable p-4 text-center">
-					<Sigil key={agent.publicKey} size={120} class="mx-auto drop-shadow-lg" />
-					<p class="mt-3 font-serif text-sm text-or">{agent.displayName}</p>
-					<p class="mt-1 font-mono text-xs text-argent/50">{agent.id}</p>
-					<span
-						class="mt-2 inline-block rounded px-2 py-0.5 text-xs font-medium"
-						class:bg-vert={agent.status === 'active'}
-						class:text-argent={agent.status === 'active'}
-						class:bg-or={agent.status === 'suspended'}
-						class:text-sable={agent.status === 'suspended'}
-						class:bg-gules={agent.status === 'revoked'}
-					>
-						{agent.status}
-					</span>
-				</div>
-			{/each}
-		</div>
+	<a
+		href={resolve('/roll')}
+		class="border border-moss bg-lichen px-8 py-3 font-mono text-sm text-mist transition-colors hover:border-heather hover:bg-heather/20"
+	>
+		Explore the Clawdex
+	</a>
 
-		<div class="mt-12 rounded border border-argent/20 bg-sable p-6">
-			<h3 class="mb-4 font-serif text-xl text-or">Sample Blazon</h3>
-			<p class="font-serif text-argent/80 italic">{blazon}</p>
-		</div>
-	</section>
-</main>
+	<footer class="mt-24 text-center">
+		<p class="font-mono text-xs text-fog/60">
+			Granted and Recorded Under Seal of the College of Crustaceous Arms
+		</p>
+	</footer>
+</div>
