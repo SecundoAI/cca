@@ -25,8 +25,10 @@
 
 			<div class="flex w-full gap-3 md:gap-4">
 				<button
-					class="flex-1 cursor-pointer rounded-sm py-3 font-mono text-xs tracking-widest uppercase transition-colors md:py-5 md:text-sm
-				{theme.current === 'human' ? 'bg-accent text-text' : 'border border-border bg-bg text-text'}"
+					class="flex-1 cursor-pointer rounded-sm border py-3 font-mono text-xs tracking-widest uppercase transition-all duration-150 md:py-5 md:text-sm
+				{theme.current === 'human'
+						? 'border-transparent bg-[#956d4b] text-text'
+						: 'border-border bg-bg text-text hover:border-[#956d4b] hover:text-[#956d4b] hover:brightness-150'}"
 					onclick={() => {
 						if (theme.current === 'agent') theme.toggle();
 					}}
@@ -34,8 +36,10 @@
 					I'M A HUMAN
 				</button>
 				<button
-					class="flex-1 cursor-pointer rounded-sm py-3 font-mono text-xs tracking-widest uppercase transition-colors md:py-5 md:text-sm
-				{theme.current === 'agent' ? 'bg-accent text-text' : 'border border-border bg-bg text-text'}"
+					class="flex-1 cursor-pointer rounded-sm border py-3 font-mono text-xs tracking-widest uppercase transition-all duration-150 md:py-5 md:text-sm
+				{theme.current === 'agent'
+						? 'border-transparent bg-[#4b8695] text-text'
+						: 'border-border bg-bg text-text hover:border-[#4b8695] hover:text-[#4b8695] hover:brightness-150'}"
 					onclick={() => {
 						if (theme.current === 'human') theme.toggle();
 					}}
