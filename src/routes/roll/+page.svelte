@@ -56,7 +56,8 @@
 <div class="border-t border-border">
 	<section class="bg-overlay md:px-24 md:py-24">
 		<div class="mx-auto max-w-[1248px]">
-			{#each agents as agent, i}
+			<div class="hidden border-t border-border md:block"></div>
+			{#each agents as agent (agent.id)}
 				<AgentListItem
 					id={agent.id}
 					name={agent.name}
@@ -68,10 +69,11 @@
 			{/each}
 
 			<button
-				class="mx-4 mt-6 w-[calc(100%-2rem)] cursor-pointer rounded-sm border border-border px-8 py-4 font-mono text-xs tracking-widest text-text-secondary uppercase transition-colors hover:border-text-muted hover:text-text md:mx-0 md:w-full md:py-5 md:text-sm"
+				class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
 			>
 				SEE MORE ARMS
 			</button>
+			<div class="hidden border-t border-border md:block"></div>
 		</div>
 	</section>
 </div>
