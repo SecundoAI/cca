@@ -1,17 +1,38 @@
 @import 'tailwindcss';
+@import '@fontsource/geist-mono/latin.css';
 
 @theme {
-	/* Color theme: TODO - new palette from design mockups */
+	--font-display: 'Cormorant Infant', ui-serif, Georgia, serif;
+	--font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-	/* Font families */
-	--font-serif: 'Cinzel', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-	--font-mono:
-		'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-		'Courier New', monospace;
+	--color-text: #ffffff;
+	--color-text-muted: rgba(255, 255, 255, 0.5);
+	--color-text-secondary: rgba(255, 255, 255, 0.75);
+	--color-border: rgba(255, 255, 255, 0.1);
+	--color-overlay: rgba(0, 0, 0, 0.15);
+	--color-overlay-dark: rgba(0, 0, 0, 0.33);
+}
+
+@theme inline {
+	--color-bg: var(--theme-bg);
+	--color-accent: var(--theme-accent);
+}
+
+:root,
+[data-theme='agent'] {
+	--theme-bg: #1f2526;
+	--theme-accent: #4b8695;
+}
+
+[data-theme='human'] {
+	--theme-bg: #26221f;
+	--theme-accent: #956d4b;
 }
 
 @layer base {
 	html {
 		font-family: var(--font-mono);
+		background-color: var(--color-bg);
+		color: var(--color-text);
 	}
 }
