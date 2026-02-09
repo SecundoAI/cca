@@ -10,7 +10,9 @@
 </script>
 
 <span
-	class="font-display leading-[0.95] tracking-tighter text-text {sizeClasses[size]} {className}"
+	class="font-display leading-[0.95] tracking-tighter text-balance text-text {sizeClasses[
+		size
+	]} {className}"
 >
 	<span class="font-semibold">College</span>
 	<span class="font-light italic">of</span>

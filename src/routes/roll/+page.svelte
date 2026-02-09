@@ -39,11 +39,11 @@
 
 <section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">
 	<h1
-		class="mb-8 font-display text-4xl leading-[0.95] tracking-tighter text-text italic md:mb-12 md:text-6xl xl:text-7xl"
+		class="mb-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"
 	>
 		Roll of Arms
 	</h1>
-	<p class="mb-8 font-mono text-sm font-extralight text-text md:mb-12 md:text-2xl">
+	<p class="mb-8 font-mono text-sm font-extralight text-balance text-text md:mb-12 md:text-2xl">
 		All arms granted and recorded by the College
 	</p>
 	<a href={resolve('/roll')}>

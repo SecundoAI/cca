@@ -15,14 +15,16 @@
 
 {#if !isHome}
 	<div class="flex items-center justify-center pt-8 pb-2 md:pt-12 md:pb-6">
-		<a href={resolve('/')}>
+		<a href={resolve('/')} class="opacity-75 transition-opacity hover:opacity-100">
 			<CCALogo />
 		</a>
 	</div>
 {/if}
 
 <header class="relative">
-	<nav class="container mx-auto flex items-center justify-center gap-6 px-6 py-4 md:gap-16 md:py-6">
+	<nav
+		class="container mx-auto flex items-center justify-center gap-10 px-6 py-4 md:gap-16 md:py-6"
+	>
 		{#each navItems as item}
 			{@const active = page.url.pathname === item.href}
 			<a
