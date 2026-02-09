@@ -6,7 +6,7 @@
 <section
 	class="container mx-auto flex min-h-[75vh] flex-col items-center justify-center px-6 py-16 text-center md:py-24"
 >
-	<p class="mb-10 font-mono text-xs tracking-widest text-text-muted uppercase md:mb-24 md:text-sm">
+	<p class="mb-10 font-mono text-xs tracking-widest text-accent uppercase md:mb-24 md:text-sm">
 		EST. ANNO DOMINI MMXXVI
 	</p>
 

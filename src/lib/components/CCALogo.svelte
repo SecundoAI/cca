@@ -4,7 +4,7 @@
 	let { size = 'default', class: className = '' }: { size?: Size; class?: string } = $props();
 
 	const sizeClasses: Record<Size, string> = {
-		hero: 'text-5xl md:text-7xl xl:text-8xl 2xl:text-9xl',
+		hero: 'text-5xl md:text-7xl xl:text-[5rem] 2xl:text-[6.5rem]',
 		default: 'text-2xl md:text-[32px]'
 	};
 </script>
