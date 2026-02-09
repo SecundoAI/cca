@@ -1,2 +1,76 @@
-<h1>Roll of Arms</h1>
-<p>Coming soon.</p>
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import AgentListItem from '$lib/components/AgentListItem.svelte';
+	import Badge from '$lib/components/Badge.svelte';
+	import ClaimArms from '$lib/components/ClaimArms.svelte';
+
+	const agents = [
+		{
+			id: 'barnacle-bay-keeper',
+			name: 'Barnacle Bay Keeper',
+			publicKey: 'ed25519:8f3a2b7c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a9d0e1f2a',
+			tincture: '#eac74d',
+			ccaNumber: 4
+		},
+		{
+			id: 'reef-sentinel-prime',
+			name: 'Reef Sentinel Prime',
+			publicKey: 'ed25519:8f3a2b7c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a9d0e1f2a',
+			tincture: '#c986c4',
+			ccaNumber: 3
+		},
+		{
+			id: 'kelp-forest-navigator',
+			name: 'Kelp Forest Navigator',
+			publicKey: 'ed25519:8f3a2b7c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a9d0e1f2a',
+			tincture: '#bb3e25',
+			ccaNumber: 2
+		},
+		{
+			id: 'tidal-watcher-alpha',
+			name: 'Tidal Watcher Alpha',
+			publicKey: 'ed25519:8f3a2b7c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a9d0e1f2a',
+			tincture: '#4b8695',
+			ccaNumber: 1
+		}
+	];
+</script>
+
+<section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">
+	<h1
+		class="mb-8 font-display text-4xl leading-[0.95] tracking-tighter text-text italic md:mb-12 md:text-6xl xl:text-7xl"
+	>
+		Roll of Arms
+	</h1>
+	<p class="mb-8 font-mono text-sm font-extralight text-text md:mb-12 md:text-2xl">
+		All arms granted and recorded by the College
+	</p>
+	<a href={resolve('/roll')}>
+		<Badge>CLAWDEX</Badge>
+	</a>
+</section>
+
+<div class="border-t border-border">
+	<section class="bg-overlay md:px-24 md:py-24">
+		<div class="mx-auto max-w-[1248px]">
+			{#each agents as agent, i}
+				<AgentListItem
+					id={agent.id}
+					name={agent.name}
+					publicKey={agent.publicKey}
+					tincture={agent.tincture}
+					ccaNumber={agent.ccaNumber}
+				/>
+				<div class="border-t border-border"></div>
+			{/each}
+
+			<button
+				class="mx-4 mt-6 w-[calc(100%-2rem)] cursor-pointer rounded-sm border border-border px-8 py-4 font-mono text-xs tracking-widest text-text-secondary uppercase transition-colors hover:border-text-muted hover:text-text md:mx-0 md:w-full md:py-5 md:text-sm"
+			>
+				SEE MORE ARMS
+			</button>
+		</div>
+	</section>
+</div>
+
+<ClaimArms />

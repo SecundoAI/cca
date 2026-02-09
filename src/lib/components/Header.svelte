@@ -1,31 +1,39 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import CCALogo from './CCALogo.svelte';
+	import { page } from '$app/state';
 
-	let { activePath }: { activePath?: string } = $props();
+	const navItems = [
+		{ label: 'ABOUT', href: '/about' },
+		{ label: 'ROLL OF ARMS', href: '/roll' },
+		{ label: 'DOCS', href: '/docs' }
+	] as const;
+
+	const isHome = $derived(page.url.pathname === '/');
 </script>
 
-<header class="border-b border-border py-4 md:py-6">
-	<nav class="container mx-auto flex items-center justify-center gap-6 px-6 md:gap-16">
-		<a
-			href={resolve('/about')}
-			class="font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:text-text md:text-sm"
-			class:text-text={activePath === '/about'}
-		>
-			ABOUT
+{#if !isHome}
+	<div class="flex items-center justify-center pt-8 pb-2 md:pt-12 md:pb-6">
+		<a href={resolve('/')}>
+			<CCALogo />
 		</a>
-		<a
-			href={resolve('/roll')}
-			class="font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:text-text md:text-sm"
-			class:text-text={activePath === '/roll'}
-		>
-			ROLL OF ARMS
-		</a>
-		<a
-			href="#"
-			class="font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:text-text md:text-sm"
-			class:text-text={activePath === '/docs'}
-		>
-			DOCS
-		</a>
+	</div>
+{/if}
+
+<header class="relative border-b border-border">
+	<nav class="container mx-auto flex items-center justify-center gap-6 px-6 py-4 md:gap-16 md:py-6">
+		{#each navItems as item}
+			{@const active = page.url.pathname === item.href}
+			<a
+				href={item.href === '/docs' ? '#' : resolve(item.href)}
+				class="relative font-mono text-xs tracking-widest uppercase transition-colors md:text-sm
+					{active ? 'text-text' : 'text-text-muted hover:text-text'}"
+			>
+				{item.label}
+				{#if active}
+					<span class="absolute -bottom-4 left-0 h-[2px] w-full bg-accent md:-bottom-6"></span>
+				{/if}
+			</a>
+		{/each}
 	</nav>
 </header>
