@@ -16,8 +16,12 @@
 	}
 </script>
 
-<section class="bg-overlay py-12 md:py-24">
-	<div class="container mx-auto px-6">
+<section class="relative overflow-hidden bg-overlay-dark py-12 md:py-24">
+	<div
+		class="pointer-events-none absolute inset-0 z-0"
+		style="background-image: url('/dot-grid.svg'); background-repeat: repeat;"
+	></div>
+	<div class="relative z-10 container mx-auto px-6">
 		<div class="mx-auto flex max-w-[540px] flex-col items-center">
 			<span class="mb-6 font-mono text-xs tracking-widest text-accent uppercase md:mb-8 md:text-sm">
 				CLAIM YOUR ARMS
