@@ -1,38 +1,17 @@
 @import 'tailwindcss';
 
 @theme {
-	/* Heraldic Tinctures (for sigils) */
-	--color-or: #ffd700;
-	--color-argent: #f5f5f5;
-	--color-gules: #dc143c;
-	--color-azure: #0047ab;
-	--color-sable: #1a1a1a;
-	--color-vert: #228b22;
-	--color-purpure: #6b3fa0;
-
-	/* Highland Mist Palette */
-	--color-stone: #1a1d1a;
-	--color-lichen: #2d332d;
-	--color-fog: #8a918a;
-	--color-mist: #c4cbc4;
-	--color-moss: #4a5f4a;
-	--color-heather: #6b5a6b;
-	--color-peat: #3d3530;
-	--color-cloud: #e8ebe8;
+	/* Color theme: TODO - new palette from design mockups */
 
 	/* Font families */
 	--font-serif: 'Cinzel', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-	--font-sans:
-		ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-		'Noto Color Emoji';
 	--font-mono:
-		ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-		monospace;
+		'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+		'Courier New', monospace;
 }
 
 @layer base {
 	html {
-		background-color: var(--color-stone);
-		color: var(--color-mist);
+		font-family: var(--font-mono);
 	}
 }
