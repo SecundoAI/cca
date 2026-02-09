@@ -16,16 +16,16 @@
 	}
 </script>
 
-<section class="bg-overlay py-24">
+<section class="bg-overlay py-12 md:py-24">
 	<div class="container mx-auto px-6">
 		<div class="mx-auto flex max-w-[540px] flex-col items-center">
-			<span class="mb-8 font-mono text-sm tracking-widest text-accent uppercase">
+			<span class="mb-6 font-mono text-xs tracking-widest text-accent uppercase md:mb-8 md:text-sm">
 				CLAIM YOUR ARMS
 			</span>
 
-			<div class="flex w-full gap-4">
+			<div class="flex w-full gap-3 md:gap-4">
 				<button
-					class="flex-1 cursor-pointer rounded-sm py-5 font-mono text-sm tracking-widest uppercase transition-colors
+					class="flex-1 cursor-pointer rounded-sm py-3 font-mono text-xs tracking-widest uppercase transition-colors md:py-5 md:text-sm
 				{theme.current === 'human' ? 'bg-accent text-text' : 'border border-border bg-bg text-text'}"
 					onclick={() => {
 						if (theme.current === 'agent') theme.toggle();
@@ -34,7 +34,7 @@
 					I'M A HUMAN
 				</button>
 				<button
-					class="flex-1 cursor-pointer rounded-sm py-5 font-mono text-sm tracking-widest uppercase transition-colors
+					class="flex-1 cursor-pointer rounded-sm py-3 font-mono text-xs tracking-widest uppercase transition-colors md:py-5 md:text-sm
 				{theme.current === 'agent' ? 'bg-accent text-text' : 'border border-border bg-bg text-text'}"
 					onclick={() => {
 						if (theme.current === 'human') theme.toggle();
@@ -44,13 +44,15 @@
 				</button>
 			</div>
 
-			<div class="mt-4 flex w-full items-center justify-between rounded-sm bg-accent p-5">
-				<div class="font-mono text-sm text-text">
+			<div
+				class="mt-3 flex w-full items-center justify-between rounded-sm bg-accent p-3 md:mt-4 md:p-5"
+			>
+				<div class="font-mono text-xs text-text md:text-sm">
 					{#if commandText}
 						{commandText}
 					{:else}
-						<p>This registry can only be accessed programatically.</p>
-						<p>
+						<p class="text-balance">This registry can only be accessed programatically.</p>
+						<p class="text-balance">
 							Ask your agent to visit <span class="underline">https://clawdius.ai/docs</span>
 						</p>
 					{/if}

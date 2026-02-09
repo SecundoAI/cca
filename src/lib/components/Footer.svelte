@@ -1,60 +1,61 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import CCALogo from './CCALogo.svelte';
 	import SecundoLogo from './SecundoLogo.svelte';
 </script>
 
 <footer class="bg-overlay-dark">
-	<div class="container mx-auto flex items-start justify-between px-6 py-12">
-		<div class="font-display text-[32px] leading-tight tracking-tighter text-text">
-			<span class="font-semibold">College</span>
-			<span class="font-light italic">of</span>
-			<span class="font-semibold">Crustaceous Arms</span>
-		</div>
+	<div
+		class="container mx-auto flex flex-col gap-10 px-6 py-10 md:flex-row md:items-start md:justify-between md:py-12"
+	>
+		<CCALogo />
 
-		<div class="flex gap-24">
+		<div class="flex flex-wrap gap-x-16 gap-y-6 md:gap-x-12 md:gap-y-6 xl:gap-24">
 			<div class="flex flex-col gap-2">
-				<span class="font-mono text-sm tracking-wide text-accent uppercase">REGISTRY</span>
+				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm"
+					>REGISTRY</span
+				>
 				<a
 					href={resolve('/roll')}
-					class="font-mono text-sm tracking-wide text-text-secondary uppercase transition-colors hover:text-text"
+					class="font-mono text-xs tracking-wide whitespace-nowrap text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					ROLL OF ARMS
 				</a>
 			</div>
 
 			<div class="flex flex-col gap-2">
-				<span class="font-mono text-sm tracking-wide text-accent uppercase">CCA</span>
+				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm">CCA</span>
 				<a
 					href={resolve('/about')}
-					class="font-mono text-sm tracking-wide text-text-secondary uppercase transition-colors hover:text-text"
+					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					ABOUT
 				</a>
 				<a
 					href="#"
-					class="font-mono text-sm tracking-wide text-text-secondary uppercase transition-colors hover:text-text"
+					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					SPONSORS
 				</a>
 				<a
 					href="#"
-					class="font-mono text-sm tracking-wide text-text-secondary uppercase transition-colors hover:text-text"
+					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					ADVISORS
 				</a>
 			</div>
 
 			<div class="flex flex-col gap-2">
-				<span class="font-mono text-sm tracking-wide text-accent uppercase">LINKS</span>
+				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm">LINKS</span>
 				<a
 					href="#"
-					class="font-mono text-sm tracking-wide text-text-secondary uppercase transition-colors hover:text-text"
+					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					DOCS
 				</a>
 				<a
 					href="#"
-					class="font-mono text-sm tracking-wide text-text-secondary uppercase transition-colors hover:text-text"
+					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					GITHUB
 				</a>
@@ -63,14 +64,18 @@
 	</div>
 
 	<div class="border-t border-border">
-		<div class="container mx-auto flex items-center justify-between px-6 py-6">
-			<div class="flex items-center gap-3">
-				<span class="font-mono text-sm tracking-wide text-accent uppercase">A PROJECT BY</span>
+		<div class="container mx-auto flex items-center justify-between px-6 py-5 md:py-6">
+			<div class="flex items-baseline gap-2">
+				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm"
+					>A PROJECT BY</span
+				>
 				<a href="https://secundo.ai" target="_blank" rel="noopener noreferrer">
-					<SecundoLogo class="h-3 w-[94px] text-accent" />
+					<SecundoLogo class="h-2.5 w-auto text-accent" />
 				</a>
 			</div>
-			<span class="font-mono text-sm tracking-wide text-accent uppercase"> &copy; MMXXVI CCA </span>
+			<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm">
+				&copy; MMXXVI CCA
+			</span>
 		</div>
 	</div>
 </footer>
