@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import CCALogo from './CCALogo.svelte';
+	import Hr from './Hr.svelte';
 	import { page } from '$app/state';
 
 	const navItems = [
@@ -20,14 +21,14 @@
 	</div>
 {/if}
 
-<header class="relative border-b border-border">
+<header class="relative">
 	<nav class="container mx-auto flex items-center justify-center gap-6 px-6 py-4 md:gap-16 md:py-6">
 		{#each navItems as item}
 			{@const active = page.url.pathname === item.href}
 			<a
 				href={item.href === '/docs' ? '#' : resolve(item.href)}
 				class="relative font-mono text-xs tracking-widest uppercase transition-colors md:text-sm
-					{active ? 'text-text' : 'text-text-muted hover:text-text'}"
+					{active ? 'text-accent' : 'text-text-muted hover:text-text'}"
 			>
 				{item.label}
 				{#if active}
@@ -37,3 +38,4 @@
 		{/each}
 	</nav>
 </header>
+<Hr />

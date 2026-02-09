@@ -3,6 +3,7 @@
 	import AgentListItem from '$lib/components/AgentListItem.svelte';
 	import Badge from '$lib/components/Badge.svelte';
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
+	import Hr from '$lib/components/Hr.svelte';
 
 	const agents = [
 		{
@@ -49,6 +50,8 @@
 		<Badge>CLAWDEX</Badge>
 	</a>
 </section>
+
+<Hr />
 
 <div class="border-t border-border">
 	<section class="bg-overlay md:px-24 md:py-24">
