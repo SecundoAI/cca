@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      PUBLIC_CONVEX_URL: 'https://placeholder.convex.cloud'
+      PUBLIC_CONVEX_URL: 'http://127.0.0.1:3210'
     steps:
       - uses: actions/checkout@v4
 
