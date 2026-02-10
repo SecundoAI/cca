@@ -77,7 +77,7 @@
 		<div class="container mx-auto flex items-center justify-between px-6 py-5 md:py-6">
 			<div class="flex items-baseline gap-2">
 				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm"
-					>A PROJECT BY</span
+					>A PLAYGROUND BY</span
 				>
 				<a href="https://secundo.ai" target="_blank" rel="noopener noreferrer" class="group">
 					<SecundoLogo

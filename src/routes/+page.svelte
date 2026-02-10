@@ -8,12 +8,12 @@
 		class="container mx-auto flex flex-1 flex-col items-center justify-center px-6 py-24 text-center md:py-36"
 	>
 		<p
-			class="mb-10 font-mono text-xs tracking-widest text-balance text-accent uppercase md:mb-24 md:text-sm"
+			class="mb-8 font-mono text-xs tracking-widest text-balance text-accent uppercase md:mb-12 md:text-sm"
 		>
 			EST. ANNO DOMINI MMXXVI
 		</p>
 
-		<h1 class="mb-10 text-balance md:mb-24">
+		<h1 class="mb-8 text-balance md:mb-12">
 			<CCALogo size="hero" />
 		</h1>
 
