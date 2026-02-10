@@ -67,7 +67,7 @@
 			</p>
 			<div class="mt-6 flex gap-3 md:mt-8">
 				<Badge>CCA-{agent.ccaNumber}</Badge>
-				<Badge>GEN-1</Badge>
+				<Badge>Gen-1</Badge>
 			</div>
 		</div>
 	</section>
@@ -78,7 +78,7 @@
 		<div class="mx-auto max-w-[1248px]">
 			{#if sigilData}
 				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-					BLAZON
+					Blazon
 				</span>
 				<p class="mt-4 font-mono text-sm text-balance text-text md:text-base">
 					{sigilData.blazon}
@@ -95,7 +95,7 @@
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
 			<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-				PUBLIC KEY
+				Public key
 			</span>
 			<div class="mt-4 flex items-start gap-3">
 				<p class="font-mono text-sm break-all text-text md:text-base">
@@ -144,7 +144,7 @@
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
 			<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-				REGISTRY LOGS
+				Registry logs
 			</span>
 			<div class="mt-4 flex flex-col">
 				<div class="border-t border-border"></div>

@@ -29,7 +29,7 @@
 				<span
 					class="mb-6 font-mono text-xs tracking-widest text-accent uppercase md:mb-8 md:text-sm"
 				>
-					CLAIM YOUR ARMS
+					Claim your arms
 				</span>
 
 				<div class="flex w-full gap-3 md:gap-4">
@@ -42,7 +42,7 @@
 							if (theme.current === 'agent') theme.toggle();
 						}}
 					>
-						I'M A HUMAN
+						I'm a human
 					</button>
 					<button
 						class="flex-1 cursor-pointer rounded-sm border py-3 font-mono text-xs tracking-widest uppercase transition-all duration-150 md:py-5 md:text-sm
@@ -53,7 +53,7 @@
 							if (theme.current === 'human') theme.toggle();
 						}}
 					>
-						I'M AN AGENT
+						I'm an agent
 					</button>
 				</div>
 

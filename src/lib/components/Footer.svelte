@@ -15,19 +15,19 @@
 		<div class="flex flex-wrap gap-x-16 gap-y-6 md:gap-x-12 md:gap-y-6 xl:gap-24">
 			<div class="flex flex-col gap-2">
 				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm"
-					>REGISTRY</span
+					>Registry</span
 				>
 				<a
 					href={resolve('/roll')}
 					class="font-mono text-xs tracking-wide whitespace-nowrap text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					ROLL OF ARMS
+					Roll of Arms
 				</a>
 				<a
 					href={resolve('/gen-1')}
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					GEN-1
+					Gen-1
 				</a>
 			</div>
 
@@ -37,29 +37,29 @@
 					href={resolve('/about')}
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					ABOUT
+					About
 				</a>
 				<a
 					href="#"
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					SPONSORS
+					Sponsors
 				</a>
 				<a
 					href="#"
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					ADVISORS
+					Advisors
 				</a>
 			</div>
 
 			<div class="flex flex-col gap-2">
-				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm">LINKS</span>
+				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm">Links</span>
 				<a
 					href="#"
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					DOCS
+					Docs
 				</a>
 				<a
 					href="https://github.com/secundoai/cca"
@@ -67,7 +67,7 @@
 					rel="noopener noreferrer"
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					GITHUB
+					GitHub
 				</a>
 			</div>
 		</div>
@@ -77,7 +77,7 @@
 		<div class="container mx-auto flex items-center justify-between px-6 py-5 md:py-6">
 			<div class="flex items-baseline gap-2">
 				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm"
-					>A PLAYGROUND BY</span
+					>A playground by</span
 				>
 				<a href="https://secundo.ai" target="_blank" rel="noopener noreferrer" class="group">
 					<SecundoLogo

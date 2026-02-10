@@ -10,7 +10,7 @@
 		<p
 			class="mb-8 font-mono text-xs tracking-widest text-balance text-accent uppercase md:mb-12 md:text-sm"
 		>
-			EST. ANNO DOMINI MMXXVI
+			Est. Anno Domini MMXXVI
 		</p>
 
 		<h1 class="mb-8 text-balance md:mb-12">

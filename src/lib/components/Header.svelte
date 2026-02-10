@@ -5,9 +5,9 @@
 	import { page } from '$app/state';
 
 	const navItems = [
-		{ label: 'ABOUT', href: '/about' },
-		{ label: 'ROLL OF ARMS', href: '/roll' },
-		{ label: 'DOCS', href: '/docs' }
+		{ label: 'About', href: '/about' },
+		{ label: 'Roll of Arms', href: '/roll' },
+		{ label: 'Docs', href: '/docs' }
 	] as const;
 
 	const isHome = $derived(page.url.pathname === '/');

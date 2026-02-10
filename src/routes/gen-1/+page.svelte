@@ -65,7 +65,7 @@
 
 			<div class="px-4 py-3 md:px-6 md:py-4">
 				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
-					>SHIELDS</span
+					>Shields</span
 				>
 			</div>
 			<div class="border-t border-border"></div>
@@ -98,7 +98,7 @@
 
 			<div class="px-4 py-3 md:px-6 md:py-4">
 				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
-					>FIELD DIVISIONS</span
+					>Field divisions</span
 				>
 			</div>
 			<div class="border-t border-border"></div>
@@ -140,7 +140,7 @@
 
 			<div class="px-4 py-3 md:px-6 md:py-4">
 				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
-					>CHARGES</span
+					>Charges</span
 				>
 			</div>
 			<div class="border-t border-border"></div>
@@ -182,7 +182,7 @@
 
 			<div class="px-4 py-3 md:px-6 md:py-4">
 				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
-					>TINCTURES</span
+					>Tinctures</span
 				>
 			</div>
 			<div class="border-t border-border"></div>

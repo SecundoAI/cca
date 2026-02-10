@@ -47,7 +47,7 @@
 		All arms granted and recorded by the College
 	</p>
 	<a href={resolve('/roll')}>
-		<Badge>CLAWDEX</Badge>
+		<Badge>Clawdex</Badge>
 	</a>
 </section>
 
@@ -71,7 +71,7 @@
 			<button
 				class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
 			>
-				SEE MORE ARMS
+				See more arms
 			</button>
 			<div class="hidden border-t border-border md:block"></div>
 		</div>

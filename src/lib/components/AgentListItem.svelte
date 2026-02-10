@@ -40,6 +40,6 @@
 
 	<div class="flex shrink-0 gap-1.5 md:gap-2">
 		<Badge color={tincture}>CCA-{ccaNumber}</Badge>
-		<Badge color={tincture}>GEN-{generation}</Badge>
+		<Badge color={tincture}>Gen-{generation}</Badge>
 	</div>
 </a>
