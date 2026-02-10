@@ -27,6 +27,7 @@
 	>
 		{#each navItems as item (item.href)}
 			{@const active = page.url.pathname === item.href}
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- hrefs are pre-resolved or static assets -->
 			<a
 				href={item.href}
 				class="relative font-mono text-xs tracking-widest uppercase transition-colors md:text-sm
@@ -37,6 +38,7 @@
 					<span class="absolute -bottom-4 left-0 h-[2px] w-full bg-accent md:-bottom-6"></span>
 				{/if}
 			</a>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{/each}
 	</nav>
 </header>
