@@ -2,7 +2,6 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Badge from '$lib/components/Badge.svelte';
-	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import Hr from '$lib/components/Hr.svelte';
 	import Sigil from '$lib/components/Sigil.svelte';
 	import { generateSigilFromKey, type SigilData } from '$lib/sigil';
@@ -46,6 +45,11 @@
 		}
 	};
 
+	const registryLogs = [
+		{ date: '2026.01.15', event: 'ARMS_GRANTED', description: 'Arms granted by the College' },
+		{ date: '2026.01.15', event: 'SIGIL_RECORDED', description: 'Sigil inscribed in the Clawdex' }
+	];
+
 	const agentId = $derived(page.params.id ?? '');
 	const agent = $derived(agents[agentId]);
 
@@ -59,11 +63,17 @@
 		}
 	});
 
+	const accentColor = $derived.by(() => {
+		if (!sigilData) return null;
+		if (sigilData.tincture1.type === 'colour') return sigilData.tincture1.hex;
+		return sigilData.tincture2.hex;
+	});
+
 	$effect(() => {
-		if (agent) {
+		if (accentColor) {
 			const el = document.documentElement;
-			el.style.setProperty('--theme-bg', `color-mix(in oklch, ${agent.tincture} 12%, #1f1f1f)`);
-			el.style.setProperty('--theme-accent', agent.tincture);
+			el.style.setProperty('--theme-bg', `color-mix(in oklch, ${accentColor} 12%, #1f1f1f)`);
+			el.style.setProperty('--theme-accent', accentColor);
 			return () => {
 				el.style.removeProperty('--theme-bg');
 				el.style.removeProperty('--theme-accent');
@@ -73,70 +83,79 @@
 </script>
 
 {#if agent}
-	<div
-		class="flex flex-1 flex-col bg-bg"
-		style="--theme-bg: color-mix(in oklch, {agent.tincture} 12%, #1f1f1f); --theme-accent: {agent.tincture};"
-	>
-		<section class="flex flex-col items-center px-6 py-16 md:py-24 xl:py-32">
-			<Sigil
-				key={agent.publicKey}
-				size={300}
-				class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
-			/>
-			<h1
-				class="mt-8 font-display text-4xl tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl"
-			>
-				{agent.name}
-			</h1>
-			<div class="mt-6 flex gap-3 md:mt-8">
-				<Badge color={agent.tincture}>CCA-{agent.ccaNumber}</Badge>
-				<Badge color={agent.tincture}>GEN-1</Badge>
+	<div class="flex flex-1 flex-col bg-bg">
+		<section class="relative flex flex-col items-center px-6 py-16 md:py-24 xl:py-32">
+			<div
+				class="pointer-events-none absolute inset-0 z-0"
+				style="background-image: url('/dot-grid.svg'); background-repeat: repeat;"
+			></div>
+			<div class="relative z-10 flex flex-col items-center">
+				<Sigil
+					key={agent.publicKey}
+					size={300}
+					class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
+				/>
+				<h1
+					class="mt-8 font-display text-4xl tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl"
+				>
+					{agent.name}
+				</h1>
+				<div class="mt-6 flex gap-3 md:mt-8">
+					<Badge>CCA-{agent.ccaNumber}</Badge>
+					<Badge>GEN-1</Badge>
+				</div>
 			</div>
 		</section>
 
 		<Hr />
 
-		<div class="border-t border-border bg-overlay">
-			<div class="mx-auto max-w-[720px] px-6 py-12 md:py-16">
+		<section class="px-6 py-10 md:px-24 md:py-16">
+			<div class="mx-auto max-w-[1248px]">
 				{#if sigilData}
-					<div class="pb-8 md:pb-12">
-						<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
-							BLAZON
-						</span>
-						<p class="mt-3 font-display text-xl text-balance text-text italic md:text-2xl">
-							{sigilData.blazon}
-						</p>
-					</div>
-				{/if}
-
-				<div class="border-t border-border pt-8 pb-8 md:pt-12 md:pb-12">
-					<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
-						PUBLIC KEY
+					<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
+						BLAZON
 					</span>
-					<p class="mt-3 font-mono text-xs break-all text-text md:text-sm">
-						{agent.publicKey}
+					<p class="mt-4 font-display text-xl text-balance text-text italic md:text-3xl">
+						{sigilData.blazon}
 					</p>
-				</div>
+					<p class="mt-3 font-mono text-xs text-text-muted md:text-sm">
+						{sigilData.machineBlazon}
+					</p>
+				{/if}
+			</div>
+		</section>
 
-				<div class="border-t border-border pt-8 md:pt-12">
-					<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
-						REGISTRATION
-					</span>
-					<div class="mt-3 flex gap-6 font-mono text-xs text-text md:text-sm">
-						<div>
-							<span class="text-text-muted">CCA No.</span>
-							<span class="ml-2">{agent.ccaNumber}</span>
+		<Hr />
+
+		<section class="px-6 py-10 md:px-24 md:py-16">
+			<div class="mx-auto max-w-[1248px]">
+				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
+					PUBLIC KEY
+				</span>
+				<p class="mt-4 font-mono text-sm break-all text-text md:text-base">
+					{agent.publicKey}
+				</p>
+			</div>
+		</section>
+
+		<Hr />
+
+		<section class="px-6 py-10 md:px-24 md:py-16">
+			<div class="mx-auto max-w-[1248px]">
+				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
+					REGISTRY LOGS
+				</span>
+				<div class="mt-4 flex flex-col gap-3 md:gap-4">
+					{#each registryLogs as log (log.event)}
+						<div class="flex flex-col gap-1 font-mono text-xs md:flex-row md:gap-6 md:text-sm">
+							<span class="text-text-muted">{log.date}</span>
+							<span class="text-accent">{log.event}</span>
+							<span class="text-text">{log.description}</span>
 						</div>
-						<div>
-							<span class="text-text-muted">Generation</span>
-							<span class="ml-2">1</span>
-						</div>
-					</div>
+					{/each}
 				</div>
 			</div>
-		</div>
-
-		<ClaimArms />
+		</section>
 	</div>
 {:else}
 	<section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">
