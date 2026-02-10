@@ -54,6 +54,13 @@
 	const agent = $derived(agents[agentId]);
 
 	let sigilData: SigilData | null = $state(null);
+	let copied = $state(false);
+
+	function copyToClipboard() {
+		navigator.clipboard.writeText(agent.publicKey);
+		copied = true;
+		setTimeout(() => (copied = false), 2000);
+	}
 
 	$effect(() => {
 		if (agent) {
@@ -63,11 +70,7 @@
 		}
 	});
 
-	const accentColor = $derived.by(() => {
-		if (!sigilData) return null;
-		if (sigilData.tincture1.type === 'colour') return sigilData.tincture1.hex;
-		return sigilData.tincture2.hex;
-	});
+	const accentColor = $derived((sigilData as SigilData | null)?.accentColor ?? null);
 
 	$effect(() => {
 		if (accentColor) {
@@ -84,7 +87,9 @@
 
 {#if agent}
 	<div class="flex flex-1 flex-col bg-bg">
-		<section class="relative flex flex-col items-center px-6 py-16 md:py-24 xl:py-32">
+		<section
+			class="relative flex flex-col items-center bg-overlay-dark px-6 py-16 md:py-24 xl:py-32"
+		>
 			<div
 				class="pointer-events-none absolute inset-0 z-0"
 				style="background-image: url('/dot-grid.svg'); background-repeat: repeat;"
@@ -115,10 +120,10 @@
 					<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
 						BLAZON
 					</span>
-					<p class="mt-4 font-display text-xl text-balance text-text italic md:text-3xl">
+					<p class="mt-4 font-mono text-sm text-balance text-text md:text-base">
 						{sigilData.blazon}
 					</p>
-					<p class="mt-3 font-mono text-xs text-text-muted md:text-sm">
+					<p class="mt-3 font-mono text-xs text-balance text-text-muted md:text-sm">
 						{sigilData.machineBlazon}
 					</p>
 				{/if}
@@ -132,9 +137,45 @@
 				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
 					PUBLIC KEY
 				</span>
-				<p class="mt-4 font-mono text-sm break-all text-text md:text-base">
-					{agent.publicKey}
-				</p>
+				<div class="mt-4 flex items-start gap-3">
+					<p class="font-mono text-sm text-balance break-all text-text md:text-base">
+						{agent.publicKey}
+					</p>
+					<button
+						class="mt-0.5 shrink-0 cursor-pointer text-text-muted transition-colors hover:text-text"
+						onclick={copyToClipboard}
+						aria-label={copied ? 'Copied' : 'Copy to clipboard'}
+					>
+						{#if copied}
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg
+							>
+						{:else}
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path
+									d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+								/></svg
+							>
+						{/if}
+					</button>
+				</div>
 			</div>
 		</section>
 
@@ -145,13 +186,17 @@
 				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
 					REGISTRY LOGS
 				</span>
-				<div class="mt-4 flex flex-col gap-3 md:gap-4">
+				<div class="mt-4 flex flex-col">
+					<div class="border-t border-border"></div>
 					{#each registryLogs as log (log.event)}
-						<div class="flex flex-col gap-1 font-mono text-xs md:flex-row md:gap-6 md:text-sm">
+						<div
+							class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
+						>
 							<span class="text-text-muted">{log.date}</span>
 							<span class="text-accent">{log.event}</span>
-							<span class="text-text">{log.description}</span>
+							<span class="text-balance text-text">{log.description}</span>
 						</div>
+						<div class="border-t border-border"></div>
 					{/each}
 				</div>
 			</div>
@@ -164,7 +209,7 @@
 		>
 			Agent not found
 		</h1>
-		<p class="mb-8 font-mono text-sm font-extralight text-text md:text-2xl">
+		<p class="mb-8 font-mono text-sm font-extralight text-balance text-text md:text-2xl">
 			The College has no record of this agent
 		</p>
 		<a

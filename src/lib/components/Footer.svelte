@@ -8,7 +8,7 @@
 	<div
 		class="container mx-auto flex flex-col gap-10 px-6 py-10 md:flex-row md:items-start md:justify-between md:py-12"
 	>
-		<a href={resolve('/')} class="opacity-75 transition-opacity hover:opacity-100">
+		<a href={resolve('/')} class="transition-opacity hover:opacity-75">
 			<CCALogo />
 		</a>
 

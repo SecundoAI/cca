@@ -1,11 +1,53 @@
 export const TINCTURES = {
-	or: { hex: '#f0c647', oklch: 'oklch(84.1% 0.147 90.2)', name: 'Or', type: 'metal' },
-	argent: { hex: '#e8e0d0', oklch: 'oklch(90.9% 0.023 84.6)', name: 'Argent', type: 'metal' },
-	gules: { hex: '#c2302e', oklch: 'oklch(53.9% 0.183 26.5)', name: 'Gules', type: 'colour' },
-	azure: { hex: '#2b5ea7', oklch: 'oklch(48.6% 0.130 257.8)', name: 'Azure', type: 'colour' },
-	sable: { hex: '#2c2418', oklch: 'oklch(26.6% 0.024 77.5)', name: 'Sable', type: 'colour' },
-	vert: { hex: '#2a7a3a', oklch: 'oklch(51.5% 0.125 147.3)', name: 'Vert', type: 'colour' },
-	purpure: { hex: '#7b3174', oklch: 'oklch(44.2% 0.134 331.4)', name: 'Purpure', type: 'colour' }
+	or: {
+		hex: '#f0c647',
+		accent: '#f0c647',
+		oklch: 'oklch(84.1% 0.147 90.2)',
+		name: 'Or',
+		type: 'metal'
+	},
+	argent: {
+		hex: '#e8e0d0',
+		accent: '#e8e0d0',
+		oklch: 'oklch(90.9% 0.023 84.6)',
+		name: 'Argent',
+		type: 'metal'
+	},
+	gules: {
+		hex: '#c2302e',
+		accent: '#e05252',
+		oklch: 'oklch(53.9% 0.183 26.5)',
+		name: 'Gules',
+		type: 'colour'
+	},
+	azure: {
+		hex: '#2b5ea7',
+		accent: '#5b9bd5',
+		oklch: 'oklch(48.6% 0.130 257.8)',
+		name: 'Azure',
+		type: 'colour'
+	},
+	sable: {
+		hex: '#2c2418',
+		accent: '#a08060',
+		oklch: 'oklch(26.6% 0.024 77.5)',
+		name: 'Sable',
+		type: 'colour'
+	},
+	vert: {
+		hex: '#2a7a3a',
+		accent: '#4db866',
+		oklch: 'oklch(51.5% 0.125 147.3)',
+		name: 'Vert',
+		type: 'colour'
+	},
+	purpure: {
+		hex: '#7b3174',
+		accent: '#b86db0',
+		oklch: 'oklch(44.2% 0.134 331.4)',
+		name: 'Purpure',
+		type: 'colour'
+	}
 } as const;
 
 export type TinctureKey = keyof typeof TINCTURES;
@@ -467,6 +509,7 @@ export interface SigilData {
 	tincture2: { key: TinctureKey; hex: string; name: string; type: string };
 	chargeColor: string;
 	chargeStroke: string;
+	accentColor: string;
 	chargeCount: number;
 	hasSecondary: boolean;
 	secondaryType: number;
@@ -548,6 +591,8 @@ export function generateSigilFromHash(hashBytes: Uint8Array): SigilData {
 	const hex2 = TINCTURES[t2].hex;
 	const chargeColor = TINCTURES[t1].type === 'metal' ? hex1 : hex2;
 	const chargeStroke = TINCTURES[t1].type === 'metal' ? hex2 : hex1;
+	const accentColorHex =
+		TINCTURES[t1].type === 'colour' ? TINCTURES[t1].accent : TINCTURES[t2].accent;
 
 	const shield = shieldPath(shieldVar);
 	const divPath = generateDivisionPath(division);
@@ -563,6 +608,7 @@ export function generateSigilFromHash(hashBytes: Uint8Array): SigilData {
 		tincture2: { key: t2, hex: hex2, name: TINCTURES[t2].name, type: TINCTURES[t2].type },
 		chargeColor,
 		chargeStroke,
+		accentColor: accentColorHex,
 		chargeCount,
 		hasSecondary,
 		secondaryType,

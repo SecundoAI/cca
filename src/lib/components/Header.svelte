@@ -15,7 +15,7 @@
 
 {#if !isHome}
 	<div class="flex items-center justify-center pt-8 pb-2 md:pt-12 md:pb-6">
-		<a href={resolve('/')} class="opacity-75 transition-opacity hover:opacity-100">
+		<a href={resolve('/')} class="transition-opacity hover:opacity-75">
 			<CCALogo />
 		</a>
 	</div>
