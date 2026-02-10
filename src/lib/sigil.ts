@@ -188,7 +188,7 @@ function generateCharge(bytes: Uint8Array, offset: number, cx: number, cy: numbe
 		case 3: {
 			const len = 14 + p1 * 16;
 			const curve = 8 + p2 * 12;
-			const bulb = 3 + p3 * 3;
+			const bulb = 5 + p3 * 3;
 			const angle = p4 * Math.PI * 0.3;
 			path = `M ${cx},${cy}
               Q ${cx - curve},${cy - len * 0.5} ${cx - len * Math.cos(angle)},${cy - len}
@@ -362,7 +362,7 @@ function generateCharge(bytes: Uint8Array, offset: number, cx: number, cy: numbe
 			const trunk = 16 + p1 * 14;
 			const branches = 2 + Math.floor(p2 * 3);
 			const spread = 6 + p3 * 14;
-			const thick = 1.5 + p4 * 2.5;
+			const thick = 3 + p4 * 2.5;
 			path = `M ${cx - thick},${cy + trunk * 0.4} L ${cx - thick * 0.5},${cy - trunk * 0.5}
               L ${cx + thick * 0.5},${cy - trunk * 0.5} L ${cx + thick},${cy + trunk * 0.4} Z`;
 			for (let i = 0; i < branches; i++) {
@@ -392,7 +392,7 @@ function generateCharge(bytes: Uint8Array, offset: number, cx: number, cy: numbe
 			const h = 18 + p1 * 14;
 			const fw = 10 + p2 * 10;
 			const prong = 6 + p3 * 10;
-			const thick = 1.5 + p4 * 2.5;
+			const thick = 3 + p4 * 2.5;
 			path = `M ${cx - thick},${cy + h * 0.4} L ${cx - thick},${cy - h * 0.2}
               L ${cx + thick},${cy - h * 0.2} L ${cx + thick},${cy + h * 0.4} Z`;
 			path += ` M ${cx - thick},${cy - h * 0.2} L ${cx},${cy - h * 0.2 - prong} L ${cx + thick},${cy - h * 0.2}`;
@@ -504,7 +504,7 @@ export function getDivisionPath(division: Division): string {
 
 export function generateChargePreview(chargeType: number, cx: number, cy: number): string {
 	const bytes = new Uint8Array(32);
-	for (let i = 0; i < 32; i++) bytes[i] = 0xaa;
+	for (let i = 0; i < 32; i++) bytes[i] = 0x55;
 	const offset = 14;
 	for (let i = 0; i < 4; i++) {
 		const bitPos = offset + i;

@@ -9,6 +9,9 @@ node_modules
 /.svelte-kit
 /build
 
+# Screenshots
+*.png
+
 # OS
 .DS_Store
 Thumbs.db
