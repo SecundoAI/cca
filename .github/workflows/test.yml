@@ -8,6 +8,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      PUBLIC_CONVEX_URL: 'https://placeholder.convex.cloud'
     steps:
       - uses: actions/checkout@v4
 
