@@ -66,6 +66,7 @@
 			<path
 				d={sigilData.chargePath}
 				fill={sigilData.chargeColor}
+				fill-rule="evenodd"
 				stroke={sigilData.chargeStroke}
 				stroke-width="1.5"
 				stroke-linejoin="round"
@@ -77,6 +78,7 @@
 					<path
 						d={sigilData.chargePath}
 						fill={sigilData.chargeColor}
+						fill-rule="evenodd"
 						stroke={sigilData.chargeStroke}
 						stroke-width="1.8"
 						stroke-linejoin="round"
@@ -86,6 +88,7 @@
 					<path
 						d={sigilData.chargePath}
 						fill={sigilData.chargeColor}
+						fill-rule="evenodd"
 						stroke={sigilData.chargeStroke}
 						stroke-width="1.8"
 						stroke-linejoin="round"
@@ -98,6 +101,7 @@
 					<path
 						d={sigilData.chargePath}
 						fill={sigilData.chargeColor}
+						fill-rule="evenodd"
 						stroke={sigilData.chargeStroke}
 						stroke-width="1.8"
 						stroke-linejoin="round"
@@ -107,6 +111,7 @@
 					<path
 						d={sigilData.chargePath}
 						fill={sigilData.chargeColor}
+						fill-rule="evenodd"
 						stroke={sigilData.chargeStroke}
 						stroke-width="1.8"
 						stroke-linejoin="round"
@@ -116,6 +121,7 @@
 					<path
 						d={sigilData.chargePath}
 						fill={sigilData.chargeColor}
+						fill-rule="evenodd"
 						stroke={sigilData.chargeStroke}
 						stroke-width="1.8"
 						stroke-linejoin="round"

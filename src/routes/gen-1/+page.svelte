@@ -65,33 +65,6 @@
 
 			<div class="px-4 py-3 md:px-6 md:py-4">
 				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
-					>TINCTURES</span
-				>
-			</div>
-			<div class="border-t border-border"></div>
-
-			<div
-				class="grid grid-cols-3 gap-4 px-4 py-6 md:grid-cols-4 md:gap-6 md:px-6 md:py-8 lg:grid-cols-5"
-			>
-				{#each allTinctures as tincture (tincture.key)}
-					<div class="flex flex-col items-center gap-3">
-						<div class="flex h-28 w-28 items-center justify-center md:h-40 md:w-40">
-							<div
-								class="h-20 w-20 md:h-28 md:w-28"
-								style="background-color: {tincture.hex};"
-							></div>
-						</div>
-						<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
-							>{tincture.name}</span
-						>
-					</div>
-				{/each}
-			</div>
-
-			<div class="border-t border-border"></div>
-
-			<div class="px-4 py-3 md:px-6 md:py-4">
-				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
 					>SHIELDS</span
 				>
 			</div>
@@ -154,7 +127,7 @@
 									clip-path="url(#{clipId})"
 								/>
 							{/if}
-							<path d={heaterPath} fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+							<path d={heaterPath} fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" />
 						</svg>
 						<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
 							>{divisionNames[division]}</span
@@ -188,19 +161,45 @@
 									<path d={heaterPath} />
 								</clipPath>
 							</defs>
-							<path d={heaterPath} fill={TINCTURES.sable.hex} clip-path="url(#{clipId})" />
+							<path d={heaterPath} fill="rgba(255,255,255,0.08)" clip-path="url(#{clipId})" />
 							<path
 								d={generateChargePreview(i, 50, 50)}
 								fill={TINCTURES.or.hex}
-								stroke={TINCTURES.sable.hex}
-								stroke-width="2.5"
-								stroke-linejoin="round"
+								fill-rule="evenodd"
+								stroke="none"
 								clip-path="url(#{clipId})"
 							/>
-							<path d={heaterPath} fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
+							<path d={heaterPath} fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" />
 						</svg>
 						<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
 							>{name}</span
+						>
+					</div>
+				{/each}
+			</div>
+
+			<div class="border-t border-border"></div>
+
+			<div class="px-4 py-3 md:px-6 md:py-4">
+				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
+					>TINCTURES</span
+				>
+			</div>
+			<div class="border-t border-border"></div>
+
+			<div
+				class="grid grid-cols-3 gap-4 px-4 py-6 md:grid-cols-4 md:gap-6 md:px-6 md:py-8 lg:grid-cols-5"
+			>
+				{#each allTinctures as tincture (tincture.key)}
+					<div class="flex flex-col items-center gap-3">
+						<div class="flex h-28 w-28 items-center justify-center md:h-40 md:w-40">
+							<div
+								class="h-20 w-20 md:h-28 md:w-28"
+								style="background-color: {tincture.hex};"
+							></div>
+						</div>
+						<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm"
+							>{tincture.name}</span
 						>
 					</div>
 				{/each}

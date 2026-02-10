@@ -47,22 +47,22 @@ export const CHARGE_NAMES = [
 ] as const;
 
 export const CHARGE_COMPLEXITY: Record<number, 'simple' | 'moderate' | 'complex'> = {
-	0: 'simple',
-	1: 'simple',
+	0: 'moderate',
+	1: 'moderate',
 	2: 'simple',
-	3: 'complex',
-	4: 'complex',
+	3: 'simple',
+	4: 'simple',
 	5: 'moderate',
 	6: 'complex',
 	7: 'simple',
-	8: 'moderate',
-	9: 'moderate',
-	10: 'complex',
-	11: 'complex',
-	12: 'simple',
-	13: 'moderate',
+	8: 'simple',
+	9: 'simple',
+	10: 'moderate',
+	11: 'moderate',
+	12: 'moderate',
+	13: 'simple',
 	14: 'complex',
-	15: 'simple'
+	15: 'moderate'
 };
 
 export const CHARGE_MAX_COUNT: Record<string, number> = { simple: 3, moderate: 2, complex: 1 };
@@ -147,263 +147,274 @@ function generateCharge(bytes: Uint8Array, offset: number, cx: number, cy: numbe
 
 	switch (chargeType % 16) {
 		case 0: {
-			const spread = 8 + p1 * 14;
-			const curl = 10 + p2 * 20;
-			const len = 15 + p3 * 20;
-			path = `M ${cx},${cy + len * 0.5} 
-              Q ${cx - spread},${cy - curl} ${cx - spread * 0.3},${cy - len}
-              L ${cx},${cy - len * 0.6}
-              L ${cx + spread * 0.3},${cy - len}
-              Q ${cx + spread},${cy - curl} ${cx},${cy + len * 0.5} Z`;
+			const armW = 5 + p1 * 5;
+			const armH = 18 + p2 * 10;
+			const spread = 8 + p3 * 8;
+			const tipW = 3 + p4 * 4;
+			path =
+				`M ${cx},${cy + armH * 0.3} ` +
+				`L ${cx - spread - armW},${cy - armH} ` +
+				`L ${cx - spread + tipW},${cy - armH} ` +
+				`L ${cx},${cy - armH * 0.15} ` +
+				`L ${cx + spread - tipW},${cy - armH} ` +
+				`L ${cx + spread + armW},${cy - armH} Z`;
 			break;
 		}
 		case 1: {
-			const w = 10 + p1 * 15;
-			const h = 12 + p2 * 18;
-			const pinch = 2 + p3 * 8;
-			path = `M ${cx},${cy - h}
-              Q ${cx - w},${cy - h * 0.3} ${cx - w},${cy}
-              Q ${cx - w},${cy + h * 0.5} ${cx - pinch},${cy + h * 0.6}
-              L ${cx},${cy + h * 0.3}
-              L ${cx + pinch},${cy + h * 0.6}
-              Q ${cx + w},${cy + h * 0.5} ${cx + w},${cy}
-              Q ${cx + w},${cy - h * 0.3} ${cx},${cy - h} Z`;
+			const spread = 12 + p1 * 13;
+			const depth = 14 + p2 * 11;
+			const thick = 5 + p3 * 5;
+			const top = cy - depth * 0.4;
+			const bot = cy + depth * 0.6;
+			const mid = top + thick * 1.2;
+			path =
+				`M ${cx},${top} ` +
+				`L ${cx + spread},${bot} ` +
+				`L ${cx + spread - thick},${bot} ` +
+				`L ${cx},${mid} ` +
+				`L ${cx - spread + thick},${bot} ` +
+				`L ${cx - spread},${bot} Z`;
 			break;
 		}
 		case 2: {
-			const w = 12 + p1 * 14;
-			const h = 15 + p2 * 18;
-			const segs = 2 + Math.floor(p3 * 4);
-			path = `M ${cx - w},${cy + h * 0.2}
-              Q ${cx - w},${cy - h} ${cx},${cy - h}
-              Q ${cx + w},${cy - h} ${cx + w},${cy + h * 0.2} Z`;
-			for (let i = 1; i < segs; i++) {
-				const t = i / segs;
-				const sy = cy - h + t * h * 1.2;
-				const sw = w * (1 - t * 0.3);
-				path += ` M ${cx - sw},${sy} Q ${cx},${sy - 3 + p4 * 6} ${cx + sw},${sy}`;
-			}
+			const w = 14 + p1 * 12;
+			const h = 12 + p2 * 14;
+			const flat = 2 + p3 * 6;
+			path =
+				`M ${cx - w},${cy + flat} ` +
+				`L ${cx - w},${cy} ` +
+				`A ${w},${h} 0 0,1 ${cx + w},${cy} ` +
+				`L ${cx + w},${cy + flat} Z`;
 			break;
 		}
 		case 3: {
-			const len = 14 + p1 * 16;
-			const curve = 8 + p2 * 12;
-			const bulb = 5 + p3 * 3;
-			const angle = p4 * Math.PI * 0.3;
-			path = `M ${cx},${cy}
-              Q ${cx - curve},${cy - len * 0.5} ${cx - len * Math.cos(angle)},${cy - len}
-              M ${cx},${cy}
-              Q ${cx + curve},${cy - len * 0.5} ${cx + len * Math.cos(angle)},${cy - len}
-              M ${cx},${cy} L ${cx},${cy + len * 0.6}`;
-			path += ` M ${cx - len * Math.cos(angle) + bulb},${cy - len}
-                A ${bulb},${bulb} 0 1,1 ${cx - len * Math.cos(angle) - bulb},${cy - len}
-                A ${bulb},${bulb} 0 1,1 ${cx - len * Math.cos(angle) + bulb},${cy - len}`;
-			path += ` M ${cx + len * Math.cos(angle) + bulb},${cy - len}
-                A ${bulb},${bulb} 0 1,1 ${cx + len * Math.cos(angle) - bulb},${cy - len}
-                A ${bulb},${bulb} 0 1,1 ${cx + len * Math.cos(angle) + bulb},${cy - len}`;
+			const armW = 4 + p1 * 4;
+			const armL = 12 + p2 * 14;
+			path =
+				`M ${cx - armW},${cy - armL} L ${cx + armW},${cy - armL} ` +
+				`L ${cx + armW},${cy - armW} L ${cx + armL},${cy - armW} ` +
+				`L ${cx + armL},${cy + armW} L ${cx + armW},${cy + armW} ` +
+				`L ${cx + armW},${cy + armL} L ${cx - armW},${cy + armL} ` +
+				`L ${cx - armW},${cy + armW} L ${cx - armL},${cy + armW} ` +
+				`L ${cx - armL},${cy - armW} L ${cx - armW},${cy - armW} Z`;
 			break;
 		}
 		case 4: {
-			const arm = 12 + p1 * 16;
-			const thick = 3.5 + p2 * 4;
-			path = `M ${cx},${cy - thick}
-              L ${cx - arm},${cy - arm} L ${cx - arm + thick},${cy - arm}
-              L ${cx},${cy - thick * 0.5}
-              L ${cx + arm - thick},${cy - arm} L ${cx + arm},${cy - arm}
-              L ${cx + thick},${cy - thick * 0.2}
-              L ${cx + arm},${cy + arm} L ${cx + arm - thick},${cy + arm}
-              L ${cx},${cy + thick * 0.5}
-              L ${cx - arm + thick},${cy + arm} L ${cx - arm},${cy + arm}
-              L ${cx - thick},${cy + thick * 0.2} Z`;
+			const arm = 14 + p1 * 12;
+			const thick = 3 + p2 * 4;
+			const cos45 = Math.SQRT1_2;
+			const dx = cos45 * thick;
+			const ax = cos45 * arm;
+			path =
+				`M ${cx},${cy - dx * 2} ` +
+				`L ${cx + ax - dx},${cy - ax - dx} L ${cx + ax + dx},${cy - ax + dx} ` +
+				`L ${cx + dx * 2},${cy} ` +
+				`L ${cx + ax + dx},${cy + ax - dx} L ${cx + ax - dx},${cy + ax + dx} ` +
+				`L ${cx},${cy + dx * 2} ` +
+				`L ${cx - ax + dx},${cy + ax + dx} L ${cx - ax - dx},${cy + ax - dx} ` +
+				`L ${cx - dx * 2},${cy} ` +
+				`L ${cx - ax - dx},${cy - ax + dx} L ${cx - ax + dx},${cy - ax - dx} Z`;
 			break;
 		}
 		case 5: {
-			const r = 10 + p1 * 15;
-			const rings = 2 + Math.floor(p2 * 4);
-			for (let i = 0; i < rings; i++) {
-				const ri = r * (1 - i * 0.25);
-				if (ri <= 0) break;
-				path += `M ${cx + ri},${cy} A ${ri},${ri} 0 1,1 ${cx - ri},${cy} A ${ri},${ri} 0 1,1 ${cx + ri},${cy} `;
-			}
-			const spiralSteps = 20;
-			path += `M ${cx + r * 0.1},${cy}`;
-			for (let i = 1; i <= spiralSteps; i++) {
-				const t = i / spiralSteps;
-				const a = t * Math.PI * (3 + p3 * 3);
-				const sr = r * 0.1 + t * r * 0.8;
-				path += ` L ${cx + Math.cos(a) * sr},${cy + Math.sin(a) * sr}`;
+			const outerR = 16 + p1 * 8;
+			const ringW = 4 + p2 * 3;
+			const gap = 3 + p3 * 2;
+			const r1o = outerR;
+			const r1i = r1o - ringW;
+			path +=
+				`M ${cx + r1o},${cy} A ${r1o},${r1o} 0 1,1 ${cx - r1o},${cy} A ${r1o},${r1o} 0 1,1 ${cx + r1o},${cy} ` +
+				`M ${cx + r1i},${cy} A ${r1i},${r1i} 0 1,0 ${cx - r1i},${cy} A ${r1i},${r1i} 0 1,0 ${cx + r1i},${cy} `;
+			const r2o = r1i - gap;
+			const r2i = r2o - ringW;
+			if (r2i >= 2) {
+				path +=
+					`M ${cx + r2o},${cy} A ${r2o},${r2o} 0 1,1 ${cx - r2o},${cy} A ${r2o},${r2o} 0 1,1 ${cx + r2o},${cy} ` +
+					`M ${cx + r2i},${cy} A ${r2i},${r2i} 0 1,0 ${cx - r2i},${cy} A ${r2i},${r2i} 0 1,0 ${cx + r2i},${cy} `;
+			} else if (r2o >= 2) {
+				path += `M ${cx + r2o},${cy} A ${r2o},${r2o} 0 1,1 ${cx - r2o},${cy} A ${r2o},${r2o} 0 1,1 ${cx + r2o},${cy} `;
 			}
 			break;
 		}
 		case 6: {
-			const arms = 4 + Math.floor(p1 * 5);
-			const len = 14 + p2 * 16;
-			const joint = 0.4 + p3 * 0.3;
-			const jWidth = 4 + p4 * 5;
-			for (let i = 0; i < arms; i++) {
-				const a = (i / arms) * Math.PI * 2 - Math.PI / 2;
-				const mx = cx + Math.cos(a) * len * joint;
-				const my = cy + Math.sin(a) * len * joint;
-				const ex = cx + Math.cos(a) * len;
-				const ey = cy + Math.sin(a) * len;
-				const px = mx + Math.cos(a + Math.PI / 2) * jWidth;
-				const py = my + Math.sin(a + Math.PI / 2) * jWidth;
-				const px2 = mx + Math.cos(a - Math.PI / 2) * jWidth;
-				const py2 = my + Math.sin(a - Math.PI / 2) * jWidth;
-				path += `M ${cx},${cy} L ${px},${py} L ${ex},${ey} L ${px2},${py2} Z `;
+			const points = 5 + Math.floor(p1 * 4);
+			const outerR = 14 + p2 * 12;
+			const innerR = outerR * (0.3 + p3 * 0.2);
+			path = 'M ';
+			for (let i = 0; i < points * 2; i++) {
+				const a = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
+				const r = i % 2 === 0 ? outerR : innerR;
+				const px = cx + Math.cos(a) * r;
+				const py = cy + Math.sin(a) * r;
+				path += i === 0 ? `${px},${py} ` : `L ${px},${py} `;
 			}
+			path += 'Z';
 			break;
 		}
 		case 7: {
-			const w = 20 + p1 * 10;
-			const h = 4 + p2 * 8;
-			const freq = 2 + Math.floor(p3 * 4);
-			const amp = 3 + p4 * 8;
-			path = `M ${cx - w},${cy - h}`;
-			for (let i = 0; i <= freq * 2; i++) {
-				const x = cx - w + (i / (freq * 2)) * w * 2;
-				const y = cy - h + Math.sin(i * Math.PI) * amp;
+			const w = 20 + p1 * 8;
+			const h = 5 + p2 * 6;
+			const waves = 2 + Math.floor(p3 * 3);
+			const amp = 2 + p4 * 5;
+			const steps = waves * 8;
+			path = `M ${cx - w},${cy + h}`;
+			for (let i = 0; i <= steps; i++) {
+				const x = cx - w + (i / steps) * w * 2;
+				const y = cy - h + Math.sin((i / steps) * waves * Math.PI * 2) * amp;
 				path += ` L ${x},${y}`;
 			}
 			path += ` L ${cx + w},${cy + h}`;
-			for (let i = freq * 2; i >= 0; i--) {
-				const x = cx - w + (i / (freq * 2)) * w * 2;
-				const y = cy + h + Math.sin(i * Math.PI) * amp;
+			for (let i = steps; i >= 0; i--) {
+				const x = cx - w + (i / steps) * w * 2;
+				const y = cy + h + Math.sin((i / steps) * waves * Math.PI * 2) * amp;
 				path += ` L ${x},${y}`;
 			}
 			path += ' Z';
 			break;
 		}
 		case 8: {
-			const bw = 10 + p1 * 10;
-			const bh = 6 + p2 * 8;
-			const legs = 3 + Math.floor(p3 * 3);
-			const legLen = 8 + p4 * 12;
-			path = `M ${cx + bw},${cy} A ${bw},${bh} 0 1,1 ${cx - bw},${cy} A ${bw},${bh} 0 1,1 ${cx + bw},${cy}`;
-			for (let i = 0; i < legs; i++) {
-				const t = (i + 0.5) / legs;
-				const lx = cx - bw + t * bw * 2;
-				const angle = 0.3 + p5 * 0.6;
-				path += ` M ${lx},${cy + bh * 0.7} L ${lx - legLen * Math.sin(angle)},${cy + bh + legLen * Math.cos(angle)}`;
-				path += ` M ${lx},${cy - bh * 0.7} L ${lx - legLen * Math.sin(angle)},${cy - bh - legLen * Math.cos(angle)}`;
+			const sides = 6 + Math.floor(p1 * 3);
+			const r = 14 + p2 * 12;
+			path = 'M ';
+			for (let i = 0; i < sides; i++) {
+				const a = (i / sides) * Math.PI * 2 - Math.PI / 2;
+				const px = cx + Math.cos(a) * r;
+				const py = cy + Math.sin(a) * r;
+				path += i === 0 ? `${px},${py} ` : `L ${px},${py} `;
 			}
-			path += ` M ${cx + bw},${cy} Q ${cx + bw + 12},${cy - 10} ${cx + bw + 8},${cy - 16}`;
-			path += ` M ${cx - bw},${cy} Q ${cx - bw - 12},${cy - 10} ${cx - bw - 8},${cy - 16}`;
+			path += 'Z';
 			break;
 		}
 		case 9: {
-			const len = 18 + p1 * 14;
-			const w = 5 + p2 * 8;
-			const tailSegs = 3 + Math.floor(p3 * 3);
-			path = `M ${cx},${cy - len}
-              Q ${cx + w},${cy - len * 0.5} ${cx + w * 0.8},${cy}
-              Q ${cx + w * 0.6},${cy + len * 0.3} ${cx},${cy + len}
-              Q ${cx - w * 0.6},${cy + len * 0.3} ${cx - w * 0.8},${cy}
-              Q ${cx - w},${cy - len * 0.5} ${cx},${cy - len} Z`;
-			for (let i = 1; i < tailSegs; i++) {
-				const ty = cy + (i / tailSegs) * len * 0.8;
-				const tw = w * (1 - i * 0.15);
-				path += ` M ${cx - tw},${ty} Q ${cx},${ty + 3} ${cx + tw},${ty}`;
-			}
+			const hw = 8 + p1 * 8;
+			const hh = 16 + p2 * 12;
+			path =
+				`M ${cx},${cy - hh} ` +
+				`L ${cx + hw},${cy} ` +
+				`L ${cx},${cy + hh} ` +
+				`L ${cx - hw},${cy} Z`;
 			break;
 		}
 		case 10: {
-			const count = 3 + Math.floor(p1 * 5);
-			const spread = 5 + p2 * 7;
-			for (let i = 0; i < count; i++) {
-				const a = (i / count) * Math.PI * 2;
-				const d = spread * (0.5 + (i % 2) * 0.5);
-				const bx = cx + Math.cos(a) * d;
-				const by = cy + Math.sin(a) * d;
-				const br = 4 + p3 * 4 - i * 0.5;
-				if (br > 1) {
-					path += `M ${bx + br},${by} A ${br},${br} 0 1,1 ${bx - br},${by} A ${br},${br} 0 1,1 ${bx + br},${by} `;
-				}
-			}
+			const r = 5 + p1 * 5;
+			const spread = 6 + p2 * 6;
+			const topY = cy - spread * 0.6;
+			const botY = cy + spread * 0.4;
+			path =
+				`M ${cx - spread + r},${botY} A ${r},${r} 0 1,1 ${cx - spread - r},${botY} A ${r},${r} 0 1,1 ${cx - spread + r},${botY} ` +
+				`M ${cx + spread + r},${botY} A ${r},${r} 0 1,1 ${cx + spread - r},${botY} A ${r},${r} 0 1,1 ${cx + spread + r},${botY} ` +
+				`M ${cx + r},${topY} A ${r},${r} 0 1,1 ${cx - r},${topY} A ${r},${r} 0 1,1 ${cx + r},${topY} `;
 			break;
 		}
 		case 11: {
-			const turns = 1.5 + p1 * 2.5;
-			const maxR = 10 + p2 * 12;
-			const steps = 40;
-			path = `M ${cx},${cy}`;
-			for (let i = 0; i <= steps; i++) {
+			const turns = 1.2 + p1 * 1.0;
+			const maxR = 14 + p2 * 10;
+			const ribbonW = 6 + p3 * 4;
+			const steps = 60;
+			path = `M ${cx + ribbonW * 0.5},${cy}`;
+			for (let i = 1; i <= steps; i++) {
 				const t = i / steps;
 				const a = t * turns * Math.PI * 2;
-				const r = t * maxR;
+				const r = t * maxR + ribbonW * 0.5;
 				path += ` L ${cx + Math.cos(a) * r},${cy + Math.sin(a) * r}`;
 			}
-			path += ` M ${cx},${cy}`;
-			for (let i = 0; i <= steps; i++) {
+			for (let i = steps; i >= 0; i--) {
 				const t = i / steps;
-				const a = -t * turns * Math.PI * 2;
-				const r = t * maxR;
+				const a = t * turns * Math.PI * 2;
+				const r = Math.max(1, t * maxR - ribbonW * 0.5);
 				path += ` L ${cx + Math.cos(a) * r},${cy + Math.sin(a) * r}`;
 			}
+			path += ' Z';
 			break;
 		}
 		case 12: {
-			const w = 14 + p1 * 12;
-			const h = 10 + p2 * 12;
-			const points = 3 + Math.floor(p3 * 4);
-			const bandH = 4 + p4 * 4;
-			path = `M ${cx - w},${cy + bandH} L ${cx - w},${cy}`;
+			const w = 14 + p1 * 10;
+			const baseH = 6 + p2 * 6;
+			const points = 3 + Math.floor(p3 * 3);
+			const pointH = 10 + p4 * 10;
+			path = `M ${cx - w},${cy + baseH}`;
+			path += ` L ${cx - w},${cy}`;
 			for (let i = 0; i < points; i++) {
-				const t = i / points;
-				const px = cx - w + t * w * 2;
-				const pw = (w * 2) / points;
-				path += ` Q ${px + pw * 0.25},${cy - h} ${px + pw * 0.5},${cy}`;
-				path += ` Q ${px + pw * 0.75},${cy + h * 0.3} ${px + pw},${cy}`;
+				const lx = cx - w + ((i * 2 + 0.5) / (points * 2)) * w * 2;
+				const rx = cx - w + ((i * 2 + 1.5) / (points * 2)) * w * 2;
+				const mx = (lx + rx) / 2;
+				path += ` L ${lx},${cy} L ${mx},${cy - pointH} L ${rx},${cy}`;
 			}
-			path += ` L ${cx + w},${cy + bandH} Z`;
+			path += ` L ${cx + w},${cy} L ${cx + w},${cy + baseH} Z`;
 			break;
 		}
 		case 13: {
-			const trunk = 16 + p1 * 14;
-			const branches = 2 + Math.floor(p2 * 3);
-			const spread = 6 + p3 * 14;
-			const thick = 3 + p4 * 2.5;
-			path = `M ${cx - thick},${cy + trunk * 0.4} L ${cx - thick * 0.5},${cy - trunk * 0.5}
-              L ${cx + thick * 0.5},${cy - trunk * 0.5} L ${cx + thick},${cy + trunk * 0.4} Z`;
-			for (let i = 0; i < branches; i++) {
-				const by = cy - trunk * 0.1 - (i / branches) * trunk * 0.5;
-				const bLen = spread * (1 - i * 0.2);
-				path += ` M ${cx},${by} Q ${cx - bLen * 0.5},${by - bLen * 0.7} ${cx - bLen},${by - bLen * 0.3}`;
-				path += ` M ${cx},${by} Q ${cx + bLen * 0.5},${by - bLen * 0.7} ${cx + bLen},${by - bLen * 0.3}`;
+			const armLen = 14 + p1 * 12;
+			const armW = 5 + p2 * 3;
+			const count = 3 + Math.floor(p3 * 2);
+			const angleStep = (Math.PI * 2) / count;
+			const coreR = Math.max(armW * 1.5, 5);
+			for (let i = 0; i < count; i++) {
+				const a = i * angleStep - Math.PI / 2;
+				const ex = cx + Math.cos(a) * armLen;
+				const ey = cy + Math.sin(a) * armLen;
+				const pl = a + Math.PI / 2;
+				const pr = a - Math.PI / 2;
+				const sx = cx + Math.cos(a) * coreR;
+				const sy = cy + Math.sin(a) * coreR;
+				path +=
+					`M ${sx + Math.cos(pl) * armW},${sy + Math.sin(pl) * armW} ` +
+					`L ${ex + Math.cos(pl) * armW},${ey + Math.sin(pl) * armW} ` +
+					`L ${ex + Math.cos(pr) * armW},${ey + Math.sin(pr) * armW} ` +
+					`L ${sx + Math.cos(pr) * armW},${sy + Math.sin(pr) * armW} Z `;
 			}
+			path += `M ${cx + coreR},${cy} A ${coreR},${coreR} 0 1,1 ${cx - coreR},${cy} A ${coreR},${coreR} 0 1,1 ${cx + coreR},${cy} `;
 			break;
 		}
 		case 14: {
-			const maxR = 14 + p1 * 14;
-			const chambers = 4 + Math.floor(p2 * 5);
-			for (let i = 0; i < chambers; i++) {
-				const t = i / chambers;
-				const r = maxR * (1 - t * 0.7);
-				const a = t * Math.PI * 1.8;
-				const ccx = cx + Math.cos(a) * t * maxR * 0.3;
-				const ccy = cy + Math.sin(a) * t * maxR * 0.3;
-				if (r > 2) {
-					path += `M ${ccx + r},${ccy} A ${r},${r * (0.7 + p3 * 0.3)} 0 1,1 ${ccx - r},${ccy} A ${r},${r * (0.7 + p3 * 0.3)} 0 1,1 ${ccx + r},${ccy} `;
-				}
+			const maxR = 14 + p1 * 10;
+			const thick = 5 + p2 * 4;
+			const totalAngle = Math.PI * (1.5 + p3 * 1.0);
+			const steps = 32;
+
+			const outerPoints: string[] = [];
+			for (let i = 0; i <= steps; i++) {
+				const t = i / steps;
+				const angle = t * totalAngle - Math.PI / 2;
+				const r = 3 + t * maxR;
+				outerPoints.push(`${cx + Math.cos(angle) * r},${cy + Math.sin(angle) * r}`);
 			}
+
+			const innerPoints: string[] = [];
+			for (let i = steps; i >= 0; i--) {
+				const t = i / steps;
+				const angle = t * totalAngle - Math.PI / 2;
+				const r = Math.max(1, 3 + t * maxR - thick * (0.5 + t * 0.5));
+				innerPoints.push(`${cx + Math.cos(angle) * r},${cy + Math.sin(angle) * r}`);
+			}
+
+			path = `M ${outerPoints[0]}`;
+			for (let i = 1; i < outerPoints.length; i++) {
+				path += ` L ${outerPoints[i]}`;
+			}
+			for (const pt of innerPoints) {
+				path += ` L ${pt}`;
+			}
+			path += ' Z';
 			break;
 		}
 		case 15: {
-			const h = 18 + p1 * 14;
-			const fw = 10 + p2 * 10;
-			const prong = 6 + p3 * 10;
-			const thick = 3 + p4 * 2.5;
-			path = `M ${cx - thick},${cy + h * 0.4} L ${cx - thick},${cy - h * 0.2}
-              L ${cx + thick},${cy - h * 0.2} L ${cx + thick},${cy + h * 0.4} Z`;
-			path += ` M ${cx - thick},${cy - h * 0.2} L ${cx},${cy - h * 0.2 - prong} L ${cx + thick},${cy - h * 0.2}`;
-			path += ` M ${cx - thick},${cy - h * 0.15}
-                Q ${cx - fw},${cy - h * 0.3} ${cx - fw},${cy - h * 0.2 - prong * 0.8}
-                L ${cx - fw + thick * 2},${cy - h * 0.2 - prong * 0.8}
-                Q ${cx - fw + thick * 2},${cy - h * 0.2} ${cx - thick},${cy - h * 0.1}`;
-			path += ` M ${cx + thick},${cy - h * 0.15}
-                Q ${cx + fw},${cy - h * 0.3} ${cx + fw},${cy - h * 0.2 - prong * 0.8}
-                L ${cx + fw - thick * 2},${cy - h * 0.2 - prong * 0.8}
-                Q ${cx + fw - thick * 2},${cy - h * 0.2} ${cx + thick},${cy - h * 0.1}`;
+			const shaftH = 20 + p1 * 10;
+			const shaftW = 3 + p2 * 3;
+			const prongH = 8 + p3 * 8;
+			const prongSpread = 8 + p4 * 8;
+			const prongW = 2 + p5 * 2;
+			const top = cy - shaftH * 0.5;
+			const bot = cy + shaftH * 0.5;
+			path =
+				`M ${cx - shaftW},${bot} L ${cx - shaftW},${top} ` +
+				`L ${cx - prongSpread - prongW},${top} L ${cx - prongSpread - prongW},${top - prongH} ` +
+				`L ${cx - prongSpread + prongW},${top - prongH} L ${cx - prongSpread + prongW},${top} ` +
+				`L ${cx - prongW},${top} L ${cx - prongW},${top - prongH} ` +
+				`L ${cx + prongW},${top - prongH} L ${cx + prongW},${top} ` +
+				`L ${cx + prongSpread - prongW},${top} L ${cx + prongSpread - prongW},${top - prongH} ` +
+				`L ${cx + prongSpread + prongW},${top - prongH} L ${cx + prongSpread + prongW},${top} ` +
+				`L ${cx + shaftW},${top} L ${cx + shaftW},${bot} Z`;
 			break;
 		}
 	}
@@ -504,7 +515,7 @@ export function getDivisionPath(division: Division): string {
 
 export function generateChargePreview(chargeType: number, cx: number, cy: number): string {
 	const bytes = new Uint8Array(32);
-	for (let i = 0; i < 32; i++) bytes[i] = 0x55;
+	for (let i = 0; i < 32; i++) bytes[i] = 0x80;
 	const offset = 14;
 	for (let i = 0; i < 4; i++) {
 		const bitPos = offset + i;
