@@ -87,7 +87,10 @@
 <Hr />
 
 <div class="border-t border-border">
-	<section class="flex flex-col items-center bg-overlay-dark px-6 py-16 md:px-24 md:py-32">
+	<section
+		id="sponsors"
+		class="flex flex-col items-center bg-overlay-dark px-6 py-16 md:px-24 md:py-32"
+	>
 		<h2
 			class="mb-8 text-center font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"
 		>
@@ -111,7 +114,7 @@
 <Hr />
 
 <div class="border-t border-border">
-	<section class="bg-overlay px-6 py-16 md:px-24 md:py-24">
+	<section id="advisors" class="bg-overlay px-6 py-16 md:px-24 md:py-24">
 		<h2
 			class="mb-8 text-center font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"
 		>

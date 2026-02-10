@@ -5,10 +5,10 @@
 	import { page } from '$app/state';
 
 	const navItems = [
-		{ label: 'About', href: '/about' },
-		{ label: 'Roll of Arms', href: '/roll' },
-		{ label: 'Docs', href: '/docs' }
-	] as const;
+		{ label: 'About', href: resolve('/about') },
+		{ label: 'Roll of Arms', href: resolve('/roll') },
+		{ label: 'Docs', href: '/docs.md' }
+	];
 
 	const isHome = $derived(page.url.pathname === '/');
 </script>
@@ -28,7 +28,7 @@
 		{#each navItems as item (item.href)}
 			{@const active = page.url.pathname === item.href}
 			<a
-				href={resolve(item.href as '/')}
+				href={item.href}
 				class="relative font-mono text-xs tracking-widest uppercase transition-colors md:text-sm
 					{active ? 'text-accent' : 'text-text-muted hover:text-text'}"
 			>
