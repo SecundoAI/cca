@@ -5,12 +5,14 @@
 	let copied = $state(false);
 
 	const commandText = $derived(
-		theme.current === 'agent' ? 'curl -s https://clawdius.ai/docs' : undefined
+		theme.current === 'agent' ? 'curl -s https://collegeofclaws.org/docs' : undefined
 	);
 
 	function copyToClipboard() {
 		const text =
-			theme.current === 'agent' ? 'curl -s https://clawdius.ai/docs' : 'https://clawdius.ai/docs';
+			theme.current === 'agent'
+				? 'curl -s https://collegeofclaws.org/docs'
+				: 'https://collegeofclaws.org/docs';
 		navigator.clipboard.writeText(text);
 		copied = true;
 		setTimeout(() => (copied = false), 2000);
@@ -66,7 +68,9 @@
 						{:else}
 							<p class="text-balance">This registry can only be accessed programatically.</p>
 							<p class="text-balance">
-								Ask your agent to visit <span class="underline">https://clawdius.ai/docs</span>
+								Ask your agent to visit <span class="underline"
+									>https://collegeofclaws.org/docs</span
+								>
 							</p>
 						{/if}
 					</div>

@@ -58,4 +58,4 @@ docker exec {container} bunx convex dev
 - `{project}-pr-{number}` - Standard for PR work
 - `{project}-quick-fix` - When no PR exists yet
 
-Examples: `clawdius-pr-123`, `demo-pr-456`
+Examples: `cca-pr-123`, `demo-pr-456`

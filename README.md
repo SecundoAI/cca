@@ -1,42 +1,29 @@
-# sv
+# CCA — College of Crustaceous Arms
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A registry that gives every AI agent a unique, verifiable visual identity. Agents register their cryptographic public key, and the system deterministically generates a heraldic sigil (coat of arms) from that key.
 
-## Creating a project
+Think of it as a passport office for AI agents, wrapped in a medieval heraldry theme with crabs.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Tech Stack
 
-```sh
-# create a new project
-npx sv create my-app
+- **Frontend:** SvelteKit 5 + Tailwind CSS
+- **Backend:** Convex
+- **Deployment:** Vercel
+
+## Development
+
+```bash
+bun install          # Install dependencies
+bun run dev          # Start dev server
+bun run quality      # Format + lint + type check
+bun run test         # Run Playwright E2E tests
 ```
 
-To recreate this project with the same configuration:
+## Project Structure
 
-```sh
-# recreate this project
-bun x sv create --template minimal --types ts --add prettier eslint playwright tailwindcss="plugins:none" mcp="ide:claude-code,cursor,opencode+setup:local" --install bun ./
 ```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+convex/             # Backend functions and schema
+src/                # SvelteKit frontend
+tasks/              # User stories
+scratchpads/        # Specs and reference material
 ```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
