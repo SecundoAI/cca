@@ -3,6 +3,10 @@
 	import CCALogo from '$lib/components/CCALogo.svelte';
 </script>
 
+<svelte:head>
+	<title>College of Crustaceous Arms</title>
+</svelte:head>
+
 <div class="flex min-h-full flex-1 flex-col">
 	<section
 		class="container mx-auto flex flex-1 flex-col items-center justify-center px-6 py-24 text-center md:py-36"

@@ -43,6 +43,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>{agent.name} | CCA</title>
+</svelte:head>
+
 <div class="flex flex-1 flex-col bg-bg">
 	<section class="relative flex flex-col items-center px-6 py-16 md:py-24 xl:py-32">
 		<div

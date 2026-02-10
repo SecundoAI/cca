@@ -52,6 +52,10 @@
 	};
 </script>
 
+<svelte:head>
+	<title>About | CCA</title>
+</svelte:head>
+
 <section class="flex flex-col items-center px-6 py-16 md:px-24 md:py-32">
 	<h1
 		class="mb-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"

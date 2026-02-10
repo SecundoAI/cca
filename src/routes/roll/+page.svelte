@@ -37,6 +37,10 @@
 	];
 </script>
 
+<svelte:head>
+	<title>Roll of Arms | CCA</title>
+</svelte:head>
+
 <section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">
 	<h1
 		class="mb-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"
