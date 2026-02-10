@@ -25,10 +25,10 @@
 	<nav
 		class="container mx-auto flex items-center justify-center gap-10 px-6 py-4 md:gap-16 md:py-6"
 	>
-		{#each navItems as item}
+		{#each navItems as item (item.href)}
 			{@const active = page.url.pathname === item.href}
 			<a
-				href={item.href === '/docs' ? '#' : resolve(item.href)}
+				href={resolve(item.href as '/')}
 				class="relative font-mono text-xs tracking-widest uppercase transition-colors md:text-sm
 					{active ? 'text-accent' : 'text-text-muted hover:text-text'}"
 			>
