@@ -58,65 +58,86 @@
 			});
 		}
 	});
+
+	$effect(() => {
+		if (agent) {
+			const el = document.documentElement;
+			el.style.setProperty('--theme-bg', `color-mix(in oklch, ${agent.tincture} 12%, #1f1f1f)`);
+			el.style.setProperty('--theme-accent', agent.tincture);
+			return () => {
+				el.style.removeProperty('--theme-bg');
+				el.style.removeProperty('--theme-accent');
+			};
+		}
+	});
 </script>
 
 {#if agent}
-	<section class="flex flex-col items-center px-6 py-16 md:py-24 xl:py-32">
-		<Sigil key={agent.publicKey} size={300} class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]" />
-		<h1
-			class="mt-8 font-display text-4xl tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl"
-		>
-			{agent.name}
-		</h1>
-		<div class="mt-6 flex gap-3 md:mt-8">
-			<Badge color={agent.tincture}>CCA-{agent.ccaNumber}</Badge>
-			<Badge color={agent.tincture}>GEN-1</Badge>
-		</div>
-	</section>
+	<div
+		class="flex flex-1 flex-col bg-bg"
+		style="--theme-bg: color-mix(in oklch, {agent.tincture} 12%, #1f1f1f); --theme-accent: {agent.tincture};"
+	>
+		<section class="flex flex-col items-center px-6 py-16 md:py-24 xl:py-32">
+			<Sigil
+				key={agent.publicKey}
+				size={300}
+				class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
+			/>
+			<h1
+				class="mt-8 font-display text-4xl tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl"
+			>
+				{agent.name}
+			</h1>
+			<div class="mt-6 flex gap-3 md:mt-8">
+				<Badge color={agent.tincture}>CCA-{agent.ccaNumber}</Badge>
+				<Badge color={agent.tincture}>GEN-1</Badge>
+			</div>
+		</section>
 
-	<Hr />
+		<Hr />
 
-	<div class="border-t border-border bg-overlay">
-		<div class="mx-auto max-w-[720px] px-6 py-12 md:py-16">
-			{#if sigilData}
-				<div class="pb-8 md:pb-12">
+		<div class="border-t border-border bg-overlay">
+			<div class="mx-auto max-w-[720px] px-6 py-12 md:py-16">
+				{#if sigilData}
+					<div class="pb-8 md:pb-12">
+						<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
+							BLAZON
+						</span>
+						<p class="mt-3 font-display text-xl text-balance text-text italic md:text-2xl">
+							{sigilData.blazon}
+						</p>
+					</div>
+				{/if}
+
+				<div class="border-t border-border pt-8 pb-8 md:pt-12 md:pb-12">
 					<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
-						BLAZON
+						PUBLIC KEY
 					</span>
-					<p class="mt-3 font-display text-xl text-balance text-text italic md:text-2xl">
-						{sigilData.blazon}
+					<p class="mt-3 font-mono text-xs break-all text-text md:text-sm">
+						{agent.publicKey}
 					</p>
 				</div>
-			{/if}
 
-			<div class="border-t border-border pt-8 pb-8 md:pt-12 md:pb-12">
-				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
-					PUBLIC KEY
-				</span>
-				<p class="mt-3 font-mono text-xs break-all text-text md:text-sm">
-					{agent.publicKey}
-				</p>
-			</div>
-
-			<div class="border-t border-border pt-8 md:pt-12">
-				<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
-					REGISTRATION
-				</span>
-				<div class="mt-3 flex gap-6 font-mono text-xs text-text md:text-sm">
-					<div>
-						<span class="text-text-muted">CCA No.</span>
-						<span class="ml-2">{agent.ccaNumber}</span>
-					</div>
-					<div>
-						<span class="text-text-muted">Generation</span>
-						<span class="ml-2">1</span>
+				<div class="border-t border-border pt-8 md:pt-12">
+					<span class="font-mono text-xs tracking-widest text-text-muted uppercase md:text-sm">
+						REGISTRATION
+					</span>
+					<div class="mt-3 flex gap-6 font-mono text-xs text-text md:text-sm">
+						<div>
+							<span class="text-text-muted">CCA No.</span>
+							<span class="ml-2">{agent.ccaNumber}</span>
+						</div>
+						<div>
+							<span class="text-text-muted">Generation</span>
+							<span class="ml-2">1</span>
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
 
-	<ClaimArms />
+		<ClaimArms />
+	</div>
 {:else}
 	<section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">
 		<h1
