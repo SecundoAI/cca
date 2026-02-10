@@ -192,7 +192,7 @@
 			>
 				{#each allTinctures as tincture (tincture.key)}
 					<div class="flex flex-col items-center gap-3">
-						<div class="flex h-28 w-28 items-center justify-center md:h-40 md:w-40">
+						<div class="flex w-28 items-center justify-center md:w-40">
 							<div
 								class="h-20 w-20 md:h-28 md:w-28"
 								style="background-color: {tincture.hex};"
