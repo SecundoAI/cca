@@ -21,6 +21,12 @@
 				>
 					ROLL OF ARMS
 				</a>
+				<a
+					href={resolve('/gen-1')}
+					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
+				>
+					GEN-1
+				</a>
 			</div>
 
 			<div class="flex flex-col gap-2">
@@ -54,7 +60,9 @@
 					DOCS
 				</a>
 				<a
-					href="#"
+					href="https://github.com/secundoai/cca"
+					target="_blank"
+					rel="noopener noreferrer"
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					GITHUB

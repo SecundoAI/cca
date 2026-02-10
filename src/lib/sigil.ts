@@ -1,11 +1,11 @@
 export const TINCTURES = {
-	or: { hex: '#f0c647', name: 'Or', type: 'metal' },
-	argent: { hex: '#e8e0d0', name: 'Argent', type: 'metal' },
-	gules: { hex: '#c2302e', name: 'Gules', type: 'colour' },
-	azure: { hex: '#2b5ea7', name: 'Azure', type: 'colour' },
-	sable: { hex: '#2c2418', name: 'Sable', type: 'colour' },
-	vert: { hex: '#2a7a3a', name: 'Vert', type: 'colour' },
-	purpure: { hex: '#7b3174', name: 'Purpure', type: 'colour' }
+	or: { hex: '#f0c647', oklch: 'oklch(84.1% 0.147 90.2)', name: 'Or', type: 'metal' },
+	argent: { hex: '#e8e0d0', oklch: 'oklch(90.9% 0.023 84.6)', name: 'Argent', type: 'metal' },
+	gules: { hex: '#c2302e', oklch: 'oklch(53.9% 0.183 26.5)', name: 'Gules', type: 'colour' },
+	azure: { hex: '#2b5ea7', oklch: 'oklch(48.6% 0.130 257.8)', name: 'Azure', type: 'colour' },
+	sable: { hex: '#2c2418', oklch: 'oklch(26.6% 0.024 77.5)', name: 'Sable', type: 'colour' },
+	vert: { hex: '#2a7a3a', oklch: 'oklch(51.5% 0.125 147.3)', name: 'Vert', type: 'colour' },
+	purpure: { hex: '#7b3174', oklch: 'oklch(44.2% 0.134 331.4)', name: 'Purpure', type: 'colour' }
 } as const;
 
 export type TinctureKey = keyof typeof TINCTURES;
@@ -14,7 +14,7 @@ const TINCTURE_KEYS = Object.keys(TINCTURES) as TinctureKey[];
 const METALS = TINCTURE_KEYS.filter((k) => TINCTURES[k].type === 'metal');
 const COLOURS = TINCTURE_KEYS.filter((k) => TINCTURES[k].type === 'colour');
 
-const DIVISIONS = [
+export const DIVISIONS = [
 	'solid',
 	'per-pale',
 	'per-fess',
@@ -27,7 +27,7 @@ const DIVISIONS = [
 
 export type Division = (typeof DIVISIONS)[number];
 
-const CHARGE_NAMES = [
+export const CHARGE_NAMES = [
 	'claw rampant',
 	'chelae displayed',
 	'carapace',
@@ -46,7 +46,7 @@ const CHARGE_NAMES = [
 	'trident fork'
 ] as const;
 
-const CHARGE_COMPLEXITY: Record<number, 'simple' | 'moderate' | 'complex'> = {
+export const CHARGE_COMPLEXITY: Record<number, 'simple' | 'moderate' | 'complex'> = {
 	0: 'simple',
 	1: 'simple',
 	2: 'simple',
@@ -65,7 +65,7 @@ const CHARGE_COMPLEXITY: Record<number, 'simple' | 'moderate' | 'complex'> = {
 	15: 'simple'
 };
 
-const CHARGE_MAX_COUNT: Record<string, number> = { simple: 3, moderate: 2, complex: 1 };
+export const CHARGE_MAX_COUNT: Record<string, number> = { simple: 3, moderate: 2, complex: 1 };
 
 const SHIELD_BOUNDS = [
 	{ cx: 50, cy: 50, scale: 1.0 },
@@ -492,6 +492,31 @@ function buildBlazon(
 	if (hasBordure) b += ', within a bordure';
 	b += '.';
 	return b;
+}
+
+export function getShieldPath(variant: number): string {
+	return shieldPath(variant);
+}
+
+export function getDivisionPath(division: Division): string {
+	return generateDivisionPath(division);
+}
+
+export function generateChargePreview(chargeType: number, cx: number, cy: number): string {
+	const bytes = new Uint8Array(32);
+	for (let i = 0; i < 32; i++) bytes[i] = 0xaa;
+	const offset = 14;
+	for (let i = 0; i < 4; i++) {
+		const bitPos = offset + i;
+		const byteIdx = Math.floor(bitPos / 8);
+		const bitIdx = 7 - (bitPos % 8);
+		if ((chargeType >> (3 - i)) & 1) {
+			bytes[byteIdx] |= 1 << bitIdx;
+		} else {
+			bytes[byteIdx] &= ~(1 << bitIdx);
+		}
+	}
+	return generateCharge(bytes, offset, cx, cy).path;
 }
 
 export function generateSigilFromHash(hashBytes: Uint8Array): SigilData {
