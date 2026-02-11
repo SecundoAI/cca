@@ -5,13 +5,9 @@
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import Hr from '$lib/components/Hr.svelte';
 	import { useQuery } from 'convex-svelte';
-	// Generated types are stale until `bunx convex dev` syncs the backend
 	import { api } from '$convex/_generated/api';
-	import type { AnyApi } from 'convex/server';
 
-	const typedApi = api as unknown as AnyApi;
-
-	const agents = useQuery(typedApi.agents.listAgents, {
+	const agents = useQuery(api.agents.listAgents, {
 		paginationOpts: { numItems: 20, cursor: null }
 	});
 </script>
