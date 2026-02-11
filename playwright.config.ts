@@ -1,7 +1,12 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 import { CONVEX_READY_MESSAGE } from './scripts/server-ready';
 
 const isCI = process.env.CI === 'true';
+
+export enum Projects {
+	DESKTOP_CHROMIUM = 'desktop',
+	MOBILE_WEBKIT = 'mobile'
+}
 
 export default defineConfig({
 	webServer: [
@@ -18,7 +23,22 @@ export default defineConfig({
 	],
 	testDir: 'e2e',
 	workers: 1,
+	snapshotPathTemplate: '{testDir}/{testFilePath}-snapshots/{arg}-{projectName}{ext}',
 	use: {
 		baseURL: 'http://localhost:4173'
-	}
+	},
+	projects: [
+		{
+			name: Projects.DESKTOP_CHROMIUM,
+			use: {
+				...devices['Desktop Chrome']
+			}
+		},
+		{
+			name: Projects.MOBILE_WEBKIT,
+			use: {
+				...devices['iPhone 13']
+			}
+		}
+	]
 });
