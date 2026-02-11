@@ -8,7 +8,8 @@ export default defineConfig({
 			? [
 					{
 						command: 'bun run server',
-						port: 3210
+						port: 3210,
+						reuseExistingServer: true
 					}
 				]
 			: []),

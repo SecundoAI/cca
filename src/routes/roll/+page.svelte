@@ -7,10 +7,11 @@
 	import { api } from '$convex/_generated/api';
 	import type { Doc } from '$convex/_generated/dataModel';
 
+	const NOT_YET_LOADED = Symbol();
 	let allAgents: Doc<'agents'>[] = $state([]);
 	let cursor: string | null = $state(null);
 	let loadingMore = $state(false);
-	let lastAppendedCursor: string | null = $state(null);
+	let lastAppendedCursor: string | null | typeof NOT_YET_LOADED = $state(NOT_YET_LOADED);
 
 	const currentPage = useQuery(api.agents.listAgents, () => ({
 		paginationOpts: { numItems: 20, cursor }

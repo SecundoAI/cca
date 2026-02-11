@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const isCI = process.env.CI === 'true';
-const CONVEX_ORIGIN = 'http://127.0.0.1:3210';
 const PROJECT_ROOT = resolve(import.meta.dirname, '..');
 
 function readEnvFile(filePath: string) {
@@ -38,19 +37,6 @@ function getDeploymentName() {
 	return match[1].split('#')[0].trim();
 }
 
-async function waitForHealth(maxAttempts = 60) {
-	for (let i = 0; i < maxAttempts; i++) {
-		try {
-			const res = await fetch(`${CONVEX_ORIGIN}/version`);
-			if (res.ok) return;
-		} catch {
-			// not ready yet
-		}
-		await new Promise((r) => setTimeout(r, 1000));
-	}
-	throw new Error('Convex backend did not become healthy');
-}
-
 async function waitForDeployment(timeoutMs = 30000) {
 	const envLocalPath = resolve(PROJECT_ROOT, '.env.local');
 	const start = Date.now();
@@ -67,26 +53,35 @@ async function waitForDeployment(timeoutMs = 30000) {
 	throw new Error('CONVEX_DEPLOYMENT not found in .env.local within timeout');
 }
 
-function waitForFunctionsReady(child: ReturnType<typeof spawn>) {
+function waitForFunctionsReady(child: ReturnType<typeof spawn>, timeoutMs = 60000) {
 	return new Promise<void>((resolve, reject) => {
 		const timeout = setTimeout(
 			() => reject(new Error('Convex functions did not become ready')),
-			60000
+			timeoutMs
 		);
+
+		const cleanup = () => {
+			clearTimeout(timeout);
+			child.stdout?.off('data', onData);
+			child.stderr?.off('data', onData);
+			child.off('exit', onExit);
+		};
 
 		const onData = (data: Buffer) => {
 			if (data.toString().includes('Convex functions ready')) {
-				clearTimeout(timeout);
+				cleanup();
 				resolve();
 			}
 		};
 
+		const onExit = (code: number | null) => {
+			cleanup();
+			reject(new Error(`Convex process exited with code ${code}`));
+		};
+
 		child.stdout?.on('data', onData);
 		child.stderr?.on('data', onData);
-		child.on('exit', (code) => {
-			clearTimeout(timeout);
-			reject(new Error(`Convex process exited with code ${code}`));
-		});
+		child.on('exit', onExit);
 	});
 }
 
@@ -137,10 +132,13 @@ const convexArgs = isCI ? ['convex', 'dev', '--local'] : ['convex', 'dev'];
 const convexEnv = isCI ? { ...process.env, CONVEX_AGENT_MODE: 'anonymous' } : { ...process.env };
 
 const convex = spawn('bunx', convexArgs, {
-	stdio: isCI ? ['ignore', 'inherit', 'inherit'] : ['ignore', 'pipe', 'pipe'],
+	stdio: ['ignore', 'pipe', 'pipe'],
 	env: convexEnv,
 	cwd: PROJECT_ROOT
 });
+
+convex.stdout?.pipe(process.stdout);
+convex.stderr?.pipe(process.stderr);
 
 const cleanup = () => {
 	convex.kill();
@@ -149,15 +147,13 @@ const cleanup = () => {
 process.on('SIGTERM', cleanup);
 process.on('SIGINT', cleanup);
 
+await waitForFunctionsReady(convex);
+
 if (isCI) {
-	await waitForHealth();
 	await waitForDeployment();
-} else {
-	convex.stdout?.pipe(process.stdout);
-	convex.stderr?.pipe(process.stderr);
-	await waitForFunctionsReady(convex);
 }
 
 const deployment = getDeploymentName();
 await applyConvexEnv(deployment);
+await waitForFunctionsReady(convex);
 console.log('Convex backend ready with environment variables applied');
