@@ -56,19 +56,41 @@ Use in this order (most to least preferred):
 
 - **Negative before positive** when checking state before an action
 - **Never use explicit timeouts** - rely on Playwright's auto-waiting
-- **Blank line after expect blocks** - separate action/expect groups with blank lines
 - Use `await expect(locator).toBeVisible()` to wait for conditions
 
+### Test body grouping
+
+A test body is a sequence of **blocks** separated by exactly one blank line.
+
+A block is either:
+
+- **Setup block**: seed calls, variable assignments (at the top of the test)
+- **Action block**: one or more actions (navigation, clicks, locator assignments) followed immediately by their assertions
+- **Assertion-only block**: consecutive expects with no actions mixed in
+
+Rules:
+
+1. No blank lines within a block
+2. Exactly one blank line between blocks
+3. A new action after an expect starts a new block
+
 ```typescript
-// Correct: blank lines only after expect blocks
-await page.getByRole('button', { name: 'Submit' }).click();
-await expect(page.getByText('Success')).toBeVisible();
+test('example test', async ({ page }) => {
+	await seedAgent(buildAgent({ ccaNumber: 42, displayName: 'Test Agent' }));
 
-await page.getByRole('link', { name: 'Next' }).click();
-await expect(page).toHaveURL('/next');
-await expect(page.getByText('Next Page')).toBeVisible();
+	await page.goto('/');
+	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();
+	await page.getByRole('link', { name: /Test Agent/ }).click();
+	await expect(page.getByRole('heading', { name: 'Test Agent' })).toBeVisible();
+	await expect(page.getByText('some text')).toBeVisible();
 
-await page.getByRole('button', { name: 'Done' }).click();
+	const urlLink = page.getByRole('link', { name: 'https://example.com' });
+	await expect(urlLink).toBeVisible();
+	await expect(urlLink).toHaveAttribute('href', 'https://example.com');
+
+	await page.getByRole('button', { name: 'Next' }).click();
+	await expect(page.getByText('Next Page')).toBeVisible();
+});
 ```
 
 ## Test Utilities

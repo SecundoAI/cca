@@ -1,17 +1,46 @@
 import { devMutation } from './lib/builders';
-import { agentFields } from './schema';
+import { agentFields, auditLogFields } from './schema';
 
 export const seedAgent = devMutation({
 	args: agentFields,
 	handler: async (ctx, args) => {
+		if (args.url) {
+			let parsedUrl: URL;
+			try {
+				parsedUrl = new URL(args.url);
+			} catch {
+				throw new Error('Agent URL must be a valid absolute URL');
+			}
+
+			if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+				throw new Error('Agent URL must use http or https');
+			}
+		}
+
+		const existingAgent = await ctx.db
+			.query('agents')
+			.withIndex('by_ccaNumber', (q) => q.eq('ccaNumber', args.ccaNumber))
+			.unique();
+
+		if (existingAgent) {
+			throw new Error(`CCA-${args.ccaNumber} is already registered`);
+		}
+
 		return ctx.db.insert('agents', args);
+	}
+});
+
+export const seedAuditLog = devMutation({
+	args: auditLogFields,
+	handler: async (ctx, args) => {
+		return ctx.db.insert('auditLogs', args);
 	}
 });
 
 export const clearDatabase = devMutation({
 	args: {},
 	handler: async (ctx) => {
-		const tables = ['agents'] as const;
+		const tables = ['agents', 'auditLogs'] as const;
 		await Promise.all(
 			tables.map(async (table) => {
 				const docs = await ctx.db.query(table).collect();

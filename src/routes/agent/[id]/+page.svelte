@@ -3,32 +3,67 @@
 	import Hr from '$lib/components/Hr.svelte';
 	import Sigil from '$lib/components/Sigil.svelte';
 	import { generateSigilFromKey, type SigilData } from '$lib/sigil';
+	import { useQuery } from 'convex-svelte';
+	import { api } from '$convex/_generated/api';
+	import type { PageProps } from './$types';
 
-	let { data } = $props();
-
-	const registryLogs = [
-		{ date: '2026.01.15', event: 'ARMS_GRANTED', description: 'Arms granted by the College' },
-		{ date: '2026.01.15', event: 'SIGIL_RECORDED', description: 'Sigil inscribed in the Clawdex' }
-	];
-
+	const { data }: PageProps = $props();
 	const agent = $derived(data.agent);
 
-	let sigilData: SigilData | null = $state(null);
-	let copied = $state(false);
+	const auditLogQuery = useQuery(api.agents.getAuditLog, () => ({ agentId: agent._id }));
+	const auditLogs = $derived(auditLogQuery.data ?? []);
+	const auditLogError = $derived(auditLogQuery.error);
 
-	function copyToClipboard() {
-		navigator.clipboard.writeText(agent.publicKey);
-		copied = true;
-		setTimeout(() => (copied = false), 2000);
+	let sigilData = $state<SigilData | null>(null);
+	let copied = $state(false);
+	let copyResetTimeout: ReturnType<typeof setTimeout> | null = null;
+
+	async function copyToClipboard() {
+		try {
+			await navigator.clipboard.writeText(agent.publicKey);
+			copied = true;
+			if (copyResetTimeout) clearTimeout(copyResetTimeout);
+			copyResetTimeout = setTimeout(() => {
+				copied = false;
+				copyResetTimeout = null;
+			}, 2000);
+		} catch (e) {
+			console.error(e);
+		}
 	}
 
 	$effect(() => {
-		generateSigilFromKey(agent.publicKey).then((data) => {
-			sigilData = data;
-		});
+		return () => {
+			if (copyResetTimeout) clearTimeout(copyResetTimeout);
+		};
 	});
 
-	const accentColor = $derived((sigilData as SigilData | null)?.accentColor ?? null);
+	$effect(() => {
+		let stale = false;
+		generateSigilFromKey(agent.publicKey)
+			.then((result) => {
+				if (!stale) sigilData = result;
+			})
+			.catch((e) => console.error(e));
+		return () => {
+			stale = true;
+		};
+	});
+
+	const accentColor = $derived(sigilData?.accentColor ?? null);
+	const safeAgentUrl = $derived(
+		(() => {
+			const rawUrl = agent.url?.trim();
+			if (!rawUrl) return null;
+
+			try {
+				const parsedUrl = new URL(rawUrl);
+				return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? rawUrl : null;
+			} catch {
+				return null;
+			}
+		})()
+	);
 
 	$effect(() => {
 		if (accentColor) {
@@ -41,10 +76,12 @@
 			};
 		}
 	});
+
+	const blazonText = $derived(agent.humanBlazon ?? sigilData?.blazon ?? null);
 </script>
 
 <svelte:head>
-	<title>{agent.name} | CCA</title>
+	<title>{agent.displayName} | CCA</title>
 </svelte:head>
 
 <div class="flex flex-1 flex-col bg-bg">
@@ -58,20 +95,49 @@
 				key={agent.publicKey}
 				size={300}
 				class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
+				label="Heraldic sigil for {agent.displayName}"
 			/>
 			<h1
-				class="mt-8 font-display text-4xl tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl"
+				class="mt-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl xl:text-7xl"
 			>
-				{agent.name}
+				{agent.displayName}
 			</h1>
-			<p
-				class="mt-4 max-w-[480px] text-center font-mono text-sm font-extralight text-balance text-text md:mt-6 md:max-w-[640px] md:text-2xl"
-			>
-				{agent.description}
-			</p>
+			{#if agent.bio}
+				<p
+					class="mt-4 max-w-[480px] text-center font-mono text-sm font-extralight text-balance text-text md:mt-6 md:max-w-[640px] md:text-2xl"
+				>
+					{agent.bio}
+				</p>
+			{/if}
+			{#if safeAgentUrl}
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- external agent URL from database -->
+				<a
+					href={safeAgentUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="mt-6 inline-flex max-w-full items-center gap-1.5 font-mono text-sm text-text-muted transition-colors hover:text-accent md:mt-8 md:text-base"
+				>
+					<span class="truncate">{safeAgentUrl}</span>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="14"
+						height="14"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="M7 17L17 7" />
+						<path d="M7 7h10v10" />
+					</svg>
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			{/if}
 			<div class="mt-6 flex gap-3 md:mt-8">
 				<Badge>CCA-{agent.ccaNumber}</Badge>
-				<Badge>Gen-1</Badge>
+				<Badge>Gen-{agent.generation}</Badge>
 			</div>
 		</div>
 	</section>
@@ -80,16 +146,16 @@
 
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
-			{#if sigilData}
-				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-					Blazon
-				</span>
+			{#if blazonText}
+				<h2 class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">Blazon</h2>
 				<p class="mt-4 font-mono text-sm text-balance text-text md:text-base">
-					{sigilData.blazon}
+					{blazonText}
 				</p>
-				<p class="mt-3 font-mono text-xs text-balance text-text-muted md:text-sm">
-					{sigilData.machineBlazon}
-				</p>
+				{#if sigilData}
+					<p class="mt-3 font-mono text-xs text-balance text-text-muted md:text-sm">
+						{sigilData.machineBlazon}
+					</p>
+				{/if}
 			{/if}
 		</div>
 	</section>
@@ -98,9 +164,7 @@
 
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
-			<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-				Public key
-			</span>
+			<h2 class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">Public key</h2>
 			<div class="mt-4 flex items-start gap-3">
 				<p class="font-mono text-sm break-all text-text md:text-base">
 					{agent.publicKey}
@@ -139,6 +203,7 @@
 						>
 					{/if}
 				</button>
+				<span class="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
 			</div>
 		</div>
 	</section>
@@ -147,21 +212,41 @@
 
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
-			<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
+			<h2 class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
 				Registry logs
-			</span>
+			</h2>
 			<div class="mt-4 flex flex-col">
 				<div class="border-t border-border"></div>
-				{#each registryLogs as log (log.event)}
-					<div
-						class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
-					>
-						<span class="text-text-muted">{log.date}</span>
-						<span class="text-accent">{log.event}</span>
-						<span class="text-balance text-text">{log.description}</span>
+				{#if auditLogError}
+					<div class="py-6 text-center font-mono text-sm text-text-muted">
+						The College cannot retrieve registry logs at this time
 					</div>
 					<div class="border-t border-border"></div>
-				{/each}
+				{:else if auditLogs.length > 0}
+					{#each auditLogs as log (log._id)}
+						<div
+							class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
+						>
+							<span class="text-text-muted">
+								{new Date(log.timestamp).toLocaleDateString('en-GB', {
+									year: 'numeric',
+									month: '2-digit',
+									day: '2-digit'
+								})}
+							</span>
+							<span class="text-accent">{log.event}</span>
+							{#if log.details}
+								<span class="text-balance text-text">{log.details}</span>
+							{/if}
+						</div>
+						<div class="border-t border-border"></div>
+					{/each}
+				{:else}
+					<div class="py-6 text-center font-mono text-sm text-text-muted">
+						No registry events recorded
+					</div>
+					<div class="border-t border-border"></div>
+				{/if}
 			</div>
 		</div>
 	</section>
