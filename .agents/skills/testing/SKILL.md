@@ -20,6 +20,9 @@ E2E tests using Playwright, running on both desktop and mobile viewports.
 
 ## Running Tests
 
+For quick smoke tests, run only the desktop project (`bun run test --project=desktop`).
+For full validation, run both desktop and mobile when required (`bun run test`).
+
 ```bash
 bun run test                              # All tests (desktop + mobile)
 bun run test -- -g 'test name'            # By name pattern
