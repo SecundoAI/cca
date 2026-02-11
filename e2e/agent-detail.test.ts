@@ -54,7 +54,6 @@ test('shows empty audit log state', async ({ page }) => {
 	await page.getByRole('link', { name: /Empty Log Agent/ }).click();
 	await expect(page.getByRole('heading', { name: 'Empty Log Agent' })).toBeVisible();
 	await expect(page.getByText('No registry events recorded')).toBeVisible();
-
 	await expect(page.getByRole('link', { name: /example\.com/ })).not.toBeVisible();
 	await expect(page.locator('p', { hasText: 'A vigilant sentinel' })).not.toBeVisible();
 });
