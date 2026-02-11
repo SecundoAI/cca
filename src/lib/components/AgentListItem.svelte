@@ -21,9 +21,17 @@
 	let accentColor: string | null = $state(null);
 
 	$effect(() => {
-		generateSigilFromKey(publicKey).then((sigil) => {
-			accentColor = sigil.accentColor;
-		});
+		let stale = false;
+		generateSigilFromKey(publicKey)
+			.then((sigil) => {
+				if (!stale) accentColor = sigil.accentColor;
+			})
+			.catch((error) => {
+				if (!stale) console.error('Failed to generate sigil:', error);
+			});
+		return () => {
+			stale = true;
+		};
 	});
 
 	const truncatedKey = $derived(

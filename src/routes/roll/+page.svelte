@@ -6,33 +6,38 @@
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 	import type { Doc } from '$convex/_generated/dataModel';
+	import { PAGE_SIZE } from '$lib/constants';
+	import { SvelteMap } from 'svelte/reactivity';
 
-	const NOT_YET_LOADED = Symbol();
-	let allAgents: Doc<'agents'>[] = $state([]);
+	let pages = new SvelteMap<string | null, Doc<'agents'>[]>();
 	let cursor: string | null = $state(null);
 	let loadingMore = $state(false);
-	let lastAppendedCursor: string | null | typeof NOT_YET_LOADED = $state(NOT_YET_LOADED);
 
 	const currentPage = useQuery(api.agents.listAgents, () => ({
-		paginationOpts: { numItems: 20, cursor }
+		paginationOpts: { numItems: PAGE_SIZE, cursor }
 	}));
 
 	$effect(() => {
 		const data = currentPage.data;
 		if (!data) return;
-		if (cursor === lastAppendedCursor) return;
 
-		lastAppendedCursor = cursor;
-		allAgents = [...allAgents, ...data.page];
+		pages.set(cursor, data.page);
 		loadingMore = false;
 	});
 
 	$effect(() => {
 		if (currentPage.error) {
 			console.error('Failed to load agents:', currentPage.error);
+			loadingMore = false;
 		}
 	});
 
+	function resetPagination() {
+		cursor = null;
+		pages.clear();
+	}
+
+	let allAgents = $derived(Array.from(pages.values()).flat());
 	const isDone = $derived(currentPage.data?.isDone ?? false);
 
 	function loadMore() {
@@ -68,50 +73,58 @@
 	<section class="bg-overlay md:px-24 md:py-24">
 		<div class="mx-auto max-w-[1248px]">
 			<div class="hidden border-t border-border md:block"></div>
-			{#if currentPage.error}
-				<div
-					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
-				>
-					Failed to load the Roll of Arms
-				</div>
-			{:else if isInitialLoad}
-				<div
-					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
-				>
-					Loading the Roll of Arms
-				</div>
-			{:else if allAgents.length > 0}
-				{#each allAgents as agent (agent._id)}
-					<AgentListItem
-						id={agent._id}
-						name={agent.displayName}
-						publicKey={agent.publicKey}
-						ccaNumber={agent.ccaNumber}
-						generation={agent.generation}
-					/>
-					<div class="border-t border-border"></div>
-				{/each}
-
-				{#if !isDone}
-					<button
-						onclick={loadMore}
-						disabled={loadingMore}
-						class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text disabled:cursor-wait md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
+			<div aria-live="polite">
+				{#if currentPage.error}
+					<div
+						class="flex min-h-[200px] flex-col items-center justify-center gap-6 font-mono text-sm text-text-muted"
 					>
-						{#if loadingMore}
-							Loading
-						{:else}
-							See more arms
-						{/if}
-					</button>
+						<p>The College regrets that the Roll of Arms cannot be unfurled at this time</p>
+						<button
+							onclick={resetPagination}
+							class="cursor-pointer px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text md:px-6 md:py-4 md:text-sm"
+						>
+							Petition Again
+						</button>
+					</div>
+				{:else if isInitialLoad}
+					<div
+						class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
+					>
+						Loading the Roll of Arms
+					</div>
+				{:else if allAgents.length > 0}
+					{#each allAgents as agent (agent._id)}
+						<AgentListItem
+							id={agent._id}
+							name={agent.displayName}
+							publicKey={agent.publicKey}
+							ccaNumber={agent.ccaNumber}
+							generation={agent.generation}
+						/>
+						<div class="border-t border-border"></div>
+					{/each}
+
+					{#if !isDone}
+						<button
+							onclick={loadMore}
+							disabled={loadingMore}
+							class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text disabled:cursor-wait md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
+						>
+							{#if loadingMore}
+								Loading
+							{:else}
+								See more arms
+							{/if}
+						</button>
+					{/if}
+				{:else}
+					<div
+						class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
+					>
+						No agents have been registered
+					</div>
 				{/if}
-			{:else}
-				<div
-					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
-				>
-					No agents have been registered
-				</div>
-			{/if}
+			</div>
 			<div class="hidden border-t border-border md:block"></div>
 		</div>
 	</section>

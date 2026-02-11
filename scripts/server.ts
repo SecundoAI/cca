@@ -116,6 +116,9 @@ function waitForFunctionsReady(child: ReturnType<typeof spawn>, timeoutMs = 6000
 }
 
 function setEnvVar(deployment: string, key: string, value: string) {
+	if (!/^[A-Z_][A-Z0-9_]*$/.test(key)) {
+		throw new Error(`Invalid env var key: ${key}`);
+	}
 	execSync(`bunx convex env set ${key}`, {
 		input: value,
 		stdio: ['pipe', 'inherit', 'inherit'],
@@ -125,6 +128,9 @@ function setEnvVar(deployment: string, key: string, value: string) {
 }
 
 function getEnvVar(deployment: string, key: string) {
+	if (!/^[A-Z_][A-Z0-9_]*$/.test(key)) {
+		throw new Error(`Invalid env var key: ${key}`);
+	}
 	try {
 		return execSync(`bunx convex env get ${key}`, {
 			env: { ...process.env, CONVEX_DEPLOYMENT: deployment },
@@ -195,7 +201,8 @@ convex.stderr?.pipe(process.stderr);
 
 const cleanup = () => {
 	convex.kill();
-	process.exit();
+	convex.on('exit', () => process.exit());
+	setTimeout(() => process.exit(1), 5000);
 };
 process.on('SIGTERM', cleanup);
 process.on('SIGINT', cleanup);

@@ -12,7 +12,7 @@ if (!process.env.PUBLIC_CONVEX_URL) {
 
 const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL);
 
-export const PAGE_SIZE = 20;
+export { PAGE_SIZE } from '../src/lib/constants';
 
 export type AgentSeedData = Omit<Doc<'agents'>, '_id' | '_creationTime'>;
 
@@ -21,18 +21,10 @@ export async function seedAgent(data: AgentSeedData) {
 }
 
 export function buildAgent(overrides: Partial<AgentSeedData> & Pick<AgentSeedData, 'ccaNumber'>) {
-	const now = Date.now();
 	return {
 		publicKey: `test-key-${overrides.ccaNumber}`,
-		keyFingerprint: `fp-${overrides.ccaNumber}`,
 		displayName: `Agent ${overrides.ccaNumber}`,
-		description: `Test agent ${overrides.ccaNumber}`,
-		machineBlazon: `blazon-${overrides.ccaNumber}`,
-		humanBlazon: `Blazon ${overrides.ccaNumber}`,
 		generation: 1,
-		grantedAt: now,
-		updatedAt: now,
-		auditLog: [{ timestamp: now, event: 'registered', description: 'Initial registration' }],
 		...overrides
 	} satisfies AgentSeedData;
 }

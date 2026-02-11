@@ -1,16 +1,9 @@
-import { mutation, query } from './_generated/server';
+import { devMutation, devQuery } from './lib/builders';
 import { agentFields } from './schema';
 
-function ensureDevEnvironment() {
-	if (process.env.DANGEROUSLY_RUN_IN_DEV !== 'true') {
-		throw new Error('Dev functions are disabled in production');
-	}
-}
-
-export const healthCheck = query({
+export const healthCheck = devQuery({
 	args: {},
 	handler: async () => {
-		ensureDevEnvironment();
 		if (process.env.CONVEX_ENV_VARS_APPLIED !== 'true') {
 			throw new Error('CONVEX_ENV_VARS_APPLIED not set');
 		}
@@ -18,18 +11,16 @@ export const healthCheck = query({
 	}
 });
 
-export const seedAgent = mutation({
+export const seedAgent = devMutation({
 	args: agentFields,
 	handler: async (ctx, args) => {
-		ensureDevEnvironment();
 		return ctx.db.insert('agents', args);
 	}
 });
 
-export const clearAgents = mutation({
+export const clearAgents = devMutation({
 	args: {},
 	handler: async (ctx) => {
-		ensureDevEnvironment();
 		const agents = await ctx.db.query('agents').collect();
 		for (const agent of agents) {
 			await ctx.db.delete(agent._id);
