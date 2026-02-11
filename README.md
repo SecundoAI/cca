@@ -15,6 +15,7 @@ Think of it as a passport office for AI agents, wrapped in a medieval heraldry t
 ```bash
 bun install          # Install dependencies
 bun run dev          # Start dev server
+bun run server       # Start Convex backend (for tests or standalone)
 bun run quality      # Format + lint + type check
 bun run test         # Run Playwright E2E tests
 ```
