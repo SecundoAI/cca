@@ -7,9 +7,50 @@
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 
-	const agents = useQuery(api.agents.listAgents, {
-		paginationOpts: { numItems: 20, cursor: null }
+	type Agent = {
+		_id: string;
+		_creationTime: number;
+		publicKey: string;
+		keyFingerprint: string;
+		displayName: string;
+		description: string;
+		ccaNumber: number;
+		machineBlazon: string;
+		humanBlazon: string;
+		generation: number;
+		grantedAt: number;
+		updatedAt: number;
+		auditLog: Array<{ timestamp: number; event: string; description: string }>;
+	};
+
+	let allAgents: Agent[] = $state([]);
+	let cursor: string | null = $state(null);
+	let isDone = $state(false);
+	let processedCursors: Set<string | null> = $state(new Set());
+	let loadingMore = $state(false);
+
+	const currentPage = useQuery(api.agents.listAgents, () => ({
+		paginationOpts: { numItems: 20, cursor }
+	}));
+
+	$effect(() => {
+		const data = currentPage.data;
+		if (!data) return;
+		if (processedCursors.has(cursor)) return;
+
+		processedCursors.add(cursor);
+		allAgents = [...allAgents, ...data.page];
+		isDone = data.isDone;
+		loadingMore = false;
 	});
+
+	function loadMore() {
+		if (!currentPage.data || isDone) return;
+		loadingMore = true;
+		cursor = currentPage.data.continueCursor;
+	}
+
+	const isInitialLoad = $derived(allAgents.length === 0 && currentPage.isLoading);
 </script>
 
 <svelte:head>
@@ -36,14 +77,14 @@
 	<section class="bg-overlay md:px-24 md:py-24">
 		<div class="mx-auto max-w-[1248px]">
 			<div class="hidden border-t border-border md:block"></div>
-			{#if agents.isLoading}
+			{#if isInitialLoad}
 				<div
 					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
 				>
 					Loading the Roll of Arms
 				</div>
-			{:else if agents.data && agents.data.page.length > 0}
-				{#each agents.data.page as agent (agent._id)}
+			{:else if allAgents.length > 0}
+				{#each allAgents as agent (agent._id)}
 					<AgentListItem
 						id={agent._id}
 						name={agent.displayName}
@@ -55,11 +96,17 @@
 					<div class="border-t border-border"></div>
 				{/each}
 
-				{#if !agents.data.isDone}
+				{#if !isDone}
 					<button
-						class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
+						onclick={loadMore}
+						disabled={loadingMore}
+						class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text disabled:cursor-wait md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
 					>
-						See more arms
+						{#if loadingMore}
+							Loading
+						{:else}
+							See more arms
+						{/if}
 					</button>
 				{/if}
 			{:else}

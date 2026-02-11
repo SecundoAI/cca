@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { clearAgents, seedAgent } from './helpers';
+import { clearAgents, seedAgent, seedAgents } from './helpers';
 
 test.beforeEach(async () => {
 	await clearAgents();
@@ -9,6 +9,29 @@ test.beforeEach(async () => {
 test('shows empty state when no agents are registered', async ({ page }) => {
 	await page.goto('/roll');
 	await expect(page.getByText(/no agents/i)).toBeVisible();
+});
+
+test('paginates with "See more arms" button', async ({ page }) => {
+	await seedAgents(25);
+	await page.goto('/roll');
+
+	const agentLinks = page.locator('a[href*="/agent/"]');
+	await expect(agentLinks).toHaveCount(20);
+
+	await expect(page.getByText('Agent 025')).toBeVisible();
+	await expect(page.getByText('Agent 006')).toBeVisible();
+	await expect(page.getByText('Agent 005')).not.toBeVisible();
+
+	const seeMoreButton = page.getByRole('button', { name: 'See more arms' });
+	await expect(seeMoreButton).toBeVisible();
+
+	await seeMoreButton.click();
+	await expect(agentLinks).toHaveCount(25);
+
+	await expect(page.getByText('Agent 005')).toBeVisible();
+	await expect(page.getByText('Agent 001')).toBeVisible();
+
+	await expect(seeMoreButton).not.toBeVisible();
 });
 
 test('displays seeded agents', async ({ page }) => {
