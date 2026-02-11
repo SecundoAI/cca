@@ -1,4 +1,4 @@
-import { mutation } from './_generated/server';
+import { mutation, query } from './_generated/server';
 import { agentFields } from './schema';
 
 function ensureDevEnvironment() {
@@ -6,6 +6,17 @@ function ensureDevEnvironment() {
 		throw new Error('Dev functions are disabled in production');
 	}
 }
+
+export const healthCheck = query({
+	args: {},
+	handler: async () => {
+		ensureDevEnvironment();
+		if (process.env.CONVEX_ENV_VARS_APPLIED !== 'true') {
+			throw new Error('CONVEX_ENV_VARS_APPLIED not set');
+		}
+		return { ok: true };
+	}
+});
 
 export const seedAgent = mutation({
 	args: agentFields,

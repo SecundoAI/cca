@@ -4,7 +4,7 @@ import { config } from 'dotenv';
 import type { Doc } from '../src/convex/_generated/dataModel';
 import { api } from '../src/convex/_generated/api';
 
-config({ path: '.env.local' });
+config({ path: '.env.local', quiet: true });
 
 if (!process.env.PUBLIC_CONVEX_URL) {
 	throw new Error('PUBLIC_CONVEX_URL environment variable is required for E2E tests');
