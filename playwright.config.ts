@@ -25,7 +25,8 @@ export default defineConfig({
 	workers: 1,
 	snapshotPathTemplate: '{testDir}/{testFilePath}-snapshots/{arg}-{projectName}{ext}',
 	use: {
-		baseURL: 'http://localhost:4173'
+		baseURL: 'http://localhost:4173',
+		trace: 'retain-on-failure'
 	},
 	projects: [
 		{
