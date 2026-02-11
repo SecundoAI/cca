@@ -46,9 +46,14 @@ Keep it high-level - what changed and why, not implementation details. A `## Sum
 
 Detailed explanations of specific logic belong in inline PR comments on the relevant files, not in the description.
 
-Include:
+**Every PR MUST include `Closes #<issue>` for each issue it fully addresses.** This is not optional — GitHub uses this keyword to auto-close issues on merge. Without it, issues stay open and tracking breaks.
 
-- `Closes #<issue>` to link the issue
+- If the PR fully resolves an issue: `Closes #<number>`
+- If the PR partially addresses an issue: `Partial #<number>` (issue stays open)
+- Multiple issues: list each on its own line
+
+Also include:
+
 - Any new environment variables the reviewer needs to add (see below)
 
 ## Inline Comments
