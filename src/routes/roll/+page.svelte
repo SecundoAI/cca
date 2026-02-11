@@ -1,33 +1,16 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import AgentListItem from '$lib/components/AgentListItem.svelte';
 	import Badge from '$lib/components/Badge.svelte';
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import Hr from '$lib/components/Hr.svelte';
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
+	import type { Doc } from '$convex/_generated/dataModel';
 
-	type Agent = {
-		_id: string;
-		_creationTime: number;
-		publicKey: string;
-		keyFingerprint: string;
-		displayName: string;
-		description: string;
-		ccaNumber: number;
-		machineBlazon: string;
-		humanBlazon: string;
-		generation: number;
-		grantedAt: number;
-		updatedAt: number;
-		auditLog: Array<{ timestamp: number; event: string; description: string }>;
-	};
-
-	let allAgents: Agent[] = $state([]);
+	let allAgents: Doc<'agents'>[] = $state([]);
 	let cursor: string | null = $state(null);
-	let isDone = $state(false);
-	let processedCursors: Set<string | null> = $state(new Set());
 	let loadingMore = $state(false);
+	let lastAppendedCursor: string | null = $state(null);
 
 	const currentPage = useQuery(api.agents.listAgents, () => ({
 		paginationOpts: { numItems: 20, cursor }
@@ -36,13 +19,20 @@
 	$effect(() => {
 		const data = currentPage.data;
 		if (!data) return;
-		if (processedCursors.has(cursor)) return;
+		if (cursor === lastAppendedCursor) return;
 
-		processedCursors.add(cursor);
+		lastAppendedCursor = cursor;
 		allAgents = [...allAgents, ...data.page];
-		isDone = data.isDone;
 		loadingMore = false;
 	});
+
+	$effect(() => {
+		if (currentPage.error) {
+			console.error('Failed to load agents:', currentPage.error);
+		}
+	});
+
+	const isDone = $derived(currentPage.data?.isDone ?? false);
 
 	function loadMore() {
 		if (!currentPage.data || isDone) return;
@@ -57,18 +47,18 @@
 	<title>Roll of Arms | CCA</title>
 </svelte:head>
 
-<section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">
+<section class="flex flex-col items-center px-6 py-16 text-center md:px-24 md:py-32">
 	<h1
 		class="mb-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"
 	>
 		Roll of Arms
 	</h1>
-	<p class="mb-8 font-mono text-sm font-extralight text-balance text-text md:mb-12 md:text-2xl">
+	<p
+		class="mb-8 max-w-[640px] font-mono text-sm font-extralight text-balance text-text md:mb-12 md:text-2xl"
+	>
 		All arms granted and recorded by the College
 	</p>
-	<a href={resolve('/roll')}>
-		<Badge>Clawdex</Badge>
-	</a>
+	<Badge>Clawdex</Badge>
 </section>
 
 <Hr />
@@ -77,7 +67,13 @@
 	<section class="bg-overlay md:px-24 md:py-24">
 		<div class="mx-auto max-w-[1248px]">
 			<div class="hidden border-t border-border md:block"></div>
-			{#if isInitialLoad}
+			{#if currentPage.error}
+				<div
+					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
+				>
+					Failed to load the Roll of Arms
+				</div>
+			{:else if isInitialLoad}
 				<div
 					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
 				>
@@ -89,7 +85,6 @@
 						id={agent._id}
 						name={agent.displayName}
 						publicKey={agent.publicKey}
-						tincture="accent"
 						ccaNumber={agent.ccaNumber}
 						generation={agent.generation}
 					/>

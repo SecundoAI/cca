@@ -1,9 +1,10 @@
 import { ConvexHttpClient } from 'convex/browser';
 import { config } from 'dotenv';
 
-import { anyApi } from 'convex/server';
+import type { Doc } from '../src/convex/_generated/dataModel';
+import { api } from '../src/convex/_generated/api';
 
-config({ path: '.env.local', quiet: true });
+config({ path: '.env.local' });
 
 if (!process.env.PUBLIC_CONVEX_URL) {
 	throw new Error('PUBLIC_CONVEX_URL environment variable is required for E2E tests');
@@ -11,20 +12,29 @@ if (!process.env.PUBLIC_CONVEX_URL) {
 
 const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL);
 
-export async function seedAgent(data: {
-	publicKey: string;
-	keyFingerprint: string;
-	displayName: string;
-	description: string;
-	ccaNumber: number;
-	machineBlazon: string;
-	humanBlazon: string;
-	generation: number;
-	grantedAt: number;
-	updatedAt: number;
-	auditLog: Array<{ timestamp: number; event: string; description: string }>;
-}) {
-	await convex.mutation(anyApi.dev.seedAgent, data);
+export const PAGE_SIZE = 20;
+
+export type AgentSeedData = Omit<Doc<'agents'>, '_id' | '_creationTime'>;
+
+export async function seedAgent(data: AgentSeedData) {
+	await convex.mutation(api.dev.seedAgent, data);
+}
+
+export function buildAgent(overrides: Partial<AgentSeedData> & Pick<AgentSeedData, 'ccaNumber'>) {
+	const now = Date.now();
+	return {
+		publicKey: `test-key-${overrides.ccaNumber}`,
+		keyFingerprint: `fp-${overrides.ccaNumber}`,
+		displayName: `Agent ${overrides.ccaNumber}`,
+		description: `Test agent ${overrides.ccaNumber}`,
+		machineBlazon: `blazon-${overrides.ccaNumber}`,
+		humanBlazon: `Blazon ${overrides.ccaNumber}`,
+		generation: 1,
+		grantedAt: now,
+		updatedAt: now,
+		auditLog: [{ timestamp: now, event: 'registered', description: 'Initial registration' }],
+		...overrides
+	} satisfies AgentSeedData;
 }
 
 export async function seedAgents(count: number) {
@@ -50,5 +60,5 @@ export async function seedAgents(count: number) {
 }
 
 export async function clearAgents() {
-	await convex.mutation(anyApi.dev.clearAgents, {});
+	await convex.mutation(api.dev.clearAgents, {});
 }

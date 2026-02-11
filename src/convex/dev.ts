@@ -1,6 +1,5 @@
-import { v } from 'convex/values';
-
 import { mutation } from './_generated/server';
+import { agentFields } from './schema';
 
 function ensureDevEnvironment() {
 	if (process.env.DANGEROUSLY_RUN_IN_DEV !== 'true') {
@@ -9,28 +8,10 @@ function ensureDevEnvironment() {
 }
 
 export const seedAgent = mutation({
-	args: {
-		publicKey: v.string(),
-		keyFingerprint: v.string(),
-		displayName: v.string(),
-		description: v.string(),
-		ccaNumber: v.number(),
-		machineBlazon: v.string(),
-		humanBlazon: v.string(),
-		generation: v.number(),
-		grantedAt: v.number(),
-		updatedAt: v.number(),
-		auditLog: v.array(
-			v.object({
-				timestamp: v.number(),
-				event: v.string(),
-				description: v.string()
-			})
-		)
-	},
+	args: agentFields,
 	handler: async (ctx, args) => {
 		ensureDevEnvironment();
-		return await ctx.db.insert('agents', args);
+		return ctx.db.insert('agents', args);
 	}
 });
 

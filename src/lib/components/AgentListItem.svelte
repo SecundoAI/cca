@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { generateSigilFromKey } from '$lib/sigil';
 	import Badge from './Badge.svelte';
 	import Sigil from './Sigil.svelte';
 
@@ -7,17 +8,23 @@
 		id,
 		name,
 		publicKey,
-		tincture,
 		ccaNumber,
 		generation = 1
 	}: {
 		id: string;
 		name: string;
 		publicKey: string;
-		tincture: string;
 		ccaNumber: number;
 		generation?: number;
 	} = $props();
+
+	let accentColor: string | null = $state(null);
+
+	$effect(() => {
+		generateSigilFromKey(publicKey).then((sigil) => {
+			accentColor = sigil.accentColor;
+		});
+	});
 
 	const truncatedKey = $derived(
 		publicKey.length > 24 ? publicKey.slice(0, 16) + '...' + publicKey.slice(-8) : publicKey
@@ -25,6 +32,7 @@
 </script>
 
 <a
+	data-testid="agent-list-item"
 	href={resolve(`/agent/${id}`)}
 	class="group flex items-center gap-4 rounded-sm px-4 py-3 transition-colors hover:bg-white/10 md:gap-6 md:px-6 md:py-4"
 >
@@ -39,7 +47,7 @@
 	</span>
 
 	<div class="flex shrink-0 gap-1.5 md:gap-2">
-		<Badge color={tincture}>CCA-{ccaNumber}</Badge>
-		<Badge color={tincture}>Gen-{generation}</Badge>
+		<Badge color={accentColor ?? 'accent'}>CCA-{ccaNumber}</Badge>
+		<Badge color={accentColor ?? 'accent'}>Gen-{generation}</Badge>
 	</div>
 </a>
