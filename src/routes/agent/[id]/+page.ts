@@ -6,7 +6,7 @@ import type { PageLoad } from './$types';
 
 const convex = new ConvexHttpClient(PUBLIC_CONVEX_URL);
 
-export const load: PageLoad = async ({ params }) => {
+export const load = (async ({ params }) => {
 	const ccaNumber = Number(params.id);
 	if (Number.isNaN(ccaNumber)) {
 		error(404, 'Invalid agent number');
@@ -18,4 +18,4 @@ export const load: PageLoad = async ({ params }) => {
 	}
 
 	return { agent };
-};
+}) satisfies PageLoad;

@@ -6,8 +6,9 @@
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 	import type { Doc } from '$convex/_generated/dataModel';
+	import type { PageProps } from './$types';
 
-	const { data } = $props<{ data: { agent: Doc<'agents'> } }>();
+	const { data }: PageProps = $props();
 	const agent = $derived(data.agent);
 
 	const auditLogQuery = useQuery(api.agents.getAuditLog, () => ({ agentId: agent._id }));
