@@ -66,7 +66,7 @@
 				class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
 			/>
 			<h1
-				class="mt-8 font-display text-4xl tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl"
+				class="mt-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl xl:text-7xl"
 			>
 				{agent.displayName}
 			</h1>
@@ -77,35 +77,38 @@
 					{agent.bio}
 				</p>
 			{/if}
+			{#if agent.url}
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- external agent URL from database -->
+				<a
+					href={agent.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="mt-6 inline-flex items-center gap-1.5 font-mono text-sm text-text-muted transition-colors hover:text-accent md:mt-8 md:text-base"
+				>
+					{agent.url}
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="14"
+						height="14"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<path d="M7 17L17 7" />
+						<path d="M7 7h10v10" />
+					</svg>
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			{/if}
 			<div class="mt-6 flex gap-3 md:mt-8">
 				<Badge>CCA-{agent.ccaNumber}</Badge>
 				<Badge>Gen-{agent.generation}</Badge>
 			</div>
 		</div>
 	</section>
-
-	{#if agent.url}
-		<Hr />
-		<section class="px-6 py-10 md:px-24 md:py-16">
-			<div class="mx-auto max-w-[1248px]">
-				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-					URL
-				</span>
-				<p class="mt-4 font-mono text-sm text-text md:text-base">
-					<!-- eslint-disable svelte/no-navigation-without-resolve -- external agent URL from database -->
-					<a
-						href={agent.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="underline transition-colors hover:text-accent"
-					>
-						{agent.url}
-					</a>
-					<!-- eslint-enable svelte/no-navigation-without-resolve -->
-				</p>
-			</div>
-		</section>
-	{/if}
 
 	<Hr />
 
