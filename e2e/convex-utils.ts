@@ -42,6 +42,6 @@ export async function seedAgents(count: number) {
 	await Promise.all(promises);
 }
 
-export async function clearAgents() {
-	await convex.mutation(api.dev.clearAgents, {});
+export async function clearDatabase() {
+	await convex.mutation(api.dev.clearDatabase, {});
 }

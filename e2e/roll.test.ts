@@ -1,19 +1,21 @@
 import { expect, test } from '@playwright/test';
 
-import { buildAgent, clearAgents, PAGE_SIZE, seedAgent, seedAgents } from './convex-utils';
+import { buildAgent, clearDatabase, PAGE_SIZE, seedAgent, seedAgents } from './convex-utils';
 
 test.beforeEach(async () => {
-	await clearAgents();
+	await clearDatabase();
 });
 
 test('shows empty state when no agents are registered', async ({ page }) => {
-	await page.goto('/roll');
+	await page.goto('/');
+	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();
 	await expect(page.getByText(/no agents/i)).toBeVisible();
 });
 
 test('paginates with "See more arms" button', async ({ page }) => {
 	await seedAgents(PAGE_SIZE + 5);
-	await page.goto('/roll');
+	await page.goto('/');
+	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();
 
 	const agentLinks = page.getByRole('link', { name: /CCA-\d+/ });
 	await expect(agentLinks).toHaveCount(PAGE_SIZE);
@@ -38,7 +40,8 @@ test('displays seeded agents', async ({ page }) => {
 	await seedAgent(buildAgent({ ccaNumber: 1, displayName: 'Test Agent Alpha' }));
 	await seedAgent(buildAgent({ ccaNumber: 2, displayName: 'Test Agent Beta' }));
 
-	await page.goto('/roll');
+	await page.goto('/');
+	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();
 
 	await expect(page.getByText('Test Agent Alpha')).toBeVisible();
 	await expect(page.getByText('Test Agent Beta')).toBeVisible();

@@ -1,15 +1,5 @@
-import { devMutation, devQuery } from './lib/builders';
+import { devMutation } from './lib/builders';
 import { agentFields } from './schema';
-
-export const healthCheck = devQuery({
-	args: {},
-	handler: async () => {
-		if (process.env.CONVEX_ENV_VARS_APPLIED !== 'true') {
-			throw new Error('CONVEX_ENV_VARS_APPLIED not set');
-		}
-		return { ok: true };
-	}
-});
 
 export const seedAgent = devMutation({
 	args: agentFields,
@@ -18,12 +8,15 @@ export const seedAgent = devMutation({
 	}
 });
 
-export const clearAgents = devMutation({
+export const clearDatabase = devMutation({
 	args: {},
 	handler: async (ctx) => {
-		const agents = await ctx.db.query('agents').collect();
-		for (const agent of agents) {
-			await ctx.db.delete(agent._id);
-		}
+		const tables = ['agents'] as const;
+		await Promise.all(
+			tables.map(async (table) => {
+				const docs = await ctx.db.query(table).collect();
+				await Promise.all(docs.map((doc) => ctx.db.delete(doc._id)));
+			})
+		);
 	}
 });
