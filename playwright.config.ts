@@ -7,7 +7,7 @@ export default defineConfig({
 		...(isCI
 			? [
 					{
-						command: 'bun run setup:local-convex',
+						command: 'bun run server',
 						port: 3210
 					}
 				]
