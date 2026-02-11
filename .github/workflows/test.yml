@@ -11,6 +11,8 @@ jobs:
     env:
       PUBLIC_CONVEX_URL: 'http://127.0.0.1:3210'
       CONVEX_AGENT_MODE: anonymous
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
