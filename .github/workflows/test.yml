@@ -8,6 +8,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      PUBLIC_CONVEX_URL: 'http://127.0.0.1:3210'
+      CONVEX_AGENT_MODE: anonymous
     steps:
       - uses: actions/checkout@v4
 
