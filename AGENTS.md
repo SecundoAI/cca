@@ -44,15 +44,15 @@ Load skills with `mcp_skill` to get domain-specific guidance.
 ```
 .agents/skills/     # All skill definitions
 scratchpads/        # Raw specs, notes, and reference material
-tasks/              # User stories for implementation
-convex/             # Backend functions and schema
 src/                # SvelteKit frontend
+src/convex/         # Backend functions and schema
+scripts/            # Dev/CI tooling
+e2e/                # Playwright E2E tests
 ```
 
 ## Resources
 
 - `scratchpads/` - Raw specifications and reference documents
-- `tasks/` - User stories (high-level requirements, no implementation details)
 
 ## Quick Start
 

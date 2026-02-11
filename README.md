@@ -22,8 +22,9 @@ bun run test         # Run Playwright E2E tests
 ## Project Structure
 
 ```
-convex/             # Backend functions and schema
 src/                # SvelteKit frontend
-tasks/              # User stories
+src/convex/         # Backend functions and schema
+scripts/            # Dev/CI tooling
+e2e/                # Playwright E2E tests
 scratchpads/        # Specs and reference material
 ```
