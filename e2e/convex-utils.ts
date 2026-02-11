@@ -12,7 +12,7 @@ if (!process.env.PUBLIC_CONVEX_URL) {
 
 const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL);
 
-export { PAGE_SIZE } from '../src/lib/constants';
+export { PAGE_SIZE } from '../src/lib/pagination';
 
 export type AgentSeedData = Omit<Doc<'agents'>, '_id' | '_creationTime'>;
 

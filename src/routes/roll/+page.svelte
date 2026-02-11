@@ -6,7 +6,7 @@
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 	import type { Doc } from '$convex/_generated/dataModel';
-	import { PAGE_SIZE } from '$lib/constants';
+	import { PAGE_SIZE } from '$lib/pagination';
 	import { SvelteMap } from 'svelte/reactivity';
 
 	let pages = new SvelteMap<string | null, Doc<'agents'>[]>();
