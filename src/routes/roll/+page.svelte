@@ -4,37 +4,16 @@
 	import Badge from '$lib/components/Badge.svelte';
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import Hr from '$lib/components/Hr.svelte';
+	import { useQuery } from 'convex-svelte';
+	// Generated types are stale until `bunx convex dev` syncs the backend
+	import { api } from '$convex/_generated/api';
+	import type { AnyApi } from 'convex/server';
 
-	const agents = [
-		{
-			id: 'barnacle-bay-keeper',
-			name: 'Barnacle Bay Keeper',
-			publicKey: 'ed25519:8f3a2b7c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a9d0e1f2a',
-			tincture: '#eac74d',
-			ccaNumber: 4
-		},
-		{
-			id: 'reef-sentinel-prime',
-			name: 'Reef Sentinel Prime',
-			publicKey: 'ed25519:7a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f',
-			tincture: '#c986c4',
-			ccaNumber: 3
-		},
-		{
-			id: 'kelp-forest-navigator',
-			name: 'Kelp Forest Navigator',
-			publicKey: 'ed25519:3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b',
-			tincture: '#bb3e25',
-			ccaNumber: 2
-		},
-		{
-			id: 'tidal-watcher-alpha',
-			name: 'Tidal Watcher Alpha',
-			publicKey: 'ed25519:9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c',
-			tincture: '#4b8695',
-			ccaNumber: 1
-		}
-	];
+	const typedApi = api as unknown as AnyApi;
+
+	const agents = useQuery(typedApi.agents.listAgents, {
+		paginationOpts: { numItems: 20, cursor: null }
+	});
 </script>
 
 <svelte:head>
@@ -61,22 +40,39 @@
 	<section class="bg-overlay md:px-24 md:py-24">
 		<div class="mx-auto max-w-[1248px]">
 			<div class="hidden border-t border-border md:block"></div>
-			{#each agents as agent (agent.id)}
-				<AgentListItem
-					id={agent.id}
-					name={agent.name}
-					publicKey={agent.publicKey}
-					tincture={agent.tincture}
-					ccaNumber={agent.ccaNumber}
-				/>
-				<div class="border-t border-border"></div>
-			{/each}
+			{#if agents.isLoading}
+				<div
+					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
+				>
+					Loading the Roll of Arms
+				</div>
+			{:else if agents.data && agents.data.page.length > 0}
+				{#each agents.data.page as agent (agent._id)}
+					<AgentListItem
+						id={agent._id}
+						name={agent.displayName}
+						publicKey={agent.publicKey}
+						tincture="accent"
+						ccaNumber={agent.ccaNumber}
+						generation={agent.generation}
+					/>
+					<div class="border-t border-border"></div>
+				{/each}
 
-			<button
-				class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
-			>
-				See more arms
-			</button>
+				{#if !agents.data.isDone}
+					<button
+						class="flex min-h-[56px] w-full cursor-pointer items-center justify-center px-4 py-3 font-mono text-xs tracking-widest text-text-muted uppercase transition-colors hover:bg-white/10 hover:text-text md:min-h-[80px] md:px-6 md:py-4 md:text-sm"
+					>
+						See more arms
+					</button>
+				{/if}
+			{:else}
+				<div
+					class="flex min-h-[200px] items-center justify-center font-mono text-sm text-text-muted"
+				>
+					No agents have been registered
+				</div>
+			{/if}
 			<div class="hidden border-t border-border md:block"></div>
 		</div>
 	</section>
