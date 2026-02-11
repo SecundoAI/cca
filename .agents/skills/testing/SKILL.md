@@ -37,6 +37,12 @@ Every test starts fresh:
 3. Never use role-based emails like `owner@example.com` or `member@example.com` - always use real names
 4. Password is handled by `seedUser()` and `login()` via `DEFAULT_TEST_PASSWORD` - never hardcode passwords
 
+## Navigation
+
+- **Always start tests from `/`** - never navigate directly to sub-pages (e.g. `/roll`)
+- Navigate by clicking links in the header/footer, just like a real user would
+- Use `page.getByRole('link', { name: '...' })` to find navigation links
+
 ## Selector Priority
 
 Use in this order (most to least preferred):
@@ -71,7 +77,7 @@ Reference: `e2e/convex-utils.ts`
 
 | Function                           | Purpose                                        |
 | ---------------------------------- | ---------------------------------------------- |
-| `clearDatabase()`                  | Reset all data                                 |
+| `clearDatabase()`                  | Wipe all tables (full DB reset)                |
 | `seedUser(email)`                  | Create test user, returns `{ userId, apiKey }` |
 | `insertEvent(apiKey, params)`      | Insert test event                              |
 | `createWidget(apiKey, params)`     | Create test widget                             |

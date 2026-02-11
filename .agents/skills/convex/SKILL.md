@@ -11,7 +11,7 @@ Backend functions and schema definitions for the Convex database.
 
 ## Schema
 
-Source of truth: `convex/schema.ts`
+Source of truth: `src/convex/schema.ts`
 
 - Use `defineSchema` and `defineTable` from `convex/server`
 - Use `v` validators from `convex/values`
@@ -19,7 +19,7 @@ Source of truth: `convex/schema.ts`
 
 ## Custom Builders
 
-Location: `convex/lib/builders.ts`
+Location: `src/convex/lib/builders.ts`
 
 | Builder          | Purpose                         | Context                                       |
 | ---------------- | ------------------------------- | --------------------------------------------- |

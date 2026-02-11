@@ -14,7 +14,8 @@
 		"format": "prettier --write .",
 		"test:e2e": "playwright test",
 		"test": "bun run test:e2e",
-		"quality": "bun run format && bun run lint && bun run check"
+		"quality": "bun run format && bun run lint && bun run check",
+		"server": "bun run scripts/server.ts"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.1",
@@ -27,7 +28,9 @@
 		"@tailwindcss/vite": "^4.1.18",
 		"@types/node": "^22",
 		"convex": "1.31.0",
+		"convex-helpers": "^0.1.111",
 		"convex-svelte": "^0.0.12",
+		"dotenv": "^17.2.4",
 		"eslint": "^9.39.2",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.14.0",
