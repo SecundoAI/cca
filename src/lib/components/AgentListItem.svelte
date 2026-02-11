@@ -32,7 +32,6 @@
 </script>
 
 <a
-	data-testid="agent-list-item"
 	href={resolve(`/agent/${id}`)}
 	class="group flex items-center gap-4 rounded-sm px-4 py-3 transition-colors hover:bg-white/10 md:gap-6 md:px-6 md:py-4"
 >

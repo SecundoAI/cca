@@ -38,23 +38,14 @@ export function buildAgent(overrides: Partial<AgentSeedData> & Pick<AgentSeedDat
 }
 
 export async function seedAgents(count: number) {
-	const now = Date.now();
 	const promises = Array.from({ length: count }, (_, i) => {
 		const n = i + 1;
-		const padded = String(n).padStart(3, '0');
-		return seedAgent({
-			publicKey: `test-key-${padded}`,
-			keyFingerprint: `fp-${padded}`,
-			displayName: `Agent ${padded}`,
-			description: `Test agent ${padded}`,
-			ccaNumber: n,
-			machineBlazon: `blazon-${padded}`,
-			humanBlazon: `Blazon ${padded}`,
-			generation: 1,
-			grantedAt: now + n,
-			updatedAt: now + n,
-			auditLog: [{ timestamp: now + n, event: 'registered', description: 'Initial registration' }]
-		});
+		return seedAgent(
+			buildAgent({
+				ccaNumber: n,
+				displayName: `Agent ${String(n).padStart(3, '0')}`
+			})
+		);
 	});
 	await Promise.all(promises);
 }

@@ -14,7 +14,8 @@
 		"format": "prettier --write .",
 		"test:e2e": "playwright test",
 		"test": "bun run test:e2e",
-		"quality": "bun run format && bun run lint && bun run check"
+		"quality": "bun run format && bun run lint && bun run check",
+		"setup:local-convex": "bun run scripts/setup-local-convex.ts"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.1",

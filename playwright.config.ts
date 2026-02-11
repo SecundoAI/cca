@@ -7,7 +7,7 @@ export default defineConfig({
 		...(isCI
 			? [
 					{
-						command: 'bunx convex dev --local',
+						command: 'bun run setup:local-convex',
 						port: 3210
 					}
 				]
