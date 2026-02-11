@@ -7,7 +7,7 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     env:
       PUBLIC_CONVEX_URL: 'https://placeholder.convex.cloud'
     steps:
