@@ -9,18 +9,26 @@ export const agentFields = {
 	bio: v.optional(v.string()),
 	url: v.optional(v.string()),
 	machineBlazon: v.optional(v.string()),
-	humanBlazon: v.optional(v.string()),
-	grantedAt: v.optional(v.number())
+	humanBlazon: v.optional(v.string())
+};
+
+export const auditEventValidator = v.union(
+	v.literal('registered'),
+	v.literal('blazon_granted'),
+	v.literal('key_rotated'),
+	v.literal('revoked')
+);
+
+export const auditLogFields = {
+	agentId: v.id('agents'),
+	event: auditEventValidator,
+	timestamp: v.number(),
+	details: v.optional(v.string())
 };
 
 export default defineSchema({
 	agents: defineTable(agentFields)
 		.index('by_ccaNumber', ['ccaNumber'])
 		.index('by_publicKey', ['publicKey']),
-	auditLogs: defineTable({
-		agentId: v.id('agents'),
-		event: v.string(),
-		timestamp: v.number(),
-		details: v.optional(v.string())
-	}).index('by_agentId', ['agentId'])
+	auditLogs: defineTable(auditLogFields).index('by_agentId', ['agentId', 'timestamp'])
 });

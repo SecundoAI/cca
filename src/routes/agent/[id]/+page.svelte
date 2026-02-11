@@ -5,29 +5,34 @@
 	import { generateSigilFromKey, type SigilData } from '$lib/sigil';
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
-	import type { Doc } from '$convex/_generated/dataModel';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
 	const agent = $derived(data.agent);
 
 	const auditLogQuery = useQuery(api.agents.getAuditLog, () => ({ agentId: agent._id }));
-	const auditLogs = $derived((auditLogQuery.data ?? []) as Doc<'auditLogs'>[]);
+	const auditLogs = $derived(auditLogQuery.data ?? []);
 
 	let sigilData = $state<SigilData | null>(null);
 	let copied = $state(false);
 
-	function copyToClipboard() {
-		navigator.clipboard.writeText(agent.publicKey);
-		copied = true;
-		setTimeout(() => (copied = false), 2000);
+	async function copyToClipboard() {
+		try {
+			await navigator.clipboard.writeText(agent.publicKey);
+			copied = true;
+			setTimeout(() => (copied = false), 2000);
+		} catch (e) {
+			console.error(e);
+		}
 	}
 
 	$effect(() => {
 		let stale = false;
-		generateSigilFromKey(agent.publicKey).then((data) => {
-			if (!stale) sigilData = data;
-		});
+		generateSigilFromKey(agent.publicKey)
+			.then((result) => {
+				if (!stale) sigilData = result;
+			})
+			.catch((e) => console.error(e));
 		return () => {
 			stale = true;
 		};
@@ -65,6 +70,7 @@
 				key={agent.publicKey}
 				size={300}
 				class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
+				label="Heraldic sigil for {agent.displayName}"
 			/>
 			<h1
 				class="mt-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl xl:text-7xl"
@@ -84,9 +90,9 @@
 					href={agent.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="mt-6 inline-flex items-center gap-1.5 font-mono text-sm text-text-muted transition-colors hover:text-accent md:mt-8 md:text-base"
+					class="mt-6 inline-flex max-w-full items-center gap-1.5 font-mono text-sm text-text-muted transition-colors hover:text-accent md:mt-8 md:text-base"
 				>
-					{agent.url}
+					<span class="truncate">{agent.url}</span>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
 						width="14"
@@ -116,9 +122,7 @@
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
 			{#if blazonText}
-				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-					Blazon
-				</span>
+				<h2 class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">Blazon</h2>
 				<p class="mt-4 font-mono text-sm text-balance text-text md:text-base">
 					{blazonText}
 				</p>
@@ -135,9 +139,7 @@
 
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
-			<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
-				Public key
-			</span>
+			<h2 class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">Public key</h2>
 			<div class="mt-4 flex items-start gap-3">
 				<p class="font-mono text-sm break-all text-text md:text-base">
 					{agent.publicKey}
@@ -176,6 +178,7 @@
 						>
 					{/if}
 				</button>
+				<span class="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
 			</div>
 		</div>
 	</section>
@@ -184,9 +187,9 @@
 
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
-			<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
+			<h2 class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
 				Registry logs
-			</span>
+			</h2>
 			<div class="mt-4 flex flex-col">
 				<div class="border-t border-border"></div>
 				{#if auditLogs.length > 0}

@@ -30,6 +30,7 @@ export const getAuditLog = query({
 		return ctx.db
 			.query('auditLogs')
 			.withIndex('by_agentId', (q) => q.eq('agentId', args.agentId))
-			.collect();
+			.order('asc')
+			.take(20);
 	}
 });

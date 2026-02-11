@@ -22,7 +22,7 @@ export async function seedAgent(data: AgentSeedData) {
 
 export async function seedAuditLog(data: {
 	agentId: Id<'agents'>;
-	event: string;
+	event: Doc<'auditLogs'>['event'];
 	timestamp: number;
 	details?: string;
 }) {
@@ -38,7 +38,7 @@ export function buildAgent(overrides: Partial<AgentSeedData> & Pick<AgentSeedDat
 	} satisfies AgentSeedData;
 }
 
-export async function seedAgents(count: number) {
+export function seedAgents(count: number) {
 	const promises = Array.from({ length: count }, (_, i) => {
 		const n = i + 1;
 		return seedAgent(
@@ -48,7 +48,7 @@ export async function seedAgents(count: number) {
 			})
 		);
 	});
-	await Promise.all(promises);
+	return Promise.all(promises);
 }
 
 export async function clearDatabase() {

@@ -9,11 +9,12 @@
 	interface Props {
 		key?: string;
 		hash?: string;
-		size?: number;
-		class?: string;
+		size: number;
+		class: string;
+		label: string;
 	}
 
-	let { key, hash, size = 100, class: className = '' }: Props = $props();
+	let { key, hash, size, class: className, label }: Props = $props();
 
 	let sigilData: SigilData | null = $state(null);
 	let clipId = $state(`sigil-clip-${Math.random().toString(36).slice(2, 11)}`);
@@ -37,6 +38,8 @@
 		width={size}
 		height={size}
 		class={className}
+		role="img"
+		aria-label={label}
 	>
 		<defs>
 			<clipPath id={clipId}>

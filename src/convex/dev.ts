@@ -1,7 +1,5 @@
-import { v } from 'convex/values';
-
 import { devMutation } from './lib/builders';
-import { agentFields } from './schema';
+import { agentFields, auditLogFields } from './schema';
 
 export const seedAgent = devMutation({
 	args: agentFields,
@@ -11,12 +9,7 @@ export const seedAgent = devMutation({
 });
 
 export const seedAuditLog = devMutation({
-	args: {
-		agentId: v.id('agents'),
-		event: v.string(),
-		timestamp: v.number(),
-		details: v.optional(v.string())
-	},
+	args: auditLogFields,
 	handler: async (ctx, args) => {
 		return ctx.db.insert('auditLogs', args);
 	}

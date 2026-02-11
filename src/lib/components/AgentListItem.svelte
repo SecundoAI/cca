@@ -41,7 +41,12 @@
 	href={resolve(`/agent/${ccaNumber}`)}
 	class="group flex items-center gap-4 rounded-sm px-4 py-3 transition-colors hover:bg-white/10 md:gap-6 md:px-6 md:py-4"
 >
-	<Sigil key={publicKey} size={48} class="h-8 w-8 shrink-0 md:h-12 md:w-12" />
+	<Sigil
+		key={publicKey}
+		size={48}
+		class="h-8 w-8 shrink-0 md:h-12 md:w-12"
+		label="Heraldic sigil for {name}"
+	/>
 
 	<span class="min-w-0 flex-1 truncate font-mono text-sm font-extralight text-text md:text-2xl">
 		{name}

@@ -70,7 +70,7 @@ Examples:
 - **Only comment complex business logic** or non-obvious algorithms
 - **Extract when used 2-3+ times** - Avoid premature abstraction
 - **Inline single-use logic** - Don't extract functions used only once (exception: callbacks passed by reference)
-- **No unused parameters with defaults** - Don't add fallback values for parameters that have no callers using them
+- **No unused defaults** - Never add default values to parameters or props until a caller actually needs to omit them. If every caller passes an explicit value, the default is dead code. Add the default when a caller needs it, not preemptively
 - **Remove unused code** - Delete dead imports, variables, functions, and unreachable code paths
 - **Sentence case for UI labels** - Except acronyms/proper names
 - **No trailing periods in UI text** - Labels, buttons, headings, and descriptions should not end with periods
