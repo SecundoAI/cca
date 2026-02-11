@@ -120,7 +120,6 @@
 			<div class="border-t border-border"></div>
 			{#each advisors as advisor (advisor.id)}
 				<AgentListItem
-					id={advisor.id}
 					name={advisor.name}
 					publicKey={advisor.publicKey}
 					ccaNumber={advisor.ccaNumber}

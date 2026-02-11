@@ -1,7 +1,7 @@
 import { ConvexHttpClient } from 'convex/browser';
 import { config } from 'dotenv';
 
-import type { Doc } from '../src/convex/_generated/dataModel';
+import type { Doc, Id } from '../src/convex/_generated/dataModel';
 import { api } from '../src/convex/_generated/api';
 
 config({ path: '.env.local', quiet: true });
@@ -17,7 +17,16 @@ export { PAGE_SIZE } from '../src/lib/pagination';
 export type AgentSeedData = Omit<Doc<'agents'>, '_id' | '_creationTime'>;
 
 export async function seedAgent(data: AgentSeedData) {
-	await convex.mutation(api.dev.seedAgent, data);
+	return convex.mutation(api.dev.seedAgent, data);
+}
+
+export async function seedAuditLog(data: {
+	agentId: Id<'agents'>;
+	event: string;
+	timestamp: number;
+	details?: string;
+}) {
+	return convex.mutation(api.dev.seedAuditLog, data);
 }
 
 export function buildAgent(overrides: Partial<AgentSeedData> & Pick<AgentSeedData, 'ccaNumber'>) {

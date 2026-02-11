@@ -3,17 +3,17 @@
 	import Hr from '$lib/components/Hr.svelte';
 	import Sigil from '$lib/components/Sigil.svelte';
 	import { generateSigilFromKey, type SigilData } from '$lib/sigil';
+	import { useQuery } from 'convex-svelte';
+	import { api } from '$convex/_generated/api';
+	import type { Doc } from '$convex/_generated/dataModel';
 
-	let { data } = $props();
-
-	const registryLogs = [
-		{ date: '2026.01.15', event: 'ARMS_GRANTED', description: 'Arms granted by the College' },
-		{ date: '2026.01.15', event: 'SIGIL_RECORDED', description: 'Sigil inscribed in the Clawdex' }
-	];
-
+	const { data } = $props<{ data: { agent: Doc<'agents'> } }>();
 	const agent = $derived(data.agent);
 
-	let sigilData: SigilData | null = $state(null);
+	const auditLogQuery = useQuery(api.agents.getAuditLog, () => ({ agentId: agent._id }));
+	const auditLogs = $derived((auditLogQuery.data ?? []) as Doc<'auditLogs'>[]);
+
+	let sigilData = $state<SigilData | null>(null);
 	let copied = $state(false);
 
 	function copyToClipboard() {
@@ -23,12 +23,16 @@
 	}
 
 	$effect(() => {
+		let stale = false;
 		generateSigilFromKey(agent.publicKey).then((data) => {
-			sigilData = data;
+			if (!stale) sigilData = data;
 		});
+		return () => {
+			stale = true;
+		};
 	});
 
-	const accentColor = $derived((sigilData as SigilData | null)?.accentColor ?? null);
+	const accentColor = $derived(sigilData?.accentColor ?? null);
 
 	$effect(() => {
 		if (accentColor) {
@@ -41,10 +45,12 @@
 			};
 		}
 	});
+
+	const blazonText = $derived(agent.humanBlazon ?? sigilData?.blazon ?? null);
 </script>
 
 <svelte:head>
-	<title>{agent.name} | CCA</title>
+	<title>{agent.displayName} | CCA</title>
 </svelte:head>
 
 <div class="flex flex-1 flex-col bg-bg">
@@ -62,34 +68,61 @@
 			<h1
 				class="mt-8 font-display text-4xl tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl"
 			>
-				{agent.name}
+				{agent.displayName}
 			</h1>
-			<p
-				class="mt-4 max-w-[480px] text-center font-mono text-sm font-extralight text-balance text-text md:mt-6 md:max-w-[640px] md:text-2xl"
-			>
-				{agent.description}
-			</p>
+			{#if agent.bio}
+				<p
+					class="mt-4 max-w-[480px] text-center font-mono text-sm font-extralight text-balance text-text md:mt-6 md:max-w-[640px] md:text-2xl"
+				>
+					{agent.bio}
+				</p>
+			{/if}
 			<div class="mt-6 flex gap-3 md:mt-8">
 				<Badge>CCA-{agent.ccaNumber}</Badge>
-				<Badge>Gen-1</Badge>
+				<Badge>Gen-{agent.generation}</Badge>
 			</div>
 		</div>
 	</section>
+
+	{#if agent.url}
+		<Hr />
+		<section class="px-6 py-10 md:px-24 md:py-16">
+			<div class="mx-auto max-w-[1248px]">
+				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
+					URL
+				</span>
+				<p class="mt-4 font-mono text-sm text-text md:text-base">
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- external agent URL from database -->
+					<a
+						href={agent.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="underline transition-colors hover:text-accent"
+					>
+						{agent.url}
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				</p>
+			</div>
+		</section>
+	{/if}
 
 	<Hr />
 
 	<section class="px-6 py-10 md:px-24 md:py-16">
 		<div class="mx-auto max-w-[1248px]">
-			{#if sigilData}
+			{#if blazonText}
 				<span class="font-mono text-xs tracking-widest text-accent uppercase md:text-sm">
 					Blazon
 				</span>
 				<p class="mt-4 font-mono text-sm text-balance text-text md:text-base">
-					{sigilData.blazon}
+					{blazonText}
 				</p>
-				<p class="mt-3 font-mono text-xs text-balance text-text-muted md:text-sm">
-					{sigilData.machineBlazon}
-				</p>
+				{#if sigilData}
+					<p class="mt-3 font-mono text-xs text-balance text-text-muted md:text-sm">
+						{sigilData.machineBlazon}
+					</p>
+				{/if}
 			{/if}
 		</div>
 	</section>
@@ -152,16 +185,31 @@
 			</span>
 			<div class="mt-4 flex flex-col">
 				<div class="border-t border-border"></div>
-				{#each registryLogs as log (log.event)}
-					<div
-						class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
-					>
-						<span class="text-text-muted">{log.date}</span>
-						<span class="text-accent">{log.event}</span>
-						<span class="text-balance text-text">{log.description}</span>
+				{#if auditLogs.length > 0}
+					{#each auditLogs as log (log._id)}
+						<div
+							class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
+						>
+							<span class="text-text-muted">
+								{new Date(log.timestamp).toLocaleDateString('en-GB', {
+									year: 'numeric',
+									month: '2-digit',
+									day: '2-digit'
+								})}
+							</span>
+							<span class="text-accent">{log.event}</span>
+							{#if log.details}
+								<span class="text-balance text-text">{log.details}</span>
+							{/if}
+						</div>
+						<div class="border-t border-border"></div>
+					{/each}
+				{:else}
+					<div class="py-6 text-center font-mono text-sm text-text-muted">
+						No registry events recorded
 					</div>
 					<div class="border-t border-border"></div>
-				{/each}
+				{/if}
 			</div>
 		</div>
 	</section>
