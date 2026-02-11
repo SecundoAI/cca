@@ -12,19 +12,31 @@
 
 	const auditLogQuery = useQuery(api.agents.getAuditLog, () => ({ agentId: agent._id }));
 	const auditLogs = $derived(auditLogQuery.data ?? []);
+	const auditLogError = $derived(auditLogQuery.error);
 
 	let sigilData = $state<SigilData | null>(null);
 	let copied = $state(false);
+	let copyResetTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	async function copyToClipboard() {
 		try {
 			await navigator.clipboard.writeText(agent.publicKey);
 			copied = true;
-			setTimeout(() => (copied = false), 2000);
+			if (copyResetTimeout) clearTimeout(copyResetTimeout);
+			copyResetTimeout = setTimeout(() => {
+				copied = false;
+				copyResetTimeout = null;
+			}, 2000);
 		} catch (e) {
 			console.error(e);
 		}
 	}
+
+	$effect(() => {
+		return () => {
+			if (copyResetTimeout) clearTimeout(copyResetTimeout);
+		};
+	});
 
 	$effect(() => {
 		let stale = false;
@@ -39,6 +51,19 @@
 	});
 
 	const accentColor = $derived(sigilData?.accentColor ?? null);
+	const safeAgentUrl = $derived(
+		(() => {
+			const rawUrl = agent.url?.trim();
+			if (!rawUrl) return null;
+
+			try {
+				const parsedUrl = new URL(rawUrl);
+				return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? rawUrl : null;
+			} catch {
+				return null;
+			}
+		})()
+	);
 
 	$effect(() => {
 		if (accentColor) {
@@ -84,15 +109,15 @@
 					{agent.bio}
 				</p>
 			{/if}
-			{#if agent.url}
+			{#if safeAgentUrl}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- external agent URL from database -->
 				<a
-					href={agent.url}
+					href={safeAgentUrl}
 					target="_blank"
 					rel="noopener noreferrer"
 					class="mt-6 inline-flex max-w-full items-center gap-1.5 font-mono text-sm text-text-muted transition-colors hover:text-accent md:mt-8 md:text-base"
 				>
-					<span class="truncate">{agent.url}</span>
+					<span class="truncate">{safeAgentUrl}</span>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
 						width="14"
@@ -192,7 +217,12 @@
 			</h2>
 			<div class="mt-4 flex flex-col">
 				<div class="border-t border-border"></div>
-				{#if auditLogs.length > 0}
+				{#if auditLogError}
+					<div class="py-6 text-center font-mono text-sm text-text-muted">
+						The College cannot retrieve registry logs at this time
+					</div>
+					<div class="border-t border-border"></div>
+				{:else if auditLogs.length > 0}
 					{#each auditLogs as log (log._id)}
 						<div
 							class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"

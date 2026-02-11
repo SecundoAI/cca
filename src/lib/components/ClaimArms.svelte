@@ -3,6 +3,7 @@
 	import Hr from './Hr.svelte';
 
 	let copied = $state(false);
+	let copyResetTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	const commandText = $derived(
 		theme.current === 'agent' ? 'curl -s https://collegeofclaws.org/docs.md' : undefined
@@ -15,8 +16,18 @@
 				: 'https://collegeofclaws.org/docs.md';
 		navigator.clipboard.writeText(text);
 		copied = true;
-		setTimeout(() => (copied = false), 2000);
+		if (copyResetTimeout) clearTimeout(copyResetTimeout);
+		copyResetTimeout = setTimeout(() => {
+			copied = false;
+			copyResetTimeout = null;
+		}, 2000);
 	}
+
+	$effect(() => {
+		return () => {
+			if (copyResetTimeout) clearTimeout(copyResetTimeout);
+		};
+	});
 </script>
 
 <div>

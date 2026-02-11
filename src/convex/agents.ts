@@ -17,10 +17,12 @@ export const listAgents = query({
 export const getAgentByCcaNumber = query({
 	args: { ccaNumber: v.number() },
 	handler: async (ctx, args) => {
-		return ctx.db
+		const agent = await ctx.db
 			.query('agents')
 			.withIndex('by_ccaNumber', (q) => q.eq('ccaNumber', args.ccaNumber))
-			.unique();
+			.first();
+
+		return agent ?? null;
 	}
 });
 
