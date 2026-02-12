@@ -22,45 +22,64 @@ function getConvexSiteFromCloudUrl() {
 	}
 }
 
-test('skill action URL falls back to derived convex.site host when canonical site URL is missing', async ({
+let expectedSkillUrl: string | null = null;
+let testBranch: 'canonical' | 'fallback' | null = null;
+
+test.beforeAll(async () => {
+	const canonicalSiteUrl = process.env.PUBLIC_CONVEX_SITE_URL?.trim();
+	const convexUrl = process.env.PUBLIC_CONVEX_URL?.trim();
+
+	// Determine which branch we're testing based on environment
+	if (canonicalSiteUrl) {
+		expectedSkillUrl = `${canonicalSiteUrl.replace(/\/$/, '')}/skill.md`;
+		testBranch = 'canonical';
+	} else if (convexUrl) {
+		expectedSkillUrl = getConvexSiteFromCloudUrl();
+		if (expectedSkillUrl) {
+			testBranch = 'fallback';
+		} else {
+			test.skip(true, 'Unable to derive fallback skill URL from PUBLIC_CONVEX_URL');
+		}
+	} else {
+		test.skip(true, 'PUBLIC_CONVEX_URL or PUBLIC_CONVEX_SITE_URL is required for skill URL tests');
+	}
+});
+
+test('skill action URL uses explicit PUBLIC_CONVEX_SITE_URL when provided (canonical branch)', async ({
+	page
+}) => {
+	const canonicalSiteUrl = process.env.PUBLIC_CONVEX_SITE_URL?.trim();
+	test.skip(!canonicalSiteUrl, 'This test targets canonical site URL branch; not configured');
+
+	if (!expectedSkillUrl || testBranch !== 'canonical') {
+		test.skip(true, 'Skipping canonical branch test');
+	}
+
+	const response = await page.goto('/');
+	expect(response?.status()).toBe(200);
+
+	const skillLink = page.getByRole('navigation').getByRole('link', { name: 'Skill' });
+	await expect(skillLink).toBeVisible();
+	await expect(skillLink).toHaveAttribute('href', expectedSkillUrl!);
+});
+
+test('skill action URL falls back to derived convex.site host when canonical site URL is missing (fallback branch)', async ({
 	page
 }) => {
 	const canonicalSiteUrl = process.env.PUBLIC_CONVEX_SITE_URL?.trim();
 	test.skip(
 		Boolean(canonicalSiteUrl),
-		'canonical PUBLIC_CONVEX_SITE_URL is present; this test targets fallback behavior'
+		'This test targets fallback branch; canonical site URL is configured'
 	);
 
-	const fallbackSiteUrl = getConvexSiteFromCloudUrl();
-	test.skip(!fallbackSiteUrl, 'PUBLIC_CONVEX_URL must be set and valid for fallback derivation');
-
-	if (!fallbackSiteUrl) {
-		return;
+	if (!expectedSkillUrl || testBranch !== 'fallback') {
+		test.skip(true, 'Skipping fallback branch test');
 	}
 
 	const response = await page.goto('/');
-	const skillLink = page.getByRole('navigation').getByRole('link', { name: 'Skill' });
 	expect(response?.status()).toBe(200);
-	await expect(skillLink).toBeVisible();
-	await expect(skillLink).toHaveAttribute('href', fallbackSiteUrl);
-});
 
-test('skill action URL uses explicit PUBLIC_CONVEX_SITE_URL when provided', async ({ page }) => {
-	if (!process.env.PUBLIC_CONVEX_URL?.trim()) {
-		test.skip(true, 'PUBLIC_CONVEX_URL is required for this test');
-	}
-
-	const canonicalSiteUrl = process.env.PUBLIC_CONVEX_SITE_URL?.trim();
-	if (!canonicalSiteUrl) {
-		test.skip(true, 'canonical PUBLIC_CONVEX_SITE_URL is required for this test');
-	}
-
-	const canonicalSiteUrlNoSlash = canonicalSiteUrl?.replace(/\/$/, '');
-	test.skip(!canonicalSiteUrlNoSlash, 'canonical PUBLIC_CONVEX_SITE_URL is required for this test');
-
-	const response = await page.goto('/');
 	const skillLink = page.getByRole('navigation').getByRole('link', { name: 'Skill' });
-	expect(response?.status()).toBe(200);
 	await expect(skillLink).toBeVisible();
-	await expect(skillLink).toHaveAttribute('href', `${canonicalSiteUrlNoSlash}/skill.md`);
+	await expect(skillLink).toHaveAttribute('href', expectedSkillUrl!);
 });

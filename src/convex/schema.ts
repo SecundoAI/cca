@@ -45,5 +45,8 @@ export default defineSchema({
 	auditLogs: defineTable(auditLogFields).index('by_agentId', ['agentId', 'timestamp']),
 	registrationPetitions: defineTable(registrationPetitionFields)
 		.index('by_publicKey', ['publicKey'])
-		.index('by_createdAt', ['createdAt'])
+		.index('by_createdAt', ['createdAt']),
+	registrationState: defineTable({
+		nextCcaNumber: v.number()
+	})
 });
