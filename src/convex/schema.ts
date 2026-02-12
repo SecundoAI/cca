@@ -18,6 +18,7 @@ export const auditEventValidator = v.union(
 	v.literal('blazon_granted'),
 	v.literal('key_rotated'),
 	v.literal('revoked'),
+	// Intentionally uppercase legacy event name; keep as ARMS_GRANTED for audit compatibility.
 	v.literal('ARMS_GRANTED')
 );
 

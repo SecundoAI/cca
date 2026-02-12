@@ -207,6 +207,7 @@ export const _confirmPetition = internalMutation({
 
 		await ctx.db.insert('auditLogs', {
 			agentId,
+			// Intentionally uppercase legacy event name; keep as ARMS_GRANTED for audit compatibility.
 			event: 'ARMS_GRANTED',
 			timestamp: Date.now(),
 			details: `Granted from petition ${args.petitionId}`
