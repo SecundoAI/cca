@@ -1,11 +1,14 @@
-import type { FunctionReference } from 'convex/server';
 import { v } from 'convex/values';
 
-import { mutation, action } from './_generated/server';
+import { internal } from './_generated/api';
+import { mutation, action, internalMutation } from './_generated/server';
 
 const PUBLIC_KEY_PREFIX = 'ed25519:';
 const NONCE_HEX_LENGTH = 64;
 const PENDING_NONCE_PLACEHOLDER = '0'.repeat(NONCE_HEX_LENGTH);
+const PETITION_TTL_MS = 15 * 60 * 1000;
+const ED25519_SPKI_PREFIX_HEX = '302a300506032b6570032100';
+const ED25519_SPKI_TOTAL_LENGTH = 44;
 
 const tinctures = ['gules', 'azure', 'vert', 'sable', 'or', 'argent'] as const;
 const charges = ['crab', 'trident', 'anchor', 'starfish', 'lighthouse', 'wave'] as const;
@@ -45,6 +48,17 @@ function parsePublicKey(publicKey: string) {
 
 	const encoded = publicKey.slice(PUBLIC_KEY_PREFIX.length);
 	return hexToBytes(encoded);
+}
+
+function assertEd25519PublicKey(publicKey: string) {
+	const spkiBytes = parsePublicKey(publicKey);
+	const spkiPrefix = bytesToHex(spkiBytes.slice(0, ED25519_SPKI_PREFIX_HEX.length / 2));
+
+	if (spkiBytes.length !== ED25519_SPKI_TOTAL_LENGTH || spkiPrefix !== ED25519_SPKI_PREFIX_HEX) {
+		throw new Error('publicKey must be a valid Ed25519 SPKI DER key');
+	}
+
+	return spkiBytes;
 }
 
 function deriveBlazons(fingerprint: string) {
@@ -89,7 +103,7 @@ export const petition = mutation({
 	handler: async (ctx, args) => {
 		assertTextField('displayName', args.displayName);
 		assertTextField('description', args.description);
-		parsePublicKey(args.publicKey);
+		assertEd25519PublicKey(args.publicKey);
 
 		const existingAgent = await ctx.db
 			.query('agents')
@@ -101,12 +115,29 @@ export const petition = mutation({
 		}
 
 		const createdAt = Date.now();
+		const existingPetitions = await ctx.db
+			.query('registrationPetitions')
+			.withIndex('by_publicKey', (q) => q.eq('publicKey', args.publicKey))
+			.collect();
+
+		for (const petition of existingPetitions) {
+			const petitionExpiresAt = petition.expiresAt ?? petition.createdAt + PETITION_TTL_MS;
+			if (petitionExpiresAt <= createdAt) {
+				await ctx.db.delete(petition._id);
+				continue;
+			}
+
+			throw new Error('Public key already has an active petition');
+		}
+
+		const expiresAt = createdAt + PETITION_TTL_MS;
 		const petitionId = await ctx.db.insert('registrationPetitions', {
 			publicKey: args.publicKey,
 			displayName: args.displayName.trim(),
 			description: args.description.trim(),
 			nonce: PENDING_NONCE_PLACEHOLDER,
-			createdAt
+			createdAt,
+			expiresAt
 		});
 		const nonce = await sha256Hex(`${petitionId}:${args.publicKey}:${createdAt}`);
 		await ctx.db.patch(petitionId, { nonce });
@@ -118,14 +149,21 @@ export const petition = mutation({
 	}
 });
 
-export const _confirmPetition = mutation({
+export const _confirmPetition = internalMutation({
 	args: {
 		petitionId: v.id('registrationPetitions'),
 		signature: v.string()
 	},
 	handler: async (ctx, args) => {
+		const now = Date.now();
 		const petitionDoc = await ctx.db.get(args.petitionId);
 		if (!petitionDoc) {
+			throw new Error('Petition not found or expired');
+		}
+
+		const petitionExpiresAt = petitionDoc.expiresAt ?? petitionDoc.createdAt + PETITION_TTL_MS;
+		if (petitionExpiresAt <= now) {
+			await ctx.db.delete(args.petitionId);
 			throw new Error('Petition not found or expired');
 		}
 
@@ -188,19 +226,16 @@ export const _confirmPetition = mutation({
 	}
 });
 
-export const confirm = action({
+export const confirm: ReturnType<typeof action> = action({
 	args: {
 		petitionId: v.id('registrationPetitions'),
 		signature: v.string()
 	},
-	handler: async (ctx, args) => {
+	handler: async (ctx, args): Promise<unknown> => {
 		if (!isHex(args.signature)) {
 			throw new Error('signature must be hex-encoded ed25519 bytes');
 		}
 
-		const confirmMutation =
-			'registration:_confirmPetition' as unknown as FunctionReference<'mutation'>;
-
-		return ctx.runMutation(confirmMutation, args);
+		return ctx.runMutation(internal.registration._confirmPetition, args);
 	}
 });

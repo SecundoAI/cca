@@ -1,11 +1,11 @@
 import { ConvexHttpClient } from 'convex/browser';
-import type { FunctionReference } from 'convex/server';
 import { config } from 'dotenv';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 
 import { expect, test } from '@playwright/test';
 
 import { api } from '../src/convex/_generated/api';
+import type { Id } from '../src/convex/_generated/dataModel';
 import { clearDatabase, seedAgent } from './convex-utils';
 
 config({ path: '.env.local', quiet: true });
@@ -15,6 +15,7 @@ if (!process.env.PUBLIC_CONVEX_URL) {
 }
 
 const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL);
+const PETITION_NOT_FOUND_OR_EXPIRED = 'Petition not found or expired';
 
 function buildKeyPair() {
 	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -31,20 +32,17 @@ async function petitionRegistration(args: {
 	displayName: string;
 	description: string;
 }) {
-	return convex.mutation(
-		'registration:petition' as unknown as FunctionReference<'mutation'>,
-		args
-	) as Promise<{
+	return convex.mutation(api.registration.petition, args) as Promise<{
 		nonce: string;
-		petitionId: string;
+		petitionId: Id<'registrationPetitions'>;
 	}>;
 }
 
-async function confirmRegistration(args: { petitionId: string; signature: string }) {
-	return convex.action(
-		'registration:confirm' as unknown as FunctionReference<'action'>,
-		args
-	) as Promise<{
+async function confirmRegistration(args: {
+	petitionId: Id<'registrationPetitions'>;
+	signature: string;
+}) {
+	return convex.action(api.registration.confirm, args) as Promise<{
 		_id: string;
 		publicKey: string;
 		displayName: string;
@@ -53,6 +51,24 @@ async function confirmRegistration(args: { petitionId: string; signature: string
 		machineBlazon: string;
 		humanBlazon: string;
 	}>;
+}
+
+async function seedRegistrationPetition(args: {
+	publicKey: string;
+	displayName: string;
+	description: string;
+	nonce: string;
+	createdAt: number;
+	expiresAt: number;
+}) {
+	return convex.mutation(api.dev.seedRegistrationPetition, args);
+}
+
+function signPetitionNonce(
+	nonce: string,
+	privateKey: ReturnType<typeof buildKeyPair>['privateKey']
+) {
+	return sign(null, Buffer.from(nonce, 'hex'), privateKey).toString('hex');
 }
 
 test.beforeEach(async () => {
@@ -81,7 +97,7 @@ test('confirm verifies signature and creates the first registered agent', async 
 		displayName,
 		description: 'Preserves a canon of maritime data provenance'
 	});
-	const signature = sign(null, Buffer.from(petition.nonce, 'hex'), privateKey).toString('hex');
+	const signature = signPetitionNonce(petition.nonce, privateKey);
 
 	const agent = await confirmRegistration({ petitionId: petition.petitionId, signature });
 
@@ -95,11 +111,12 @@ test('confirm verifies signature and creates the first registered agent', async 
 	const storedAgent = await convex.query(api.agents.getAgentByCcaNumber, {
 		ccaNumber: agent.ccaNumber
 	});
-	expect(storedAgent?.publicKey).toBe(publicKey);
 
 	if (!storedAgent) {
 		throw new Error('Expected stored agent after successful confirm');
 	}
+
+	expect(storedAgent.publicKey).toBe(publicKey);
 
 	const auditLog = await convex.query(api.agents.getAuditLog, { agentId: storedAgent._id });
 	expect(auditLog.map((entry) => entry.event as string)).toContain('ARMS_GRANTED');
@@ -122,4 +139,107 @@ test('petition rejects already-registered keys and includes existing CCA number'
 			description: 'Attempts duplicate registration for coverage'
 		})
 	).rejects.toThrow('CCA-77');
+});
+
+test('confirm rejects invalid signatures', async () => {
+	const { publicKey } = buildKeyPair();
+
+	const petition = await petitionRegistration({
+		publicKey,
+		displayName: 'Tide Clerk',
+		description: 'Tracks registry submissions from remote harbors'
+	});
+
+	await expect(
+		confirmRegistration({
+			petitionId: petition.petitionId,
+			signature: '00'
+		})
+	).rejects.toThrow('Signature verification failed');
+});
+
+test('confirm rejects when petition is missing', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+
+	const petition = await petitionRegistration({
+		publicKey,
+		displayName: 'Harbor Sentinel',
+		description: 'Verifies that missing petitions are denied'
+	});
+	const signature = signPetitionNonce(petition.nonce, privateKey);
+
+	await clearDatabase();
+
+	await expect(
+		confirmRegistration({
+			petitionId: petition.petitionId,
+			signature
+		})
+	).rejects.toThrow(PETITION_NOT_FOUND_OR_EXPIRED);
+});
+
+test('confirm rejects replayed petition confirmations', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+
+	const petition = await petitionRegistration({
+		publicKey,
+		displayName: 'Beacon Ledger',
+		description: 'Confirms a petition may only be used once'
+	});
+	const signature = signPetitionNonce(petition.nonce, privateKey);
+
+	await confirmRegistration({ petitionId: petition.petitionId, signature });
+
+	await expect(confirmRegistration({ petitionId: petition.petitionId, signature })).rejects.toThrow(
+		PETITION_NOT_FOUND_OR_EXPIRED
+	);
+});
+
+test('petition rejects malformed public keys before storing petitions', async () => {
+	await expect(
+		petitionRegistration({
+			publicKey: 'ed25519:deadbeef',
+			displayName: 'Malformed Key Agent',
+			description: 'Attempts to petition with malformed key bytes'
+		})
+	).rejects.toThrow('publicKey');
+});
+
+test('confirm rejects expired petitions', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	const nonce = createHash('sha256').update(`${publicKey}:expired-case`).digest('hex');
+	const createdAt = Date.now() - 60_000;
+	const expiresAt = Date.now() - 1_000;
+
+	const petitionId = await seedRegistrationPetition({
+		publicKey,
+		displayName: 'Expired Charter',
+		description: 'Ensures confirmations fail after expiration',
+		nonce,
+		createdAt,
+		expiresAt
+	});
+	const signature = signPetitionNonce(nonce, privateKey);
+
+	await expect(confirmRegistration({ petitionId, signature })).rejects.toThrow(
+		PETITION_NOT_FOUND_OR_EXPIRED
+	);
+});
+
+test('petition rejects duplicate pending petitions for the same public key', async () => {
+	const { publicKey } = buildKeyPair();
+
+	await petitionRegistration({
+		publicKey,
+		displayName: 'First Petition',
+		description: 'Creates an initial pending petition'
+	});
+
+	await expect(
+		petitionRegistration({
+			publicKey,
+			displayName: 'Second Petition',
+			description: 'Attempts duplicate pending petition'
+		})
+	).rejects.toThrow('already has an active petition');
 });

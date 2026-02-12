@@ -33,7 +33,8 @@ export const registrationPetitionFields = {
 	displayName: v.string(),
 	description: v.string(),
 	nonce: v.string(),
-	createdAt: v.number()
+	createdAt: v.number(),
+	expiresAt: v.optional(v.number())
 };
 
 export default defineSchema({
