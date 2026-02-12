@@ -1,5 +1,5 @@
 {
 	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"framework": "sveltekit",
-	"buildCommand": "bunx convex deploy --cmd=\"PUBLIC_CONVEX_URL=${PUBLIC_CONVEX_URL:-${CONVEX_CLOUD_URL:-}} PUBLIC_CONVEX_SITE_URL=${PUBLIC_CONVEX_SITE_URL:-${CONVEX_SITE_URL:-}} bun run build\""
+	"buildCommand": "bunx convex deploy --cmd='PUBLIC_CONVEX_URL=${PUBLIC_CONVEX_URL:-${CONVEX_CLOUD_URL:-}} PUBLIC_CONVEX_SITE_URL=${PUBLIC_CONVEX_SITE_URL:-${CONVEX_SITE_URL:-}} bun run build'"
 }
