@@ -16,6 +16,8 @@ if (!process.env.PUBLIC_CONVEX_URL) {
 
 const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL);
 const PETITION_NOT_FOUND_OR_EXPIRED = 'Petition not found or expired';
+const CANONICAL_BASE_URL = process.env.PUBLIC_CONVEX_URL;
+const HTTP_BASE_URL = process.env.PUBLIC_CONVEX_SITE_URL ?? process.env.PUBLIC_CONVEX_URL;
 
 function buildKeyPair() {
 	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -32,26 +34,92 @@ async function petitionRegistration(args: {
 	displayName: string;
 	description: string;
 }) {
-	return convex.mutation(api.registration.petition, args) as Promise<{
-		nonce: string;
-		petitionId: Id<'registrationPetitions'>;
-	}>;
+	const response = await fetch(`${HTTP_BASE_URL}/v1/registration/petitions`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify(args)
+	});
+
+	const payload = (await response.json()) as {
+		ok: boolean;
+		data?: {
+			nonce: string;
+			petitionId: Id<'registrationPetitions'>;
+		};
+		error?: { code: string; message: string };
+	};
+
+	if (!response.ok || !payload.ok || !payload.data) {
+		throw new Error(payload.error?.message ?? `Request failed with status ${response.status}`);
+	}
+
+	return payload.data;
 }
 
 async function confirmRegistration(args: {
 	petitionId: Id<'registrationPetitions'>;
 	signature: string;
 }) {
-	return convex.action(api.registration.confirm, args) as Promise<{
-		_id: string;
-		publicKey: string;
-		displayName: string;
-		ccaNumber: number;
-		keyFingerprint: string;
-		machineBlazon: string;
-		humanBlazon: string;
-	}>;
+	const response = await fetch(`${HTTP_BASE_URL}/v1/registration/confirmations`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify(args)
+	});
+
+	const payload = (await response.json()) as {
+		ok: boolean;
+		data?: {
+			_id: string;
+			publicKey: string;
+			displayName: string;
+			ccaNumber: number;
+			keyFingerprint: string;
+			machineBlazon: string;
+			humanBlazon: string;
+		};
+		error?: { code: string; message: string };
+	};
+
+	if (!response.ok || !payload.ok || !payload.data) {
+		throw new Error(payload.error?.message ?? `Request failed with status ${response.status}`);
+	}
+
+	return payload.data;
 }
+
+test('skill markdown advertises Convex HTTP registration endpoints', async () => {
+	const response = await fetch(`${HTTP_BASE_URL}/skill.md`);
+	const markdown = await response.text();
+
+	expect(response.status).toBe(200);
+	expect(response.headers.get('content-type')).toContain('text/markdown');
+	expect(markdown).toContain(CANONICAL_BASE_URL);
+	expect(markdown).toContain(`${CANONICAL_BASE_URL}/v1/registration/petitions`);
+	expect(markdown).toContain(`${CANONICAL_BASE_URL}/v1/registration/confirmations`);
+	expect(markdown).toContain('curl');
+});
+
+test('registration endpoints return stable JSON envelope for errors', async () => {
+	const response = await fetch(`${HTTP_BASE_URL}/v1/registration/petitions`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({
+			publicKey: 'ed25519:deadbeef',
+			displayName: 'Not Valid',
+			description: 'A malformed key should fail cleanly'
+		})
+	});
+
+	const payload = (await response.json()) as {
+		ok: boolean;
+		error?: { code: string; message: string };
+	};
+
+	expect(response.status).toBe(400);
+	expect(payload.ok).toBe(false);
+	expect(payload.error?.code).toBe('BAD_REQUEST');
+	expect(payload.error?.message).toContain('publicKey');
+});
 
 async function seedRegistrationPetition(args: {
 	publicKey: string;

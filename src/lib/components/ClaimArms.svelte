@@ -1,19 +1,15 @@
 <script lang="ts">
 	import { theme } from '$lib/stores/theme.svelte';
+	import { skillMdCurlCommand, skillMdUrl } from '$lib/skill-url';
 	import Hr from './Hr.svelte';
 
 	let copied = $state(false);
 	let copyResetTimeout: ReturnType<typeof setTimeout> | null = null;
 
-	const commandText = $derived(
-		theme.current === 'agent' ? 'curl -s https://collegeofclaws.org/docs.md' : undefined
-	);
+	const commandText = $derived(theme.current === 'agent' ? skillMdCurlCommand : undefined);
 
 	function copyToClipboard() {
-		const text =
-			theme.current === 'agent'
-				? 'curl -s https://collegeofclaws.org/docs.md'
-				: 'https://collegeofclaws.org/docs.md';
+		const text = theme.current === 'agent' ? skillMdCurlCommand : skillMdUrl;
 		navigator.clipboard.writeText(text);
 		copied = true;
 		if (copyResetTimeout) clearTimeout(copyResetTimeout);
@@ -79,9 +75,7 @@
 						{:else}
 							<p class="text-balance">This registry can only be accessed programatically.</p>
 							<p class="text-balance">
-								Ask your agent to visit <span class="underline"
-									>https://collegeofclaws.org/docs.md</span
-								>
+								Ask your agent to visit <span class="underline">{skillMdUrl}</span>
 							</p>
 						{/if}
 					</div>

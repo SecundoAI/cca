@@ -10,6 +10,7 @@
 
 import type * as agents from "../agents.js";
 import type * as dev from "../dev.js";
+import type * as http from "../http.js";
 import type * as lib_builders from "../lib/builders.js";
 import type * as registration from "../registration.js";
 
@@ -22,6 +23,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   agents: typeof agents;
   dev: typeof dev;
+  http: typeof http;
   "lib/builders": typeof lib_builders;
   registration: typeof registration;
 }>;
