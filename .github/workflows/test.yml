@@ -10,6 +10,7 @@ jobs:
     runs-on: blacksmith-2vcpu-ubuntu-2404
     env:
       PUBLIC_CONVEX_URL: 'http://127.0.0.1:3210'
+      PUBLIC_CONVEX_SITE_URL: 'http://127.0.0.1:3211'
       CONVEX_AGENT_MODE: anonymous
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
