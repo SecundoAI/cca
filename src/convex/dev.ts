@@ -1,5 +1,5 @@
 import { devMutation } from './lib/builders';
-import { agentFields, auditLogFields } from './schema';
+import { agentFields, auditLogFields, registrationPetitionFields } from './schema';
 
 export const seedAgent = devMutation({
 	args: agentFields,
@@ -34,6 +34,13 @@ export const seedAuditLog = devMutation({
 	args: auditLogFields,
 	handler: async (ctx, args) => {
 		return ctx.db.insert('auditLogs', args);
+	}
+});
+
+export const seedRegistrationPetition = devMutation({
+	args: registrationPetitionFields,
+	handler: async (ctx, args) => {
+		return ctx.db.insert('registrationPetitions', args);
 	}
 });
 
