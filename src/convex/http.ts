@@ -52,10 +52,10 @@ async function readJsonBody(request: Request) {
 
 function readCanonicalBaseUrl(request: Request) {
 	const requestOrigin = new URL(request.url).origin;
-	const inferredConvexCloudOrigin = requestOrigin.endsWith('.convex.site')
-		? requestOrigin.replace(/\.convex\.site$/, '.convex.cloud')
+	const inferredConvexSiteOrigin = requestOrigin.endsWith('.convex.cloud')
+		? requestOrigin.replace(/\.convex\.cloud$/, '.convex.site')
 		: requestOrigin;
-	const canonical = process.env.PUBLIC_CONVEX_URL ?? inferredConvexCloudOrigin;
+	const canonical = process.env.PUBLIC_CONVEX_SITE_URL ?? inferredConvexSiteOrigin;
 
 	return canonical.replace(/\/$/, '');
 }
