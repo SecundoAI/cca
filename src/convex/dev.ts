@@ -40,7 +40,7 @@ export const seedAuditLog = devMutation({
 export const clearDatabase = devMutation({
 	args: {},
 	handler: async (ctx) => {
-		const tables = ['agents', 'auditLogs'] as const;
+		const tables = ['agents', 'auditLogs', 'registrationPetitions'] as const;
 		await Promise.all(
 			tables.map(async (table) => {
 				const docs = await ctx.db.query(table).collect();

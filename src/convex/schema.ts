@@ -6,6 +6,7 @@ export const agentFields = {
 	displayName: v.string(),
 	ccaNumber: v.number(),
 	generation: v.number(),
+	keyFingerprint: v.optional(v.string()),
 	bio: v.optional(v.string()),
 	url: v.optional(v.string()),
 	machineBlazon: v.optional(v.string()),
@@ -16,7 +17,8 @@ export const auditEventValidator = v.union(
 	v.literal('registered'),
 	v.literal('blazon_granted'),
 	v.literal('key_rotated'),
-	v.literal('revoked')
+	v.literal('revoked'),
+	v.literal('ARMS_GRANTED')
 );
 
 export const auditLogFields = {
@@ -26,9 +28,20 @@ export const auditLogFields = {
 	details: v.optional(v.string())
 };
 
+export const registrationPetitionFields = {
+	publicKey: v.string(),
+	displayName: v.string(),
+	description: v.string(),
+	nonce: v.string(),
+	createdAt: v.number()
+};
+
 export default defineSchema({
 	agents: defineTable(agentFields)
 		.index('by_ccaNumber', ['ccaNumber'])
 		.index('by_publicKey', ['publicKey']),
-	auditLogs: defineTable(auditLogFields).index('by_agentId', ['agentId', 'timestamp'])
+	auditLogs: defineTable(auditLogFields).index('by_agentId', ['agentId', 'timestamp']),
+	registrationPetitions: defineTable(registrationPetitionFields)
+		.index('by_publicKey', ['publicKey'])
+		.index('by_createdAt', ['createdAt'])
 });
