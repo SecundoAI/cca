@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { skillMdUrl } from '$lib/skill-url';
 	import CCALogo from './CCALogo.svelte';
 	import SecundoLogo from './SecundoLogo.svelte';
 </script>
@@ -55,12 +56,12 @@
 
 			<div class="flex flex-col gap-2">
 				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm">Links</span>
-				<!-- eslint-disable svelte/no-navigation-without-resolve -- static asset, not a SvelteKit route -->
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- external URL, not a SvelteKit route -->
 				<a
-					href="/docs.md"
+					href={skillMdUrl}
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
-					Docs
+					Skill
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				<a
