@@ -35,9 +35,14 @@ function mapPetitionError(error: unknown): ErrorContract {
 		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
 	}
 
+	if (message.includes('is required')) {
+		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
+	}
+
 	if (
 		message.includes('publicKey must use ed25519:<hex-der> format') ||
-		message.includes('publicKey must be a valid Ed25519 SPKI DER key')
+		message.includes('publicKey must be a valid Ed25519 SPKI DER key') ||
+		message.includes('publicKey must be a valid hex string')
 	) {
 		return { code: 'INVALID_PUBLIC_KEY', status: 400, message };
 	}
@@ -60,11 +65,19 @@ function mapConfirmationError(error: unknown): ErrorContract {
 		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
 	}
 
+	if (message.includes('is required')) {
+		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
+	}
+
 	if (
 		message.includes('signature must be hex-encoded ed25519 bytes') ||
+		message.includes('signature must be a valid hex string') ||
 		message.includes('Signature verification failed for petition nonce')
 	) {
-		if (message.includes('signature must be hex-encoded ed25519 bytes')) {
+		if (
+			message.includes('signature must be hex-encoded ed25519 bytes') ||
+			message.includes('signature must be a valid hex string')
+		) {
 			return {
 				code: 'INVALID_SIGNATURE',
 				status: 400,
@@ -93,7 +106,8 @@ function mapConfirmationError(error: unknown): ErrorContract {
 
 	if (
 		message.includes('publicKey must use ed25519:<hex-der> format') ||
-		message.includes('publicKey must be a valid Ed25519 SPKI DER key')
+		message.includes('publicKey must be a valid Ed25519 SPKI DER key') ||
+		message.includes('publicKey must be a valid hex string')
 	) {
 		return { code: 'INVALID_PUBLIC_KEY', status: 400, message };
 	}

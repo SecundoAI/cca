@@ -18,9 +18,9 @@ function isHex(value: string) {
 	return /^[a-f0-9]+$/.test(value);
 }
 
-function hexToBytes(value: string) {
+function hexToBytes(value: string, fieldName: string) {
 	if (value.length % 2 !== 0 || !isHex(value)) {
-		throw new Error('Expected a valid hex string');
+		throw new Error(`${fieldName} must be a valid hex string`);
 	}
 
 	const bytes = new Uint8Array(value.length / 2);
@@ -47,7 +47,7 @@ function parsePublicKey(publicKey: string) {
 	}
 
 	const encoded = publicKey.slice(PUBLIC_KEY_PREFIX.length);
-	return hexToBytes(encoded);
+	return hexToBytes(encoded, 'publicKey');
 }
 
 function assertEd25519PublicKey(publicKey: string) {
@@ -85,8 +85,8 @@ async function verifyNonceSignature(args: { publicKey: string; nonce: string; si
 	}
 
 	const spkiBytes = parsePublicKey(args.publicKey);
-	const signatureBytes = hexToBytes(args.signature);
-	const nonceBytes = hexToBytes(args.nonce);
+	const signatureBytes = hexToBytes(args.signature, 'signature');
+	const nonceBytes = hexToBytes(args.nonce, 'nonce');
 
 	const key = await crypto.subtle.importKey('spki', spkiBytes, { name: 'Ed25519' }, false, [
 		'verify'
@@ -186,12 +186,21 @@ export const _confirmPetition = internalMutation({
 			throw new Error(`Public key already registered as CCA-${existingAgent.ccaNumber}`);
 		}
 
-		const latestAgent = await ctx.db
-			.query('agents')
-			.withIndex('by_ccaNumber')
-			.order('desc')
-			.first();
-		const ccaNumber = latestAgent ? latestAgent.ccaNumber + 1 : 1;
+		// Sequence-state pattern: centralized allocation prevents concurrent duplicates
+		// Read current sequence number and atomically increment in same mutation
+		const registrationStateDoc = await ctx.db.query('registrationState').first();
+
+		if (!registrationStateDoc) {
+			throw new Error('Registration state not initialized. Run ensureRegistrationState in dev.ts');
+		}
+
+		const ccaNumber = registrationStateDoc.nextCcaNumber;
+
+		// Atomically update sequence number to prevent duplicates under concurrent confirms
+		await ctx.db.patch(registrationStateDoc._id, {
+			nextCcaNumber: ccaNumber + 1
+		});
+
 		const keyFingerprint = await sha256Hex(petitionDoc.publicKey);
 		const blazons = deriveBlazons(keyFingerprint);
 
@@ -233,7 +242,7 @@ export const confirm: ReturnType<typeof action> = action({
 		signature: v.string()
 	},
 	handler: async (ctx, args): Promise<unknown> => {
-		if (!isHex(args.signature)) {
+		if (args.signature.length % 2 !== 0 || !isHex(args.signature)) {
 			throw new Error('signature must be hex-encoded ed25519 bytes');
 		}
 

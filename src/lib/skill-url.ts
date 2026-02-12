@@ -1,43 +1,44 @@
 import { PUBLIC_CONVEX_SITE_URL, PUBLIC_CONVEX_URL } from '$env/static/public';
 
-function getSkillActionBaseUrl() {
-	if (PUBLIC_CONVEX_SITE_URL?.trim()) {
-		const normalized = PUBLIC_CONVEX_SITE_URL.trim().replace(/\/$/, '');
-		try {
-			new URL(normalized);
-			return normalized;
-		} catch {
-			throw new Error(
-				'Invalid PUBLIC_CONVEX_SITE_URL for actions-domain skill URLs (/skill.md). Provide a valid HTTPS URL.'
-			);
-		}
-	}
+const FALLBACK_SKILL_URL = '/skill.md';
 
-	const publicConvexUrl = PUBLIC_CONVEX_URL?.trim();
-	if (!publicConvexUrl) {
-		throw new Error(
-			'Missing or invalid actions URL: set PUBLIC_CONVEX_SITE_URL or provide a PUBLIC_CONVEX_URL ending in .convex.cloud.'
-		);
-	}
-
-	const parsed = (() => {
-		try {
-			return new URL(publicConvexUrl);
-		} catch {
+function parseHttpUrl(value: string) {
+	try {
+		const parsed = new URL(value);
+		if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
 			return null;
 		}
-	})();
+		return parsed;
+	} catch {
+		return null;
+	}
+}
 
-	if (!parsed || !parsed.hostname.endsWith('.convex.cloud')) {
-		throw new Error(
-			'Missing or invalid actions URL: set PUBLIC_CONVEX_SITE_URL or provide a PUBLIC_CONVEX_URL ending in .convex.cloud.'
-		);
+function getSkillActionBaseUrl(): string {
+	// Fallback 1: Try PUBLIC_CONVEX_SITE_URL if set and valid
+	const explicitSiteUrl = PUBLIC_CONVEX_SITE_URL?.trim();
+	if (explicitSiteUrl) {
+		const normalized = explicitSiteUrl.replace(/\/$/, '');
+		const parsed = parseHttpUrl(normalized);
+		if (parsed) {
+			return parsed.origin;
+		}
 	}
 
-	return `${parsed.protocol}//${parsed.hostname.replace(/\.convex\.cloud$/, '.convex.site')}`;
+	// Fallback 2: Try PUBLIC_CONVEX_URL if valid and ends with .convex.cloud
+	const publicConvexUrl = PUBLIC_CONVEX_URL?.trim();
+	if (publicConvexUrl) {
+		const parsedCloudUrl = parseHttpUrl(publicConvexUrl);
+		if (parsedCloudUrl && parsedCloudUrl.hostname.endsWith('.convex.cloud')) {
+			return `${parsedCloudUrl.protocol}//${parsedCloudUrl.hostname.replace(/\.convex\.cloud$/, '.convex.site')}`;
+		}
+	}
+
+	// Fallback 3: Return empty string (no exception, safe graceful degradation)
+	return '';
 }
 
 const convexHttpBaseUrl = getSkillActionBaseUrl();
 
-export const skillMdUrl = `${convexHttpBaseUrl}/skill.md`;
+export const skillMdUrl = convexHttpBaseUrl ? `${convexHttpBaseUrl}/skill.md` : FALLBACK_SKILL_URL;
 export const skillMdCurlCommand = `curl -s ${skillMdUrl}`;
