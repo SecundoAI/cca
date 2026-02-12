@@ -9,7 +9,7 @@ jobs:
   lint:
     runs-on: blacksmith-2vcpu-ubuntu-2404
     env:
-      PUBLIC_CONVEX_URL: 'https://placeholder.convex.cloud'
+      PUBLIC_CONVEX_URL: 'https://example.com'
     steps:
       - uses: actions/checkout@v4
 

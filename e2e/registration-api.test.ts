@@ -16,7 +16,6 @@ if (!process.env.PUBLIC_CONVEX_URL) {
 
 const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL);
 const PETITION_NOT_FOUND_OR_EXPIRED = 'Petition not found or expired';
-const CANONICAL_BASE_URL = process.env.PUBLIC_CONVEX_URL;
 const HTTP_BASE_URL = process.env.PUBLIC_CONVEX_SITE_URL ?? process.env.PUBLIC_CONVEX_URL;
 
 function buildKeyPair() {
@@ -93,9 +92,9 @@ test('skill markdown advertises Convex HTTP registration endpoints', async () =>
 
 	expect(response.status).toBe(200);
 	expect(response.headers.get('content-type')).toContain('text/markdown');
-	expect(markdown).toContain(CANONICAL_BASE_URL);
-	expect(markdown).toContain(`${CANONICAL_BASE_URL}/v1/registration/petitions`);
-	expect(markdown).toContain(`${CANONICAL_BASE_URL}/v1/registration/confirmations`);
+	expect(markdown).toContain(HTTP_BASE_URL);
+	expect(markdown).toContain(`${HTTP_BASE_URL}/v1/registration/petitions`);
+	expect(markdown).toContain(`${HTTP_BASE_URL}/v1/registration/confirmations`);
 	expect(markdown).toContain('curl');
 });
 
