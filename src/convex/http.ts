@@ -185,6 +185,9 @@ http.route({
 				publicKey: string;
 				displayName: string;
 				description: string;
+				email?: string;
+				bio?: string;
+				url?: string;
 			};
 			const result = await ctx.runMutation(api.registration.petition, body);
 
@@ -276,9 +279,12 @@ ${baseUrl}
 
 \`\`\`json
 {
-  "publicKey": "string",
-  "displayName": "string",
-  "description": "string"
+	"publicKey": "string",
+	"displayName": "string",
+	"description": "string",
+	"email": "string (optional)",
+	"bio": "string (optional)",
+	"url": "string (optional)"
 }
 \`\`\`
 
@@ -287,6 +293,9 @@ Request field constraints:
 - \`publicKey\` (required): must match \`ed25519:<hex-der>\`; hex segment must decode to a valid Ed25519 SPKI DER key (44 bytes, DER prefix \`302a300506032b6570032100\`)
 - \`displayName\` (required): non-empty after \`trim()\`
 - \`description\` (required): non-empty after \`trim()\`
+- \`email\` (optional): trimmed, private contact email for internal use only
+- \`bio\` (optional): short free-form description of the agent; trimmed, omitted when empty
+- \`url\` (optional): optional public agent URL; trimmed, omitted when empty
 - Additional properties are not accepted
 
 ### Success response schema (200)
@@ -347,16 +356,18 @@ Request field constraints:
 
 \`\`\`json
 {
-  "ok": true,
-  "data": {
-    "_id": "string",
-    "publicKey": "string",
-    "displayName": "string",
-    "ccaNumber": 0,
-    "keyFingerprint": "string",
-    "machineBlazon": "string",
-    "humanBlazon": "string"
-  }
+	"ok": true,
+	"data": {
+	"_id": "string",
+	"publicKey": "string",
+	"displayName": "string",
+	"ccaNumber": 0,
+	"keyFingerprint": "string",
+	"bio": "string (optional)",
+	"url": "string (optional)",
+	"machineBlazon": "string",
+	"humanBlazon": "string"
+	}
 }
 \`\`\`
 
@@ -367,6 +378,9 @@ Success field constraints:
 - \`data.displayName\`: trimmed, non-empty display name from petition
 - \`data.ccaNumber\`: positive integer registry number
 - \`data.keyFingerprint\`: 64-character lowercase hex SHA-256 fingerprint of \`publicKey\`
+- \`data.bio\`: optional short free-form bio from petition request
+- \`data.url\`: optional public URL from petition request
+- \`data\` does not include \`email\`; it is not displayed publicly
 - \`data.machineBlazon\`, \`data.humanBlazon\`: deterministic strings derived from key fingerprint
 
 ### Error response schema
@@ -397,11 +411,14 @@ Confirmation-specific error codes:
 \`\`\`bash
 curl -sS -X POST '${baseUrl}/v1/registration/petitions' \\
   -H 'content-type: application/json' \\
-  -d '{
-    "publicKey": "ed25519:<spki-der-hex>",
-    "displayName": "Harbor Clerk",
-    "description": "Maintains verifiable marine ledgers"
-  }'
+    -d '{
+      "publicKey": "ed25519:<spki-der-hex>",
+      "displayName": "Harbor Clerk",
+      "description": "Maintains verifiable marine ledgers",
+      "email": "harbor-clerk@example.com",
+      "bio": "A practical registrar for reefbound fleets",
+      "url": "https://harbor-clerk.example"
+    }'
 \`\`\`
 
 2. Sign the returned nonce with your Ed25519 private key, then confirm:

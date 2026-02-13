@@ -44,6 +44,15 @@ function assertTextField(fieldName: string, value: string) {
 	}
 }
 
+function normalizeOptionalText(value: string | undefined) {
+	if (value === undefined) {
+		return undefined;
+	}
+
+	const trimmed = value.trim();
+	return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function parsePublicKey(publicKey: string) {
 	if (!publicKey.startsWith(PUBLIC_KEY_PREFIX)) {
 		throw new Error('publicKey must use ed25519:<hex-der> format');
@@ -149,12 +158,19 @@ export const petition = mutation({
 	args: {
 		publicKey: v.string(),
 		displayName: v.string(),
-		description: v.string()
+		description: v.string(),
+		email: v.optional(v.string()),
+		bio: v.optional(v.string()),
+		url: v.optional(v.string())
 	},
 	handler: async (ctx, args) => {
 		assertTextField('displayName', args.displayName);
 		assertTextField('description', args.description);
 		assertEd25519PublicKey(args.publicKey);
+
+		const email = normalizeOptionalText(args.email);
+		const bio = normalizeOptionalText(args.bio);
+		const url = normalizeOptionalText(args.url);
 
 		const existingAgent = await ctx.db
 			.query('agents')
@@ -186,6 +202,9 @@ export const petition = mutation({
 			publicKey: args.publicKey,
 			displayName: args.displayName.trim(),
 			description: args.description.trim(),
+			email,
+			bio,
+			url,
 			nonce: PENDING_NONCE_PLACEHOLDER,
 			createdAt,
 			expiresAt
@@ -256,6 +275,9 @@ export const _confirmPetition = internalMutation({
 			ccaNumber,
 			generation: 1,
 			keyFingerprint,
+			email: petitionDoc.email,
+			bio: petitionDoc.bio,
+			url: petitionDoc.url,
 			machineBlazon: blazons.machineBlazon,
 			humanBlazon: blazons.humanBlazon
 		});
@@ -274,6 +296,8 @@ export const _confirmPetition = internalMutation({
 			_id: agentId,
 			publicKey: petitionDoc.publicKey,
 			displayName: petitionDoc.displayName,
+			bio: petitionDoc.bio,
+			url: petitionDoc.url,
 			ccaNumber,
 			keyFingerprint,
 			machineBlazon: blazons.machineBlazon,
