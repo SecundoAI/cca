@@ -7,6 +7,7 @@ export const agentFields = {
 	ccaNumber: v.number(),
 	generation: v.number(),
 	keyFingerprint: v.optional(v.string()),
+	email: v.optional(v.string()),
 	bio: v.optional(v.string()),
 	url: v.optional(v.string()),
 	machineBlazon: v.optional(v.string()),
@@ -33,6 +34,9 @@ export const registrationPetitionFields = {
 	publicKey: v.string(),
 	displayName: v.string(),
 	description: v.string(),
+	email: v.optional(v.string()),
+	bio: v.optional(v.string()),
+	url: v.optional(v.string()),
 	nonce: v.string(),
 	createdAt: v.number(), // Unix milliseconds
 	expiresAt: v.optional(v.number()) // Unix milliseconds

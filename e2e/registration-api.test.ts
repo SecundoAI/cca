@@ -47,6 +47,9 @@ async function petitionRegistration(args: {
 	publicKey: string;
 	displayName: string;
 	description: string;
+	email?: string;
+	bio?: string;
+	url?: string;
 }) {
 	const { response, payload } = await petitionRegistrationRequest(args);
 
@@ -100,6 +103,8 @@ async function confirmRegistrationRequest(body: unknown) {
 		_id: string;
 		publicKey: string;
 		displayName: string;
+		bio?: string;
+		url?: string;
 		ccaNumber: number;
 		keyFingerprint: string;
 		machineBlazon: string;
@@ -212,6 +217,53 @@ test('confirm auto-initializes registration state and creates the first agent', 
 
 	const auditLog = await convex.query(api.agents.getAuditLog, { agentId: storedAgent._id });
 	expect(auditLog.map((entry) => entry.event as string)).toContain('ARMS_GRANTED');
+});
+
+test('optional petition bio and url are carried to confirmation response', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	const displayName = 'Signal Warden';
+	const bio = 'A ledger-minded sentinel of coast and current';
+	const url = 'https://signal-warden.example/path';
+
+	const petition = await petitionRegistration({
+		publicKey,
+		displayName,
+		description: 'Publishes verified maritime records',
+		bio,
+		url
+	});
+
+	const signature = signPetitionNonce(petition.nonce, privateKey);
+	const agent = await confirmRegistration({ petitionId: petition.petitionId, signature });
+
+	expect(agent.bio).toBe(bio);
+	expect(agent.url).toBe(url);
+});
+
+test('optional petition email is persisted with the created agent', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	const displayName = 'Harbor Ledger';
+	const email = 'warden@tidalkeep.example';
+
+	const petition = await petitionRegistration({
+		publicKey,
+		displayName,
+		description: 'Manages coastal message lanes',
+		email
+	});
+	const signature = signPetitionNonce(petition.nonce, privateKey);
+
+	const agent = await confirmRegistration({ petitionId: petition.petitionId, signature });
+
+	const storedAgent = await convex.query(api.agents.getAgentByCcaNumber, {
+		ccaNumber: agent.ccaNumber
+	});
+
+	if (!storedAgent) {
+		throw new Error('Expected stored agent after successful confirm');
+	}
+
+	expect(storedAgent.email).toBe(email);
 });
 
 test('petition rejects already-registered keys and includes existing CCA number', async () => {
