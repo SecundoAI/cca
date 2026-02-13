@@ -4,19 +4,30 @@
 	import Hr from './Hr.svelte';
 
 	let copied = $state(false);
+	let copyError = $state(false);
 	let copyResetTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	const commandText = $derived(theme.current === 'agent' ? skillMdCurlCommand : undefined);
 
-	function copyToClipboard() {
+	async function copyToClipboard() {
 		const text = theme.current === 'agent' ? skillMdCurlCommand : skillMdUrl;
-		navigator.clipboard.writeText(text);
-		copied = true;
-		if (copyResetTimeout) clearTimeout(copyResetTimeout);
-		copyResetTimeout = setTimeout(() => {
-			copied = false;
-			copyResetTimeout = null;
-		}, 2000);
+		try {
+			await navigator.clipboard.writeText(text);
+			copied = true;
+			copyError = false;
+			if (copyResetTimeout) clearTimeout(copyResetTimeout);
+			copyResetTimeout = setTimeout(() => {
+				copied = false;
+				copyResetTimeout = null;
+			}, 2000);
+		} catch {
+			copyError = true;
+			if (copyResetTimeout) clearTimeout(copyResetTimeout);
+			copyResetTimeout = setTimeout(() => {
+				copyError = false;
+				copyResetTimeout = null;
+			}, 2000);
+		}
 	}
 
 	$effect(() => {
@@ -83,7 +94,8 @@
 					<button
 						class="ml-4 shrink-0 cursor-pointer text-text opacity-75 transition-opacity hover:opacity-100"
 						onclick={copyToClipboard}
-						aria-label={copied ? 'Copied' : 'Copy to clipboard'}
+						aria-label={copyError ? 'Copy failed' : copied ? 'Copied' : 'Copy to clipboard'}
+						type="button"
 					>
 						{#if copied}
 							<svg

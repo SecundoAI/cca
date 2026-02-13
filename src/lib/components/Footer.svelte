@@ -82,7 +82,13 @@
 				<span class="font-mono text-xs tracking-wide text-accent uppercase md:text-sm"
 					>A playground by</span
 				>
-				<a href="https://secundo.ai" target="_blank" rel="noopener noreferrer" class="group">
+				<a
+					href="https://secundo.ai"
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="Secundo AI"
+					class="group"
+				>
 					<SecundoLogo
 						class="h-2.5 w-auto text-accent transition-[filter] duration-300 group-hover:brightness-150"
 					/>
