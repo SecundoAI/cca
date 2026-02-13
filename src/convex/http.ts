@@ -31,7 +31,11 @@ function getErrorMessage(error: unknown) {
 function mapPetitionError(error: unknown): ErrorContract {
 	const message = getErrorMessage(error);
 
-	if (message.includes('Body must be valid JSON') || message.includes('ArgumentValidationError')) {
+	if (
+		message.includes('Body must be valid JSON') ||
+		message.includes('ArgumentValidationError') ||
+		message.includes('Content-Type must be application/json')
+	) {
 		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
 	}
 
@@ -61,7 +65,11 @@ function mapPetitionError(error: unknown): ErrorContract {
 function mapConfirmationError(error: unknown): ErrorContract {
 	const message = getErrorMessage(error);
 
-	if (message.includes('Body must be valid JSON') || message.includes('ArgumentValidationError')) {
+	if (
+		message.includes('Body must be valid JSON') ||
+		message.includes('ArgumentValidationError') ||
+		message.includes('Content-Type must be application/json')
+	) {
 		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
 	}
 
@@ -142,6 +150,13 @@ function jsonError(code: ErrorCode, message: string, status: number) {
 	);
 }
 
+function validateContentType(request: Request) {
+	const contentType = request.headers.get('content-type');
+	if (!contentType || !contentType.includes('application/json')) {
+		throw new Error('Content-Type must be application/json');
+	}
+}
+
 async function readJsonBody(request: Request) {
 	try {
 		return await request.json();
@@ -165,6 +180,7 @@ http.route({
 	method: 'POST',
 	handler: httpAction(async (ctx, request) => {
 		try {
+			validateContentType(request);
 			const body = (await readJsonBody(request)) as {
 				publicKey: string;
 				displayName: string;
@@ -185,6 +201,7 @@ http.route({
 	method: 'POST',
 	handler: httpAction(async (ctx, request) => {
 		try {
+			validateContentType(request);
 			const body = (await readJsonBody(request)) as {
 				petitionId: string;
 				signature: string;

@@ -25,7 +25,7 @@ export const auditEventValidator = v.union(
 export const auditLogFields = {
 	agentId: v.id('agents'),
 	event: auditEventValidator,
-	timestamp: v.number(),
+	timestamp: v.number(), // Unix milliseconds
 	details: v.optional(v.string())
 };
 
@@ -34,8 +34,8 @@ export const registrationPetitionFields = {
 	displayName: v.string(),
 	description: v.string(),
 	nonce: v.string(),
-	createdAt: v.number(),
-	expiresAt: v.optional(v.number())
+	createdAt: v.number(), // Unix milliseconds
+	expiresAt: v.optional(v.number()) // Unix milliseconds
 };
 
 export default defineSchema({
@@ -47,6 +47,6 @@ export default defineSchema({
 		.index('by_publicKey', ['publicKey'])
 		.index('by_createdAt', ['createdAt']),
 	registrationState: defineTable({
-		nextCcaNumber: v.number()
+		nextCcaNumber: v.number() // Positive integer; incremented on each agent registration
 	})
 });
