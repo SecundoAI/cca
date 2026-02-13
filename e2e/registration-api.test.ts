@@ -8,10 +8,6 @@ import { api } from '../src/convex/_generated/api';
 import type { Id } from '../src/convex/_generated/dataModel';
 import { clearDatabase, seedAgent } from './convex-utils';
 
-async function ensureRegistrationState() {
-	return convex.mutation(api.dev.ensureRegistrationState, {});
-}
-
 config({ path: '.env.local', quiet: true });
 
 let convex: ConvexHttpClient;
@@ -169,7 +165,6 @@ function signPetitionNonce(
 
 test.beforeEach(async () => {
 	await clearDatabase();
-	await ensureRegistrationState();
 });
 
 test('petition returns nonce and petition id for a new key', async () => {
@@ -185,7 +180,7 @@ test('petition returns nonce and petition id for a new key', async () => {
 	expect(petition.petitionId.length).toBeGreaterThan(0);
 });
 
-test('confirm verifies signature and creates the first registered agent', async () => {
+test('confirm auto-initializes registration state and creates the first agent', async () => {
 	const { publicKey, privateKey } = buildKeyPair();
 	const displayName = 'Mare Ledger';
 

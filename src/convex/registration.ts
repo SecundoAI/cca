@@ -1,7 +1,8 @@
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import { mutation, action, internalMutation } from './_generated/server';
+import type { Doc } from './_generated/dataModel';
+import { mutation, action, internalMutation, type MutationCtx } from './_generated/server';
 
 const PUBLIC_KEY_PREFIX = 'ed25519:';
 const NONCE_HEX_LENGTH = 64;
@@ -13,6 +14,8 @@ const ED25519_SPKI_TOTAL_LENGTH = 44;
 const tinctures = ['gules', 'azure', 'vert', 'sable', 'or', 'argent'] as const;
 const charges = ['crab', 'trident', 'anchor', 'starfish', 'lighthouse', 'wave'] as const;
 const ordinaries = ['bend', 'fess', 'chevron', 'saltire', 'pale', 'cross'] as const;
+
+type RegistrationState = Doc<'registrationState'>;
 
 function isHex(value: string) {
 	return /^[a-f0-9]+$/.test(value);
@@ -92,6 +95,54 @@ async function verifyNonceSignature(args: { publicKey: string; nonce: string; si
 		'verify'
 	]);
 	return crypto.subtle.verify('Ed25519', key, signatureBytes, nonceBytes);
+}
+
+async function ensureRegistrationState(ctx: MutationCtx): Promise<RegistrationState> {
+	const existingStates = await ctx.db.query('registrationState').collect();
+
+	if (existingStates.length === 0) {
+		const stateId = await ctx.db.insert('registrationState', { nextCcaNumber: 1 });
+		const createdState = await ctx.db.get(stateId);
+
+		if (!createdState) {
+			throw new Error('Unable to initialize registration state');
+		}
+
+		return createdState;
+	}
+
+	if (existingStates.length === 1) {
+		return existingStates[0];
+	}
+
+	const canonical = existingStates.reduce((primary, candidate) => {
+		if (candidate._creationTime < primary._creationTime) {
+			return candidate;
+		}
+
+		return primary;
+	});
+
+	const highestCounter = Math.max(
+		...existingStates.map((state) =>
+			Number.isFinite(state.nextCcaNumber) ? state.nextCcaNumber : 0
+		)
+	);
+
+	if (canonical.nextCcaNumber < highestCounter) {
+		await ctx.db.patch(canonical._id, {
+			nextCcaNumber: highestCounter
+		});
+		canonical.nextCcaNumber = highestCounter;
+	}
+
+	await Promise.all(
+		existingStates
+			.filter((state) => state._id !== canonical._id)
+			.map((state) => ctx.db.delete(state._id))
+	);
+
+	return canonical;
 }
 
 export const petition = mutation({
@@ -186,14 +237,9 @@ export const _confirmPetition = internalMutation({
 			throw new Error(`Public key already registered as CCA-${existingAgent.ccaNumber}`);
 		}
 
-		// Sequence-state pattern: centralized allocation prevents concurrent duplicates
-		// Read current sequence number and atomically increment in same mutation
-		const registrationStateDoc = await ctx.db.query('registrationState').first();
-
-		if (!registrationStateDoc) {
-			throw new Error('Registration state not initialized. Run ensureRegistrationState in dev.ts');
-		}
-
+		// Sequence-state pattern: centralized allocation prevents concurrent duplicates.
+		// Auto-initialize in preview/production so confirmation works without dev-only bootstrap.
+		const registrationStateDoc = await ensureRegistrationState(ctx);
 		const ccaNumber = registrationStateDoc.nextCcaNumber;
 
 		// Atomically update sequence number to prevent duplicates under concurrent confirms
