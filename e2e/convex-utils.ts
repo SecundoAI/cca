@@ -34,6 +34,7 @@ export function buildAgent(overrides: Partial<AgentSeedData> & Pick<AgentSeedDat
 		publicKey: `test-key-${overrides.ccaNumber}`,
 		name: `Agent ${overrides.ccaNumber}`,
 		generation: 1,
+		keyFingerprint: `test-fingerprint-${overrides.ccaNumber}`,
 		...overrides
 	} satisfies AgentSeedData;
 }

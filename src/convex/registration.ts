@@ -16,7 +16,7 @@ const charges = ['crab', 'trident', 'anchor', 'starfish', 'lighthouse', 'wave'] 
 const ordinaries = ['bend', 'fess', 'chevron', 'saltire', 'pale', 'cross'] as const;
 
 function isHex(value: string) {
-	return /^[a-f0-9]+$/.test(value);
+	return /^[a-f0-9]+$/i.test(value);
 }
 
 function hexToBytes(value: string, fieldName: string) {
@@ -53,7 +53,6 @@ function assertEd25519PublicKey(publicKey: string) {
 	if (spkiBytes.length !== ED25519_SPKI_TOTAL_LENGTH || spkiPrefix !== ED25519_SPKI_PREFIX_HEX) {
 		throw new Error('publicKey must be a valid Ed25519 SPKI DER key');
 	}
-	return spkiBytes;
 }
 
 async function sha256Hex(value: string) {
@@ -107,14 +106,13 @@ async function cleanupExpiredPetitions(
 	return hasActive;
 }
 
+// Convex OCC guarantees this is safe: if two mutations both read an empty table,
+// the first commits and the second retries, finding the existing row.
 async function ensureRegistrationState(ctx: MutationCtx) {
 	const existing = await ctx.db.query('registrationState').first();
 	if (existing) return existing;
-
 	const id = await ctx.db.insert('registrationState', { nextCcaNumber: 1 });
-	const created = await ctx.db.get(id);
-	if (!created) throw new Error('Unable to initialize registration state');
-	return created;
+	return (await ctx.db.get(id))!;
 }
 
 export const petition = mutation({
@@ -191,6 +189,7 @@ export const editPetition = mutation({
 		if (!agent) throw new Error('No agent found for this public key');
 
 		const now = Date.now();
+
 		const hasActive = await cleanupExpiredPetitions(ctx, 'editPetitions', args.publicKey, now);
 		if (hasActive) throw new Error('Public key already has an active edit petition');
 
@@ -319,6 +318,7 @@ export const _confirmEditPetition = internalMutation({
 		}
 
 		if (agent.lastEditAt && agent.lastEditAt + EDIT_COOLDOWN_MS > now) {
+			await ctx.db.delete(petitionId);
 			throw new Error('Edit cooldown active; try again in a few minutes');
 		}
 
@@ -355,7 +355,7 @@ export const confirm: ReturnType<typeof action> = action({
 		petitionId: v.string(),
 		signature: v.string()
 	},
-	handler: async (ctx, args): Promise<unknown> => {
+	handler: async (ctx, args) => {
 		if (args.signature.length % 2 !== 0 || !isHex(args.signature)) {
 			throw new Error('signature must be hex-encoded ed25519 bytes');
 		}
@@ -368,7 +368,7 @@ export const confirmEdit: ReturnType<typeof action> = action({
 		petitionId: v.string(),
 		signature: v.string()
 	},
-	handler: async (ctx, args): Promise<unknown> => {
+	handler: async (ctx, args) => {
 		if (args.signature.length % 2 !== 0 || !isHex(args.signature)) {
 			throw new Error('signature must be hex-encoded ed25519 bytes');
 		}

@@ -17,8 +17,9 @@
  * Launched by Playwright via `bun run server` in playwright.config.ts.
  */
 import { execSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { homedir } from 'node:os';
 
 import { CONVEX_READY_MESSAGE } from './server-ready';
 
@@ -132,6 +133,14 @@ function applyConvexEnv(deployment: string) {
 
 const convexArgs = isCI ? ['convex', 'dev', '--local'] : ['convex', 'dev'];
 const convexEnv = isCI ? { ...process.env, CONVEX_AGENT_MODE: 'anonymous' } : { ...process.env };
+
+if (isCI) {
+	const stateDir = resolve(homedir(), '.convex', 'anonymous-convex-backend-state');
+	if (existsSync(stateDir)) {
+		console.info(`Clearing local Convex backend state: ${stateDir}`);
+		rmSync(stateDir, { recursive: true, force: true });
+	}
+}
 
 const convex = spawn('bunx', convexArgs, {
 	stdio: ['ignore', 'pipe', 'pipe'],

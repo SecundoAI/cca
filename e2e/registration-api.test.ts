@@ -5,7 +5,6 @@ import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 import { api } from '../src/convex/_generated/api';
-import type { Id } from '../src/convex/_generated/dataModel';
 import { clearDatabase, seedAgent } from './convex-utils';
 
 config({ path: '.env.local', quiet: true });
@@ -18,9 +17,10 @@ test.beforeAll(async () => {
 	const siteUrl = process.env.PUBLIC_CONVEX_SITE_URL?.trim();
 	if (!convexUrl || !siteUrl) {
 		test.skip(true, 'PUBLIC_CONVEX_URL and PUBLIC_CONVEX_SITE_URL required');
+		return;
 	}
-	convex = new ConvexHttpClient(convexUrl!);
-	BASE = siteUrl!.replace(/\/$/, '');
+	convex = new ConvexHttpClient(convexUrl);
+	BASE = siteUrl.replace(/\/$/, '');
 });
 
 test.beforeEach(async () => {
@@ -116,7 +116,7 @@ test('register: optional bio/url/email carried through', async () => {
 	if (!p2.ok) throw new Error('confirm failed');
 	expect(p2.data.bio).toBe(bio);
 	expect(p2.data.url).toBe(url);
-	expect((p2.data as Record<string, unknown>).email).toBeUndefined();
+	expect('email' in p2.data).toBe(false);
 
 	const stored = await convex.query(api.agents.getAgentByCcaNumber, {
 		ccaNumber: p2.data.ccaNumber
@@ -134,7 +134,13 @@ test('register: rejects invalid public key', async () => {
 
 test('register: rejects already-registered key', async () => {
 	const { publicKey } = buildKeyPair();
-	await seedAgent({ publicKey, name: 'First', ccaNumber: 42, generation: 1 });
+	await seedAgent({
+		publicKey,
+		name: 'First',
+		ccaNumber: 42,
+		generation: 1,
+		keyFingerprint: `test-fingerprint-42`
+	});
 
 	const { payload } = await post('/v1/registration/petitions', {
 		publicKey,
@@ -212,6 +218,7 @@ test('edit: updates mutable metadata and writes audit log', async () => {
 		name: 'Edit Target',
 		ccaNumber: 1,
 		generation: 1,
+		keyFingerprint: 'test-fingerprint-1',
 		email: 'old@example.com',
 		bio: 'Old bio',
 		url: 'https://old.example'
@@ -232,7 +239,7 @@ test('edit: updates mutable metadata and writes audit log', async () => {
 		url?: string;
 		ccaNumber: number;
 	}>('/v1/agents/edit/confirmations', {
-		petitionId: p1.data.petitionId as Id<'editPetitions'>,
+		petitionId: p1.data.petitionId,
 		signature: sig
 	});
 
@@ -240,7 +247,7 @@ test('edit: updates mutable metadata and writes audit log', async () => {
 	expect(p2.data.bio).toBe('New bio');
 	expect(p2.data.url).toBe('https://new.example');
 	expect(p2.data.name).toBe('Edit Target');
-	expect((p2.data as Record<string, unknown>).email).toBeUndefined();
+	expect('email' in p2.data).toBe(false);
 
 	const stored = await convex.query(api.agents.getAgentByCcaNumber, { ccaNumber: 1 });
 	expect(stored!.bio).toBe('New bio');
@@ -259,7 +266,13 @@ test('edit: rejects non-existent agent', async () => {
 
 test('edit: rejects empty editable fields', async () => {
 	const { publicKey } = buildKeyPair();
-	await seedAgent({ publicKey, name: 'Noop', ccaNumber: 1, generation: 1 });
+	await seedAgent({
+		publicKey,
+		name: 'Noop',
+		ccaNumber: 1,
+		generation: 1,
+		keyFingerprint: 'test-fingerprint-1'
+	});
 
 	const { response, payload } = await post('/v1/agents/edit/petitions', { publicKey });
 	expect(response.status).toBe(400);
@@ -268,7 +281,13 @@ test('edit: rejects empty editable fields', async () => {
 
 test('edit: rejects replayed confirmation', async () => {
 	const { publicKey, privateKey } = buildKeyPair();
-	await seedAgent({ publicKey, name: 'Replay Edit', ccaNumber: 1, generation: 1 });
+	await seedAgent({
+		publicKey,
+		name: 'Replay Edit',
+		ccaNumber: 1,
+		generation: 1,
+		keyFingerprint: 'test-fingerprint-1'
+	});
 
 	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
 		'/v1/agents/edit/petitions',
@@ -293,6 +312,7 @@ test('edit: enforces 5-minute cooldown', async () => {
 		name: 'Cooldown Test',
 		ccaNumber: 1,
 		generation: 1,
+		keyFingerprint: 'test-fingerprint-1',
 		lastEditAt: Date.now()
 	});
 
@@ -314,7 +334,13 @@ test('edit: enforces 5-minute cooldown', async () => {
 
 test('edit: rejects single-use active petition per key', async () => {
 	const { publicKey } = buildKeyPair();
-	await seedAgent({ publicKey, name: 'Active Test', ccaNumber: 1, generation: 1 });
+	await seedAgent({
+		publicKey,
+		name: 'Active Test',
+		ccaNumber: 1,
+		generation: 1,
+		keyFingerprint: 'test-fingerprint-1'
+	});
 
 	await post('/v1/agents/edit/petitions', { publicKey, bio: 'First' });
 	const { payload } = await post('/v1/agents/edit/petitions', { publicKey, bio: 'Second' });

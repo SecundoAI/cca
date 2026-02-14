@@ -100,7 +100,7 @@ function mapError(error: unknown) {
 			return { code: pattern.code, status: pattern.status, message };
 		}
 	}
-	return { code: 'INTERNAL_ERROR' as ErrorCode, status: 500, message };
+	return { code: 'INTERNAL_ERROR' as ErrorCode, status: 500, message: 'Internal server error' };
 }
 
 http.route({

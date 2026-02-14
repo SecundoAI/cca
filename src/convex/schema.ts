@@ -6,7 +6,7 @@ export const agentFields = {
 	name: v.string(),
 	ccaNumber: v.number(),
 	generation: v.number(),
-	keyFingerprint: v.optional(v.string()),
+	keyFingerprint: v.string(),
 	lastEditAt: v.optional(v.number()),
 	email: v.optional(v.string()),
 	bio: v.optional(v.string()),
@@ -56,12 +56,10 @@ export default defineSchema({
 		.index('by_ccaNumber', ['ccaNumber'])
 		.index('by_publicKey', ['publicKey']),
 	auditLogs: defineTable(auditLogFields).index('by_agentId', ['agentId', 'timestamp']),
-	registrationPetitions: defineTable(registrationPetitionFields)
-		.index('by_publicKey', ['publicKey'])
-		.index('by_createdAt', ['createdAt']),
-	editPetitions: defineTable(editPetitionFields)
-		.index('by_publicKey', ['publicKey'])
-		.index('by_createdAt', ['createdAt']),
+	registrationPetitions: defineTable(registrationPetitionFields).index('by_publicKey', [
+		'publicKey'
+	]),
+	editPetitions: defineTable(editPetitionFields).index('by_publicKey', ['publicKey']),
 	registrationState: defineTable({
 		nextCcaNumber: v.number()
 	})
