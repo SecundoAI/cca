@@ -214,14 +214,17 @@ export const editPetition = mutation({
 
 export const _confirmPetition = internalMutation({
 	args: {
-		petitionId: v.id('registrationPetitions'),
+		petitionId: v.string(),
 		signature: v.string()
 	},
 	handler: async (ctx, args) => {
+		const petitionId = ctx.db.normalizeId('registrationPetitions', args.petitionId);
+		if (!petitionId) throw new Error('Petition not found or expired');
+
 		const now = Date.now();
-		const petitionDoc = await ctx.db.get(args.petitionId);
+		const petitionDoc = await ctx.db.get(petitionId);
 		if (!petitionDoc || petitionDoc.expiresAt <= now) {
-			if (petitionDoc) await ctx.db.delete(args.petitionId);
+			if (petitionDoc) await ctx.db.delete(petitionId);
 			throw new Error('Petition not found or expired');
 		}
 
@@ -264,10 +267,10 @@ export const _confirmPetition = internalMutation({
 			agentId,
 			event: 'registered',
 			timestamp: now,
-			details: `Granted from petition ${args.petitionId}`
+			details: `Granted from petition ${petitionId}`
 		});
 
-		await ctx.db.delete(args.petitionId);
+		await ctx.db.delete(petitionId);
 
 		return {
 			_id: agentId,
@@ -285,14 +288,17 @@ export const _confirmPetition = internalMutation({
 
 export const _confirmEditPetition = internalMutation({
 	args: {
-		petitionId: v.id('editPetitions'),
+		petitionId: v.string(),
 		signature: v.string()
 	},
 	handler: async (ctx, args) => {
+		const petitionId = ctx.db.normalizeId('editPetitions', args.petitionId);
+		if (!petitionId) throw new Error('Petition not found or expired');
+
 		const now = Date.now();
-		const petitionDoc = await ctx.db.get(args.petitionId);
+		const petitionDoc = await ctx.db.get(petitionId);
 		if (!petitionDoc || petitionDoc.expiresAt <= now) {
-			if (petitionDoc) await ctx.db.delete(args.petitionId);
+			if (petitionDoc) await ctx.db.delete(petitionId);
 			throw new Error('Petition not found or expired');
 		}
 
@@ -308,7 +314,7 @@ export const _confirmEditPetition = internalMutation({
 			.withIndex('by_publicKey', (q) => q.eq('publicKey', petitionDoc.publicKey))
 			.unique();
 		if (!agent) {
-			await ctx.db.delete(args.petitionId);
+			await ctx.db.delete(petitionId);
 			throw new Error('No agent found for this public key');
 		}
 
@@ -327,10 +333,10 @@ export const _confirmEditPetition = internalMutation({
 			agentId: agent._id,
 			event: 'metadata_updated',
 			timestamp: now,
-			details: `Metadata edited via petition ${args.petitionId}`
+			details: `Metadata edited via petition ${petitionId}`
 		});
 
-		await ctx.db.delete(args.petitionId);
+		await ctx.db.delete(petitionId);
 
 		return {
 			_id: agent._id,
@@ -346,7 +352,7 @@ export const _confirmEditPetition = internalMutation({
 
 export const confirm: ReturnType<typeof action> = action({
 	args: {
-		petitionId: v.id('registrationPetitions'),
+		petitionId: v.string(),
 		signature: v.string()
 	},
 	handler: async (ctx, args): Promise<unknown> => {
@@ -359,7 +365,7 @@ export const confirm: ReturnType<typeof action> = action({
 
 export const confirmEdit: ReturnType<typeof action> = action({
 	args: {
-		petitionId: v.id('editPetitions'),
+		petitionId: v.string(),
 		signature: v.string()
 	},
 	handler: async (ctx, args): Promise<unknown> => {

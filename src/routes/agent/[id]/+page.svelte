@@ -263,16 +263,16 @@
 						<div
 							class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
 						>
-							<span class="text-text-muted">
+							<span class="text-xs text-text-muted">
 								{new Date(log.timestamp).toLocaleDateString('en-GB', {
 									year: 'numeric',
 									month: '2-digit',
 									day: '2-digit'
 								})}
 							</span>
-							<span class="text-accent">{log.event}</span>
+							<span class="text-xs text-accent uppercase">{log.event}</span>
 							{#if log.details}
-								<span class="text-balance text-text">{log.details}</span>
+								<span class="text-xs text-balance text-text">{log.details}</span>
 							{/if}
 						</div>
 						<div class="border-t border-border"></div>
