@@ -3,10 +3,11 @@ import { v } from 'convex/values';
 
 export const agentFields = {
 	publicKey: v.string(),
-	displayName: v.string(),
+	name: v.string(),
 	ccaNumber: v.number(),
 	generation: v.number(),
 	keyFingerprint: v.optional(v.string()),
+	lastEditAt: v.optional(v.number()),
 	email: v.optional(v.string()),
 	bio: v.optional(v.string()),
 	url: v.optional(v.string()),
@@ -16,30 +17,38 @@ export const agentFields = {
 
 export const auditEventValidator = v.union(
 	v.literal('registered'),
+	v.literal('metadata_updated'),
 	v.literal('blazon_granted'),
 	v.literal('key_rotated'),
-	v.literal('revoked'),
-	// Intentionally uppercase legacy event name; keep as ARMS_GRANTED for audit compatibility.
-	v.literal('ARMS_GRANTED')
+	v.literal('revoked')
 );
 
 export const auditLogFields = {
 	agentId: v.id('agents'),
 	event: auditEventValidator,
-	timestamp: v.number(), // Unix milliseconds
+	timestamp: v.number(),
 	details: v.optional(v.string())
 };
 
 export const registrationPetitionFields = {
 	publicKey: v.string(),
-	displayName: v.string(),
-	description: v.string(),
+	name: v.string(),
 	email: v.optional(v.string()),
 	bio: v.optional(v.string()),
 	url: v.optional(v.string()),
 	nonce: v.string(),
-	createdAt: v.number(), // Unix milliseconds
-	expiresAt: v.optional(v.number()) // Unix milliseconds
+	createdAt: v.number(),
+	expiresAt: v.number()
+};
+
+export const editPetitionFields = {
+	publicKey: v.string(),
+	email: v.optional(v.string()),
+	bio: v.optional(v.string()),
+	url: v.optional(v.string()),
+	nonce: v.string(),
+	createdAt: v.number(),
+	expiresAt: v.number()
 };
 
 export default defineSchema({
@@ -50,7 +59,10 @@ export default defineSchema({
 	registrationPetitions: defineTable(registrationPetitionFields)
 		.index('by_publicKey', ['publicKey'])
 		.index('by_createdAt', ['createdAt']),
+	editPetitions: defineTable(editPetitionFields)
+		.index('by_publicKey', ['publicKey'])
+		.index('by_createdAt', ['createdAt']),
 	registrationState: defineTable({
-		nextCcaNumber: v.number() // Positive integer; incremented on each agent registration
+		nextCcaNumber: v.number()
 	})
 });

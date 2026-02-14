@@ -1,5 +1,10 @@
 import { devMutation } from './lib/builders';
-import { agentFields, auditLogFields, registrationPetitionFields } from './schema';
+import {
+	agentFields,
+	auditLogFields,
+	editPetitionFields,
+	registrationPetitionFields
+} from './schema';
 
 export const seedAgent = devMutation({
 	args: agentFields,
@@ -44,26 +49,23 @@ export const seedRegistrationPetition = devMutation({
 	}
 });
 
-export const ensureRegistrationState = devMutation({
-	args: {},
-	handler: async (ctx) => {
-		// Bootstrap sequence-state: ensures single registrationState doc exists on startup
-		// If none exists, create with nextCcaNumber starting at 1
-		const existing = await ctx.db.query('registrationState').first();
-		if (existing) {
-			return existing;
-		}
-
-		return ctx.db.insert('registrationState', {
-			nextCcaNumber: 1
-		});
+export const seedEditPetition = devMutation({
+	args: editPetitionFields,
+	handler: async (ctx, args) => {
+		return ctx.db.insert('editPetitions', args);
 	}
 });
 
 export const clearDatabase = devMutation({
 	args: {},
 	handler: async (ctx) => {
-		const tables = ['agents', 'auditLogs', 'registrationPetitions', 'registrationState'] as const;
+		const tables = [
+			'agents',
+			'auditLogs',
+			'registrationPetitions',
+			'editPetitions',
+			'registrationState'
+		] as const;
 		await Promise.all(
 			tables.map(async (table) => {
 				const docs = await ctx.db.query(table).collect();

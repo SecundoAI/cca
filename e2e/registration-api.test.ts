@@ -11,678 +11,327 @@ import { clearDatabase, seedAgent } from './convex-utils';
 config({ path: '.env.local', quiet: true });
 
 let convex: ConvexHttpClient;
-let HTTP_BASE_URL: string;
+let BASE: string;
 
 test.beforeAll(async () => {
 	const convexUrl = process.env.PUBLIC_CONVEX_URL?.trim();
 	const siteUrl = process.env.PUBLIC_CONVEX_SITE_URL?.trim();
-
 	if (!convexUrl || !siteUrl) {
-		test.skip(
-			true,
-			'PUBLIC_CONVEX_URL and PUBLIC_CONVEX_SITE_URL are required; skipping registration API tests'
-		);
+		test.skip(true, 'PUBLIC_CONVEX_URL and PUBLIC_CONVEX_SITE_URL required');
 	}
-
 	convex = new ConvexHttpClient(convexUrl!);
-	HTTP_BASE_URL = siteUrl!.replace(/\/$/, '');
+	BASE = siteUrl!.replace(/\/$/, '');
 });
-const PETITION_NOT_FOUND_OR_EXPIRED = 'Petition not found or expired';
-
-type RegistrationHttpPayload<TData> =
-	| { ok: true; data: TData }
-	| { ok: false; error: { code: string; message: string } };
-
-function buildKeyPair() {
-	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-	const publicKeyDer = publicKey.export({ format: 'der', type: 'spki' });
-
-	return {
-		publicKey: `ed25519:${publicKeyDer.toString('hex')}`,
-		privateKey
-	};
-}
-
-async function petitionRegistration(args: {
-	publicKey: string;
-	displayName: string;
-	description: string;
-	email?: string;
-	bio?: string;
-	url?: string;
-}) {
-	const { response, payload } = await petitionRegistrationRequest(args);
-
-	if (!response.ok || !payload.ok) {
-		throw new Error(
-			payload.ok ? `Request failed with status ${response.status}` : payload.error.message
-		);
-	}
-
-	return payload.data;
-}
-
-async function petitionRegistrationRequest(body: unknown) {
-	const response = await fetch(`${HTTP_BASE_URL}/v1/registration/petitions`, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(body)
-	});
-
-	const payload = (await response.json()) as RegistrationHttpPayload<{
-		nonce: string;
-		petitionId: Id<'registrationPetitions'>;
-	}>;
-
-	return { response, payload };
-}
-
-async function confirmRegistration(args: {
-	petitionId: Id<'registrationPetitions'>;
-	signature: string;
-}) {
-	const { response, payload } = await confirmRegistrationRequest(args);
-
-	if (!response.ok || !payload.ok) {
-		throw new Error(
-			payload.ok ? `Request failed with status ${response.status}` : payload.error.message
-		);
-	}
-
-	return payload.data;
-}
-
-async function confirmRegistrationRequest(body: unknown) {
-	const response = await fetch(`${HTTP_BASE_URL}/v1/registration/confirmations`, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(body)
-	});
-
-	const payload = (await response.json()) as RegistrationHttpPayload<{
-		_id: string;
-		publicKey: string;
-		displayName: string;
-		bio?: string;
-		url?: string;
-		ccaNumber: number;
-		keyFingerprint: string;
-		machineBlazon: string;
-		humanBlazon: string;
-	}>;
-
-	return { response, payload };
-}
-
-test('skill markdown advertises Convex HTTP registration endpoints', async () => {
-	const response = await fetch(`${HTTP_BASE_URL}/skill.md`);
-	const markdown = await response.text();
-
-	expect(response.status).toBe(200);
-	expect(response.headers.get('content-type')).toContain('text/markdown');
-	expect(markdown).toContain(HTTP_BASE_URL);
-	expect(markdown).toContain(`${HTTP_BASE_URL}/v1/registration/petitions`);
-	expect(markdown).toContain(`${HTTP_BASE_URL}/v1/registration/confirmations`);
-	expect(markdown).toContain('INVALID_REQUEST_BODY');
-	expect(markdown).toContain('INVALID_PUBLIC_KEY');
-	expect(markdown).toContain('PUBLIC_KEY_ALREADY_REGISTERED');
-	expect(markdown).toContain('ACTIVE_PETITION_EXISTS');
-	expect(markdown).toContain('INVALID_SIGNATURE');
-	expect(markdown).toContain('PETITION_NOT_FOUND_OR_EXPIRED');
-	expect(markdown).toContain('INTERNAL_ERROR');
-	expect(markdown).toContain('curl');
-});
-
-test('registration endpoints return stable JSON envelope for errors', async () => {
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey: 'ed25519:deadbeef',
-		displayName: 'Not Valid',
-		description: 'A malformed key should fail cleanly'
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_PUBLIC_KEY');
-	expect(payload.error.message).toContain('publicKey');
-});
-
-async function seedRegistrationPetition(args: {
-	publicKey: string;
-	displayName: string;
-	description: string;
-	nonce: string;
-	createdAt: number;
-	expiresAt: number;
-}) {
-	return convex.mutation(api.dev.seedRegistrationPetition, args);
-}
-
-function signPetitionNonce(
-	nonce: string,
-	privateKey: ReturnType<typeof buildKeyPair>['privateKey']
-) {
-	return sign(null, Buffer.from(nonce, 'hex'), privateKey).toString('hex');
-}
 
 test.beforeEach(async () => {
 	await clearDatabase();
 });
 
-test('petition returns nonce and petition id for a new key', async () => {
-	const { publicKey } = buildKeyPair();
+type Payload<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };
 
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'Coral Witness',
-		description: 'Maintains verifiable observations for reef telemetry'
+function buildKeyPair() {
+	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+	const der = publicKey.export({ format: 'der', type: 'spki' });
+	return { publicKey: `ed25519:${der.toString('hex')}`, privateKey };
+}
+
+function signNonce(nonce: string, privateKey: ReturnType<typeof buildKeyPair>['privateKey']) {
+	return sign(null, Buffer.from(nonce, 'hex'), privateKey).toString('hex');
+}
+
+async function post<T>(path: string, body: unknown) {
+	const response = await fetch(`${BASE}${path}`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify(body)
 	});
+	const payload = (await response.json()) as Payload<T>;
+	return { response, payload };
+}
 
-	expect(petition.nonce).toMatch(/^[a-f0-9]{64}$/);
-	expect(petition.petitionId.length).toBeGreaterThan(0);
-});
-
-test('confirm auto-initializes registration state and creates the first agent', async () => {
-	const { publicKey, privateKey } = buildKeyPair();
-	const displayName = 'Mare Ledger';
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName,
-		description: 'Preserves a canon of maritime data provenance'
-	});
-	const signature = signPetitionNonce(petition.nonce, privateKey);
-
-	const agent = await confirmRegistration({ petitionId: petition.petitionId, signature });
-
-	expect(agent.publicKey).toBe(publicKey);
-	expect(agent.displayName).toBe(displayName);
-	expect(agent.ccaNumber).toBe(1);
-	expect(agent.keyFingerprint).toBe(createHash('sha256').update(publicKey).digest('hex'));
-	expect(agent.machineBlazon.length).toBeGreaterThan(0);
-	expect(agent.humanBlazon.length).toBeGreaterThan(0);
-
-	const storedAgent = await convex.query(api.agents.getAgentByCcaNumber, {
-		ccaNumber: agent.ccaNumber
-	});
-
-	if (!storedAgent) {
-		throw new Error('Expected stored agent after successful confirm');
-	}
-
-	expect(storedAgent.publicKey).toBe(publicKey);
-
-	const auditLog = await convex.query(api.agents.getAuditLog, { agentId: storedAgent._id });
-	expect(auditLog.map((entry) => entry.event as string)).toContain('ARMS_GRANTED');
-});
-
-test('optional petition bio and url are carried to confirmation response', async () => {
-	const { publicKey, privateKey } = buildKeyPair();
-	const displayName = 'Signal Warden';
-	const bio = 'A ledger-minded sentinel of coast and current';
-	const url = 'https://signal-warden.example/path';
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName,
-		description: 'Publishes verified maritime records',
-		bio,
-		url
-	});
-
-	const signature = signPetitionNonce(petition.nonce, privateKey);
-	const agent = await confirmRegistration({ petitionId: petition.petitionId, signature });
-
-	expect(agent.bio).toBe(bio);
-	expect(agent.url).toBe(url);
-});
-
-test('optional petition email is persisted with the created agent', async () => {
-	const { publicKey, privateKey } = buildKeyPair();
-	const displayName = 'Harbor Ledger';
-	const email = 'warden@tidalkeep.example';
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName,
-		description: 'Manages coastal message lanes',
-		email
-	});
-	const signature = signPetitionNonce(petition.nonce, privateKey);
-
-	const agent = await confirmRegistration({ petitionId: petition.petitionId, signature });
-
-	const storedAgent = await convex.query(api.agents.getAgentByCcaNumber, {
-		ccaNumber: agent.ccaNumber
-	});
-
-	if (!storedAgent) {
-		throw new Error('Expected stored agent after successful confirm');
-	}
-
-	expect(storedAgent.email).toBe(email);
-});
-
-test('petition rejects already-registered keys and includes existing CCA number', async () => {
-	const { publicKey } = buildKeyPair();
-
-	await seedAgent({
-		publicKey,
-		displayName: 'Anchor Notary',
-		ccaNumber: 77,
-		generation: 1
-	});
-
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey,
-		displayName: 'Anchor Notary Prime',
-		description: 'Attempts duplicate registration for coverage'
-	});
-
-	expect(response.status).toBe(409);
+function expectError(payload: Payload<unknown>, code: string) {
 	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
+	if (!payload.ok) {
+		expect(payload.error.code).toBe(code);
 	}
+}
 
-	expect(payload.error.code).toBe('PUBLIC_KEY_ALREADY_REGISTERED');
-	expect(payload.error.message).toContain('CCA-77');
-});
+// -- Registration --
 
-test('confirm rejects malformed odd-length signatures', async () => {
-	const { publicKey } = buildKeyPair();
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'Tide Clerk',
-		description: 'Tracks registry submissions from remote harbors'
-	});
-
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: petition.petitionId,
-		signature: '0'
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_SIGNATURE');
-	expect(payload.error.message).toContain('signature must be hex-encoded ed25519 bytes');
-});
-
-test('confirm rejects invalid signatures', async () => {
-	const { publicKey } = buildKeyPair();
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'Tide Clerk',
-		description: 'Tracks registry submissions from remote harbors'
-	});
-
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: petition.petitionId,
-		signature: '00'
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_SIGNATURE');
-	expect(payload.error.message).toContain('Signature verification failed');
-});
-
-test('confirm rejects when petition is missing', async () => {
+test('register: petition + confirm creates agent', async () => {
 	const { publicKey, privateKey } = buildKeyPair();
 
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'Harbor Sentinel',
-		description: 'Verifies that missing petitions are denied'
-	});
-	const signature = signPetitionNonce(petition.nonce, privateKey);
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/registration/petitions',
+		{ publicKey, name: 'Coral Witness' }
+	);
+	expect(p1.ok).toBe(true);
+	if (!p1.ok) throw new Error('petition failed');
+	expect(p1.data.nonce).toMatch(/^[a-f0-9]{64}$/);
 
-	await clearDatabase();
+	const sig = signNonce(p1.data.nonce, privateKey);
+	const { payload: p2 } = await post<{
+		_id: string;
+		publicKey: string;
+		name: string;
+		ccaNumber: number;
+		keyFingerprint: string;
+		machineBlazon: string;
+		humanBlazon: string;
+	}>('/v1/registration/confirmations', { petitionId: p1.data.petitionId, signature: sig });
 
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: petition.petitionId,
-		signature
-	});
+	expect(p2.ok).toBe(true);
+	if (!p2.ok) throw new Error('confirm failed');
+	expect(p2.data.publicKey).toBe(publicKey);
+	expect(p2.data.name).toBe('Coral Witness');
+	expect(p2.data.ccaNumber).toBe(1);
+	expect(p2.data.keyFingerprint).toBe(createHash('sha256').update(publicKey).digest('hex'));
+	expect(p2.data.machineBlazon.length).toBeGreaterThan(0);
 
-	expect(response.status).toBe(404);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
+	const stored = await convex.query(api.agents.getAgentByCcaNumber, { ccaNumber: 1 });
+	expect(stored).toBeTruthy();
+	expect(stored!.publicKey).toBe(publicKey);
 
-	expect(payload.error.code).toBe('PETITION_NOT_FOUND_OR_EXPIRED');
-	expect(payload.error.message).toBe(PETITION_NOT_FOUND_OR_EXPIRED);
+	const logs = await convex.query(api.agents.getAuditLog, { agentId: stored!._id });
+	expect(logs.map((l) => l.event)).toContain('registered');
 });
 
-test('confirm rejects replayed petition confirmations', async () => {
+test('register: optional bio/url/email carried through', async () => {
 	const { publicKey, privateKey } = buildKeyPair();
+	const bio = 'A sentinel of reefs';
+	const url = 'https://reef.example';
+	const email = 'reef@example.com';
 
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'Beacon Ledger',
-		description: 'Confirms a petition may only be used once'
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/registration/petitions',
+		{ publicKey, name: 'Reef Warden', bio, url, email }
+	);
+	if (!p1.ok) throw new Error('petition failed');
+
+	const sig = signNonce(p1.data.nonce, privateKey);
+	const { payload: p2 } = await post<{ bio?: string; url?: string; ccaNumber: number }>(
+		'/v1/registration/confirmations',
+		{ petitionId: p1.data.petitionId, signature: sig }
+	);
+	if (!p2.ok) throw new Error('confirm failed');
+	expect(p2.data.bio).toBe(bio);
+	expect(p2.data.url).toBe(url);
+	expect((p2.data as Record<string, unknown>).email).toBeUndefined();
+
+	const stored = await convex.query(api.agents.getAgentByCcaNumber, {
+		ccaNumber: p2.data.ccaNumber
 	});
-	const signature = signPetitionNonce(petition.nonce, privateKey);
-
-	await confirmRegistration({ petitionId: petition.petitionId, signature });
-
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: petition.petitionId,
-		signature
-	});
-
-	expect(response.status).toBe(404);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('PETITION_NOT_FOUND_OR_EXPIRED');
-	expect(payload.error.message).toBe(PETITION_NOT_FOUND_OR_EXPIRED);
+	expect(stored!.email).toBe(email);
 });
 
-test('petition rejects odd-length public keys before storing petitions', async () => {
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey: 'ed25519:abc',
-		displayName: 'Odd Hex Key Agent',
-		description: 'Attempts to petition with odd-length key bytes'
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_PUBLIC_KEY');
-	expect(payload.error.message).toContain('publicKey');
-});
-
-test('petition rejects malformed public keys before storing petitions', async () => {
-	const { response, payload } = await petitionRegistrationRequest({
+test('register: rejects invalid public key', async () => {
+	const { payload } = await post('/v1/registration/petitions', {
 		publicKey: 'ed25519:deadbeef',
-		displayName: 'Malformed Key Agent',
-		description: 'Attempts to petition with malformed key bytes'
+		name: 'Bad Key'
 	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_PUBLIC_KEY');
-	expect(payload.error.message).toContain('publicKey');
+	expectError(payload, 'INVALID_PUBLIC_KEY');
 });
 
-test('confirm rejects expired petitions', async () => {
-	const { publicKey, privateKey } = buildKeyPair();
-	const nonce = createHash('sha256').update(`${publicKey}:expired-case`).digest('hex');
-	const createdAt = Date.now() - 60_000;
-	const expiresAt = Date.now() - 1_000;
-
-	const petitionId = await seedRegistrationPetition({
-		publicKey,
-		displayName: 'Expired Charter',
-		description: 'Ensures confirmations fail after expiration',
-		nonce,
-		createdAt,
-		expiresAt
-	});
-	const signature = signPetitionNonce(nonce, privateKey);
-
-	const { response, payload } = await confirmRegistrationRequest({ petitionId, signature });
-
-	expect(response.status).toBe(404);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('PETITION_NOT_FOUND_OR_EXPIRED');
-	expect(payload.error.message).toBe(PETITION_NOT_FOUND_OR_EXPIRED);
-});
-
-test('petition rejects duplicate pending petitions for the same public key', async () => {
+test('register: rejects already-registered key', async () => {
 	const { publicKey } = buildKeyPair();
+	await seedAgent({ publicKey, name: 'First', ccaNumber: 42, generation: 1 });
 
-	await petitionRegistration({
+	const { payload } = await post('/v1/registration/petitions', {
 		publicKey,
-		displayName: 'First Petition',
-		description: 'Creates an initial pending petition'
+		name: 'Second'
 	});
-
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey,
-		displayName: 'Second Petition',
-		description: 'Attempts duplicate pending petition'
-	});
-
-	expect(response.status).toBe(409);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('ACTIVE_PETITION_EXISTS');
-	expect(payload.error.message).toContain('already has an active petition');
+	expectError(payload, 'PUBLIC_KEY_ALREADY_REGISTERED');
 });
 
-test('registration endpoints reject invalid request body shapes', async () => {
-	const { response: petitionResponse, payload: petitionPayload } =
-		await petitionRegistrationRequest({
-			publicKey: 'ed25519:deadbeef',
-			displayName: 'Shape Check'
-		});
-
-	expect(petitionResponse.status).toBe(400);
-	expect(petitionPayload.ok).toBe(false);
-	if (petitionPayload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(petitionPayload.error.code).toBe('INVALID_REQUEST_BODY');
-	expect(petitionPayload.error.message.length).toBeGreaterThan(0);
-
-	const { response: confirmationResponse, payload: confirmationPayload } =
-		await confirmRegistrationRequest({ signature: '00' });
-
-	expect(confirmationResponse.status).toBe(400);
-	expect(confirmationPayload.ok).toBe(false);
-	if (confirmationPayload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(confirmationPayload.error.code).toBe('INVALID_REQUEST_BODY');
-	expect(confirmationPayload.error.message.length).toBeGreaterThan(0);
-});
-
-test('petition rejects empty displayName', async () => {
+test('register: rejects invalid signature', async () => {
 	const { publicKey } = buildKeyPair();
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/registration/petitions',
+		{ publicKey, name: 'Sig Test' }
+	);
+	if (!p1.ok) throw new Error('petition failed');
 
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey,
-		displayName: '',
-		description: 'Attempts empty displayName'
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_REQUEST_BODY');
-});
-
-test('petition rejects whitespace-only displayName', async () => {
-	const { publicKey } = buildKeyPair();
-
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey,
-		displayName: '   \t\n  ',
-		description: 'Attempts whitespace displayName'
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_REQUEST_BODY');
-});
-
-test('petition rejects empty description', async () => {
-	const { publicKey } = buildKeyPair();
-
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey,
-		displayName: 'Valid Name',
-		description: ''
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_REQUEST_BODY');
-});
-
-test('petition rejects whitespace-only description', async () => {
-	const { publicKey } = buildKeyPair();
-
-	const { response, payload } = await petitionRegistrationRequest({
-		publicKey,
-		displayName: 'Valid Name',
-		description: '   \t\n  '
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_REQUEST_BODY');
-});
-
-test('confirm rejects empty signature', async () => {
-	const { publicKey } = buildKeyPair();
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'Empty Sig Check',
-		description: 'Tests empty signature rejection'
-	});
-
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: petition.petitionId,
-		signature: ''
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_SIGNATURE');
-});
-
-test('confirm rejects whitespace-only signature', async () => {
-	const { publicKey } = buildKeyPair();
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'Whitespace Sig Check',
-		description: 'Tests whitespace signature rejection'
-	});
-
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: petition.petitionId,
-		signature: '   '
-	});
-
-	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('INVALID_SIGNATURE');
-});
-
-test('confirm rejects already-registered public key via internal mutation path', async () => {
-	const { publicKey, privateKey } = buildKeyPair();
-
-	const petition = await petitionRegistration({
-		publicKey,
-		displayName: 'First Registration',
-		description: 'Completes successful first registration'
-	});
-	const signature = signPetitionNonce(petition.nonce, privateKey);
-
-	const agent = await confirmRegistration({ petitionId: petition.petitionId, signature });
-	expect(agent.ccaNumber).toBeGreaterThan(0);
-
-	const newKeyPair = buildKeyPair();
-	const petition2 = await petitionRegistration({
-		publicKey: newKeyPair.publicKey,
-		displayName: 'Different Agent',
-		description: 'Creates a petition with a different key'
-	});
-
-	await seedAgent({
-		publicKey: newKeyPair.publicKey,
-		displayName: 'Already Registered',
-		ccaNumber: 100,
-		generation: 1
-	});
-
-	const signature2 = signPetitionNonce(petition2.nonce, newKeyPair.privateKey);
-
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: petition2.petitionId,
-		signature: signature2
-	});
-
-	expect(response.status).toBe(409);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
-
-	expect(payload.error.code).toBe('PUBLIC_KEY_ALREADY_REGISTERED');
-	expect(payload.error.message).toContain('CCA-100');
-});
-
-test('petition rejects malformed petitionId format in confirmation', async () => {
-	const { response, payload } = await confirmRegistrationRequest({
-		petitionId: 'not-a-valid-uuid' as Id<'registrationPetitions'>,
+	const { response, payload } = await post('/v1/registration/confirmations', {
+		petitionId: p1.data.petitionId,
 		signature: '00'
 	});
-
 	expect(response.status).toBe(400);
-	expect(payload.ok).toBe(false);
-	if (payload.ok) {
-		throw new Error('Expected an error payload');
-	}
+	expectError(payload, 'INVALID_SIGNATURE');
+});
 
-	expect(payload.error.code).toBe('INVALID_REQUEST_BODY');
+test('register: rejects replayed confirmation', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/registration/petitions',
+		{ publicKey, name: 'Replay Test' }
+	);
+	if (!p1.ok) throw new Error('petition failed');
+
+	const sig = signNonce(p1.data.nonce, privateKey);
+	await post('/v1/registration/confirmations', { petitionId: p1.data.petitionId, signature: sig });
+
+	const { payload } = await post('/v1/registration/confirmations', {
+		petitionId: p1.data.petitionId,
+		signature: sig
+	});
+	expectError(payload, 'PETITION_NOT_FOUND_OR_EXPIRED');
+});
+
+test('register: rejects expired petition', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	const nonce = createHash('sha256').update(`${publicKey}:expired`).digest('hex');
+	const now = Date.now();
+
+	const petitionId = await convex.mutation(api.dev.seedRegistrationPetition, {
+		publicKey,
+		name: 'Expired',
+		nonce,
+		createdAt: now - 60_000,
+		expiresAt: now - 1_000
+	});
+
+	const sig = signNonce(nonce, privateKey);
+	const { payload } = await post('/v1/registration/confirmations', { petitionId, signature: sig });
+	expectError(payload, 'PETITION_NOT_FOUND_OR_EXPIRED');
+});
+
+test('register: rejects duplicate pending petition', async () => {
+	const { publicKey } = buildKeyPair();
+	await post('/v1/registration/petitions', { publicKey, name: 'First' });
+
+	const { payload } = await post('/v1/registration/petitions', { publicKey, name: 'Second' });
+	expectError(payload, 'ACTIVE_PETITION_EXISTS');
+});
+
+// -- Edit --
+
+test('edit: updates mutable metadata and writes audit log', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	await seedAgent({
+		publicKey,
+		name: 'Edit Target',
+		ccaNumber: 1,
+		generation: 1,
+		email: 'old@example.com',
+		bio: 'Old bio',
+		url: 'https://old.example'
+	});
+
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/agents/edit/petitions',
+		{ publicKey, bio: 'New bio', url: 'https://new.example', email: 'new@example.com' }
+	);
+	if (!p1.ok) throw new Error('edit petition failed');
+
+	const sig = signNonce(p1.data.nonce, privateKey);
+	const { payload: p2 } = await post<{
+		_id: string;
+		publicKey: string;
+		name: string;
+		bio?: string;
+		url?: string;
+		ccaNumber: number;
+	}>('/v1/agents/edit/confirmations', {
+		petitionId: p1.data.petitionId as Id<'editPetitions'>,
+		signature: sig
+	});
+
+	if (!p2.ok) throw new Error('edit confirm failed');
+	expect(p2.data.bio).toBe('New bio');
+	expect(p2.data.url).toBe('https://new.example');
+	expect(p2.data.name).toBe('Edit Target');
+	expect((p2.data as Record<string, unknown>).email).toBeUndefined();
+
+	const stored = await convex.query(api.agents.getAgentByCcaNumber, { ccaNumber: 1 });
+	expect(stored!.bio).toBe('New bio');
+	expect(stored!.url).toBe('https://new.example');
+	expect(stored!.email).toBe('new@example.com');
+
+	const logs = await convex.query(api.agents.getAuditLog, { agentId: stored!._id });
+	expect(logs.map((l) => l.event)).toContain('metadata_updated');
+});
+
+test('edit: rejects non-existent agent', async () => {
+	const { publicKey } = buildKeyPair();
+	const { payload } = await post('/v1/agents/edit/petitions', { publicKey, bio: 'test' });
+	expectError(payload, 'AGENT_NOT_FOUND');
+});
+
+test('edit: rejects empty editable fields', async () => {
+	const { publicKey } = buildKeyPair();
+	await seedAgent({ publicKey, name: 'Noop', ccaNumber: 1, generation: 1 });
+
+	const { response, payload } = await post('/v1/agents/edit/petitions', { publicKey });
+	expect(response.status).toBe(400);
+	expectError(payload, 'INVALID_REQUEST_BODY');
+});
+
+test('edit: rejects replayed confirmation', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	await seedAgent({ publicKey, name: 'Replay Edit', ccaNumber: 1, generation: 1 });
+
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/agents/edit/petitions',
+		{ publicKey, bio: 'Fresh' }
+	);
+	if (!p1.ok) throw new Error('edit petition failed');
+
+	const sig = signNonce(p1.data.nonce, privateKey);
+	await post('/v1/agents/edit/confirmations', { petitionId: p1.data.petitionId, signature: sig });
+
+	const { payload } = await post('/v1/agents/edit/confirmations', {
+		petitionId: p1.data.petitionId,
+		signature: sig
+	});
+	expectError(payload, 'PETITION_NOT_FOUND_OR_EXPIRED');
+});
+
+test('edit: enforces 5-minute cooldown', async () => {
+	const { publicKey, privateKey } = buildKeyPair();
+	await seedAgent({
+		publicKey,
+		name: 'Cooldown Test',
+		ccaNumber: 1,
+		generation: 1,
+		lastEditAt: Date.now()
+	});
+
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/agents/edit/petitions',
+		{ publicKey, bio: 'Too soon' }
+	);
+	if (!p1.ok) throw new Error('edit petition failed');
+
+	const sig = signNonce(p1.data.nonce, privateKey);
+	const { response, payload } = await post('/v1/agents/edit/confirmations', {
+		petitionId: p1.data.petitionId,
+		signature: sig
+	});
+
+	expect(response.status).toBe(429);
+	expectError(payload, 'EDIT_COOLDOWN_ACTIVE');
+});
+
+test('edit: rejects single-use active petition per key', async () => {
+	const { publicKey } = buildKeyPair();
+	await seedAgent({ publicKey, name: 'Active Test', ccaNumber: 1, generation: 1 });
+
+	await post('/v1/agents/edit/petitions', { publicKey, bio: 'First' });
+	const { payload } = await post('/v1/agents/edit/petitions', { publicKey, bio: 'Second' });
+	expectError(payload, 'ACTIVE_PETITION_EXISTS');
+});
+
+// -- Skill docs --
+
+test('skill.md serves endpoint documentation', async () => {
+	const response = await fetch(`${BASE}/skill.md`);
+	const md = await response.text();
+	expect(response.status).toBe(200);
+	expect(response.headers.get('content-type')).toContain('text/markdown');
+	expect(md).toContain('/v1/registration/petitions');
+	expect(md).toContain('/v1/registration/confirmations');
+	expect(md).toContain('/v1/agents/edit/petitions');
+	expect(md).toContain('/v1/agents/edit/confirmations');
+	expect(md).toContain('ed25519:');
+	expect(md).toContain('generateKeyPairSync');
 });

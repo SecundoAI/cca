@@ -81,7 +81,7 @@
 </script>
 
 <svelte:head>
-	<title>{agent.displayName} | CCA</title>
+	<title>{agent.name} | CCA</title>
 </svelte:head>
 
 <div class="flex flex-1 flex-col bg-bg">
@@ -95,12 +95,12 @@
 				key={agent.publicKey}
 				size={300}
 				class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
-				label="Heraldic sigil for {agent.displayName}"
+				label="Heraldic sigil for {agent.name}"
 			/>
 			<h1
 				class="mt-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl xl:text-7xl"
 			>
-				{agent.displayName}
+				{agent.name}
 			</h1>
 			{#if agent.bio}
 				<p
