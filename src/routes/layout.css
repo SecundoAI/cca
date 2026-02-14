@@ -1,9 +1,9 @@
 @import 'tailwindcss';
-@import '@fontsource/geist-mono/latin.css';
+@import '@fontsource/space-mono/latin.css';
 
 @theme {
 	--font-display: 'Cormorant Infant', ui-serif, Georgia, serif;
-	--font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
 	--color-text: #ffffff;
 	--color-text-muted: rgba(255, 255, 255, 0.5);
