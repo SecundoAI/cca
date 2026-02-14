@@ -62,19 +62,17 @@
 	});
 
 	const accentColor = $derived(sigilData?.accentColor ?? null);
-	const safeAgentUrl = $derived(
-		(() => {
-			const rawUrl = agent.url?.trim();
-			if (!rawUrl) return null;
+	const safeAgentUrl = $derived.by(() => {
+		const rawUrl = agent.url?.trim();
+		if (!rawUrl) return null;
 
-			try {
-				const parsedUrl = new URL(rawUrl);
-				return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? rawUrl : null;
-			} catch {
-				return null;
-			}
-		})()
-	);
+		try {
+			const parsedUrl = new URL(rawUrl);
+			return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? rawUrl : null;
+		} catch {
+			return null;
+		}
+	});
 
 	$effect(() => {
 		if (accentColor) {
@@ -260,9 +258,7 @@
 					<div class="border-t border-border"></div>
 				{:else if auditLogs.length > 0}
 					{#each auditLogs as log (log._id)}
-						<div
-							class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
-						>
+						<div class="flex flex-col gap-1 py-3 font-mono md:flex-row md:gap-6 md:py-4">
 							<span class="text-xs text-text-muted">
 								{new Date(log.timestamp).toLocaleDateString('en-GB', {
 									year: 'numeric',

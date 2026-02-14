@@ -272,7 +272,6 @@ export const _confirmPetition = internalMutation({
 		await ctx.db.delete(petitionId);
 
 		return {
-			_id: agentId,
 			publicKey: petitionDoc.publicKey,
 			name: petitionDoc.name,
 			bio: petitionDoc.bio,
@@ -339,7 +338,6 @@ export const _confirmEditPetition = internalMutation({
 		await ctx.db.delete(petitionId);
 
 		return {
-			_id: agent._id,
 			publicKey: agent.publicKey,
 			name: agent.name,
 			ccaNumber: agent.ccaNumber,

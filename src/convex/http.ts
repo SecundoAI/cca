@@ -37,7 +37,7 @@ function validateContentType(request: Request) {
 	}
 }
 
-async function readJsonBody(request: Request) {
+async function readJsonBody(request: Request): Promise<unknown> {
 	try {
 		return await request.json();
 	} catch {
@@ -45,7 +45,36 @@ async function readJsonBody(request: Request) {
 	}
 }
 
-const errorPatterns: Array<{ test: (m: string) => boolean; code: ErrorCode; status: number }> = [
+function parseObjectBody(value: unknown) {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		throw new Error('Body must be a JSON object');
+	}
+	return value as Record<string, unknown>;
+}
+
+function requireString(body: Record<string, unknown>, field: string) {
+	const value = body[field];
+	if (typeof value !== 'string') {
+		throw new Error(`${field} is required`);
+	}
+	return value;
+}
+
+function optionalString(body: Record<string, unknown>, field: string) {
+	const value = body[field];
+	if (value === undefined) return undefined;
+	if (typeof value !== 'string') {
+		throw new Error(`${field} must be a string`);
+	}
+	return value;
+}
+
+const errorPatterns: Array<{
+	test: (m: string) => boolean;
+	code: ErrorCode;
+	status: number;
+	message: string;
+}> = [
 	{
 		test: (m) =>
 			m.includes('Content-Type must be') ||
@@ -54,42 +83,50 @@ const errorPatterns: Array<{ test: (m: string) => boolean; code: ErrorCode; stat
 			m.includes('is required') ||
 			m.includes('editable field'),
 		code: 'INVALID_REQUEST_BODY',
-		status: 400
+		status: 400,
+		message: 'Invalid request body'
 	},
 	{
 		test: (m) => m.includes('publicKey must'),
 		code: 'INVALID_PUBLIC_KEY',
-		status: 400
+		status: 400,
+		message: 'Invalid public key format'
 	},
 	{
 		test: (m) => m.includes('signature must') || m.includes('Signature verification failed'),
 		code: 'INVALID_SIGNATURE',
-		status: 400
+		status: 400,
+		message: 'Invalid signature'
 	},
 	{
 		test: (m) => m.includes('already registered as CCA-'),
 		code: 'PUBLIC_KEY_ALREADY_REGISTERED',
-		status: 409
+		status: 409,
+		message: 'Public key is already registered'
 	},
 	{
 		test: (m) => m.includes('active petition') || m.includes('active edit petition'),
 		code: 'ACTIVE_PETITION_EXISTS',
-		status: 409
+		status: 409,
+		message: 'An active petition already exists'
 	},
 	{
 		test: (m) => m.includes('Edit cooldown active'),
 		code: 'EDIT_COOLDOWN_ACTIVE',
-		status: 429
+		status: 429,
+		message: 'Edit cooldown is still active'
 	},
 	{
 		test: (m) => m.includes('No agent found'),
 		code: 'AGENT_NOT_FOUND',
-		status: 404
+		status: 404,
+		message: 'Agent not found'
 	},
 	{
 		test: (m) => m.includes('Petition not found or expired'),
 		code: 'PETITION_NOT_FOUND_OR_EXPIRED',
-		status: 404
+		status: 404,
+		message: 'Petition not found or expired'
 	}
 ];
 
@@ -97,7 +134,7 @@ function mapError(error: unknown) {
 	const message = error instanceof Error ? error.message : String(error);
 	for (const pattern of errorPatterns) {
 		if (pattern.test(message)) {
-			return { code: pattern.code, status: pattern.status, message };
+			return { code: pattern.code, status: pattern.status, message: pattern.message };
 		}
 	}
 	return { code: 'INTERNAL_ERROR' as ErrorCode, status: 500, message: 'Internal server error' };
@@ -109,8 +146,14 @@ http.route({
 	handler: httpAction(async (ctx, request) => {
 		try {
 			validateContentType(request);
-			const body = await readJsonBody(request);
-			const result = await ctx.runMutation(api.registration.petition, body);
+			const body = parseObjectBody(await readJsonBody(request));
+			const result = await ctx.runMutation(api.registration.petition, {
+				publicKey: requireString(body, 'publicKey'),
+				name: requireString(body, 'name'),
+				email: optionalString(body, 'email'),
+				bio: optionalString(body, 'bio'),
+				url: optionalString(body, 'url')
+			});
 			return jsonSuccess(result);
 		} catch (error) {
 			const e = mapError(error);
@@ -125,8 +168,11 @@ http.route({
 	handler: httpAction(async (ctx, request) => {
 		try {
 			validateContentType(request);
-			const body = await readJsonBody(request);
-			const result = await ctx.runAction(api.registration.confirm, body);
+			const body = parseObjectBody(await readJsonBody(request));
+			const result = await ctx.runAction(api.registration.confirm, {
+				petitionId: requireString(body, 'petitionId'),
+				signature: requireString(body, 'signature')
+			});
 			return jsonSuccess(result);
 		} catch (error) {
 			const e = mapError(error);
@@ -141,8 +187,13 @@ http.route({
 	handler: httpAction(async (ctx, request) => {
 		try {
 			validateContentType(request);
-			const body = await readJsonBody(request);
-			const result = await ctx.runMutation(api.registration.editPetition, body);
+			const body = parseObjectBody(await readJsonBody(request));
+			const result = await ctx.runMutation(api.registration.editPetition, {
+				publicKey: requireString(body, 'publicKey'),
+				email: optionalString(body, 'email'),
+				bio: optionalString(body, 'bio'),
+				url: optionalString(body, 'url')
+			});
 			return jsonSuccess(result);
 		} catch (error) {
 			const e = mapError(error);
@@ -157,8 +208,11 @@ http.route({
 	handler: httpAction(async (ctx, request) => {
 		try {
 			validateContentType(request);
-			const body = await readJsonBody(request);
-			const result = await ctx.runAction(api.registration.confirmEdit, body);
+			const body = parseObjectBody(await readJsonBody(request));
+			const result = await ctx.runAction(api.registration.confirmEdit, {
+				petitionId: requireString(body, 'petitionId'),
+				signature: requireString(body, 'signature')
+			});
 			return jsonSuccess(result);
 		} catch (error) {
 			const e = mapError(error);
@@ -293,6 +347,8 @@ Returns updated agent metadata. Email is never included in responses.
 
 ## Notes
 
+- Nonces are deterministic by design in this project for lower-friction integration
+- Signature verification with your private key is still required for every confirmation
 - Petitions expire after 15 minutes and are single-use
 - Only one active petition per key at a time
 - Store your private key securely (\`chmod 600\`), never commit it, never share it
