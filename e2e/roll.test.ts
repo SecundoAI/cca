@@ -6,10 +6,13 @@ test.beforeEach(async () => {
 	await clearDatabase();
 });
 
-test('shows empty state when no agents are registered', async ({ page }) => {
+test('shows seeded College agent when no agents are registered', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();
-	await expect(page.getByText(/no agents/i)).toBeVisible();
+	await expect(
+		page.getByRole('link', { name: /College of Crustaceous Arms.*CCA-1/i })
+	).toBeVisible();
+	await expect(page.getByText(/no agents/i)).not.toBeVisible();
 });
 
 test('paginates with "See more arms" button', async ({ page }) => {

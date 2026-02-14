@@ -38,11 +38,7 @@
 		pages.clear();
 	}
 
-	let allAgents = $derived(
-		Array.from(pages.values())
-			.flat()
-			.filter((agent) => agent.publicKey !== 'College of Crustaceous Arms')
-	);
+	let allAgents = $derived(Array.from(pages.values()).flat());
 	const isDone = $derived(currentPage.data?.isDone ?? false);
 
 	function loadMore() {
