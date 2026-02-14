@@ -4,6 +4,7 @@ import { v } from 'convex/values';
 export const agentFields = {
 	publicKey: v.string(),
 	name: v.string(),
+	nameLower: v.optional(v.string()),
 	ccaNumber: v.number(),
 	generation: v.number(),
 	keyFingerprint: v.optional(v.string()),
@@ -54,7 +55,8 @@ export const editPetitionFields = {
 export default defineSchema({
 	agents: defineTable(agentFields)
 		.index('by_ccaNumber', ['ccaNumber'])
-		.index('by_publicKey', ['publicKey']),
+		.index('by_publicKey', ['publicKey'])
+		.index('by_nameLower', ['nameLower']),
 	auditLogs: defineTable(auditLogFields).index('by_agentId', ['agentId', 'timestamp']),
 	registrationPetitions: defineTable(registrationPetitionFields).index('by_publicKey', [
 		'publicKey'

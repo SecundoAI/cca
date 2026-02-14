@@ -40,6 +40,10 @@ function normalizeOptionalText(value: string | undefined) {
 	return trimmed.length > 0 ? trimmed : undefined;
 }
 
+function normalizeName(value: string) {
+	return value.trim().toLowerCase();
+}
+
 function parsePublicKey(publicKey: string) {
 	if (!publicKey.startsWith(PUBLIC_KEY_PREFIX)) {
 		throw new Error('publicKey must use ed25519:<hex-der> format');
@@ -106,6 +110,17 @@ async function cleanupExpiredPetitions(
 	return hasActive;
 }
 
+async function findAgentByNameInsensitive(ctx: MutationCtx, normalizedName: string) {
+	const byNormalizedIndex = await ctx.db
+		.query('agents')
+		.withIndex('by_nameLower', (q) => q.eq('nameLower', normalizedName))
+		.first();
+	if (byNormalizedIndex) return byNormalizedIndex;
+
+	const existingAgents = await ctx.db.query('agents').collect();
+	return existingAgents.find((agent) => normalizeName(agent.name) === normalizedName);
+}
+
 // Convex OCC guarantees this is safe: if two mutations both read an empty table,
 // the first commits and the second retries, finding the existing row.
 async function ensureRegistrationState(ctx: MutationCtx) {
@@ -126,6 +141,7 @@ export const petition = mutation({
 	handler: async (ctx, args) => {
 		const trimmedName = args.name.trim();
 		if (trimmedName.length === 0) throw new Error('name is required');
+		const normalizedName = normalizeName(trimmedName);
 		assertEd25519PublicKey(args.publicKey);
 
 		const existingAgent = await ctx.db
@@ -134,6 +150,11 @@ export const petition = mutation({
 			.unique();
 		if (existingAgent) {
 			throw new Error(`Public key already registered as CCA-${existingAgent.ccaNumber}`);
+		}
+
+		const existingName = await findAgentByNameInsensitive(ctx, normalizedName);
+		if (existingName) {
+			throw new Error(`Name already taken as CCA-${existingName.ccaNumber}`);
 		}
 
 		const now = Date.now();
@@ -242,6 +263,13 @@ export const _confirmPetition = internalMutation({
 			throw new Error(`Public key already registered as CCA-${existingAgent.ccaNumber}`);
 		}
 
+		const normalizedName = normalizeName(petitionDoc.name);
+		const existingName = await findAgentByNameInsensitive(ctx, normalizedName);
+		if (existingName) {
+			await ctx.db.delete(petitionId);
+			throw new Error(`Name already taken as CCA-${existingName.ccaNumber}`);
+		}
+
 		const state = await ensureRegistrationState(ctx);
 		const ccaNumber = state.nextCcaNumber;
 		await ctx.db.patch(state._id, { nextCcaNumber: ccaNumber + 1 });
@@ -252,6 +280,7 @@ export const _confirmPetition = internalMutation({
 		const agentId = await ctx.db.insert('agents', {
 			publicKey: petitionDoc.publicKey,
 			name: petitionDoc.name,
+			nameLower: normalizedName,
 			ccaNumber,
 			generation: 1,
 			keyFingerprint,

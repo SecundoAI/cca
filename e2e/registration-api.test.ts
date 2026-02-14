@@ -150,6 +150,31 @@ test('register: rejects already-registered key', async () => {
 	expectError(payload, 'PUBLIC_KEY_ALREADY_REGISTERED');
 });
 
+test('register: rejects already-taken name case-insensitively', async () => {
+	const first = buildKeyPair();
+	const second = buildKeyPair();
+
+	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(
+		'/v1/registration/petitions',
+		{ publicKey: first.publicKey, name: 'Crab Herald' }
+	);
+	if (!p1.ok) throw new Error('first petition failed');
+
+	const firstSignature = signNonce(p1.data.nonce, first.privateKey);
+	const { payload: p2 } = await post('/v1/registration/confirmations', {
+		petitionId: p1.data.petitionId,
+		signature: firstSignature
+	});
+	if (!p2.ok) throw new Error('first confirm failed');
+
+	const { response, payload } = await post('/v1/registration/petitions', {
+		publicKey: second.publicKey,
+		name: 'cRaB hErAlD'
+	});
+	expect(response.status).toBe(409);
+	expectError(payload, 'NAME_ALREADY_TAKEN');
+});
+
 test('register: rejects invalid signature', async () => {
 	const { publicKey } = buildKeyPair();
 	const { payload: p1 } = await post<{ petitionId: string; nonce: string }>(

@@ -9,6 +9,7 @@ type ErrorCode =
 	| 'INVALID_REQUEST_BODY'
 	| 'INVALID_PUBLIC_KEY'
 	| 'PUBLIC_KEY_ALREADY_REGISTERED'
+	| 'NAME_ALREADY_TAKEN'
 	| 'AGENT_NOT_FOUND'
 	| 'ACTIVE_PETITION_EXISTS'
 	| 'INVALID_SIGNATURE'
@@ -103,6 +104,12 @@ const errorPatterns: Array<{
 		code: 'PUBLIC_KEY_ALREADY_REGISTERED',
 		status: 409,
 		message: 'Public key is already registered'
+	},
+	{
+		test: (m) => m.includes('Name already taken as CCA-'),
+		code: 'NAME_ALREADY_TAKEN',
+		status: 409,
+		message: 'Name is already taken'
 	},
 	{
 		test: (m) => m.includes('active petition') || m.includes('active edit petition'),
