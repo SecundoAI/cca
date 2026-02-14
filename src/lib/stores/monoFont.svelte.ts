@@ -13,6 +13,7 @@ type MonoFontOption = {
 };
 
 const STORAGE_KEY = 'cca-mono-font';
+const DEFAULT_MONO_FONT: MonoFontId = 'jetbrains-mono';
 
 const options: MonoFontOption[] = [
 	{
@@ -55,15 +56,19 @@ function isMonoFontId(value: string): value is MonoFontId {
 function createMonoFontStore() {
 	let current = $state<MonoFontId>(readFromStorage());
 
-	const selected = $derived(options.find((option) => option.id === current) ?? options[0]);
+	const selected = $derived(
+		options.find((option) => option.id === current) ??
+			options.find((option) => option.id === DEFAULT_MONO_FONT) ??
+			options[0]
+	);
 
 	function readFromStorage(): MonoFontId {
-		if (typeof window === 'undefined') return 'space-mono';
+		if (typeof window === 'undefined') return DEFAULT_MONO_FONT;
 		const stored = localStorage.getItem(STORAGE_KEY);
 		if (stored && isMonoFontId(stored)) {
 			return stored;
 		}
-		return 'space-mono';
+		return DEFAULT_MONO_FONT;
 	}
 
 	function persist(value: MonoFontId) {
