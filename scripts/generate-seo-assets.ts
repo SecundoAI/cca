@@ -6,6 +6,7 @@ import { generateSigilFromKey, type SigilData } from '../src/lib/sigil';
 
 const SEED = 'College of Crustaceous Arms';
 const FAVICON_VIEWBOX = '14 4 72 92';
+const HUMAN_THEME_BACKGROUND = '#26221f';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, '..');
@@ -59,7 +60,7 @@ async function getOgLogoMarkup() {
 }
 
 function renderOgHtml(logoMarkup: string) {
-	return `<!doctype html><html><head><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet"/><style>html,body{margin:0;width:100%;height:100%}body{display:grid;place-items:center;background:radial-gradient(120% 80% at 20% 0%,#2d3a3d 0%,#1f2526 45%,#1f2526 100%)}.frame{position:relative;width:1200px;height:630px;display:grid;place-items:center;overflow:hidden}.frame::before{content:'';position:absolute;inset:0;background-image:linear-gradient(transparent 95%,rgba(255,255,255,.04) 96%),linear-gradient(90deg,transparent 95%,rgba(255,255,255,.04) 96%);background-size:28px 28px;opacity:.08}.logo-wordmark{position:relative;font-family:'Cormorant Infant',ui-serif,Georgia,serif;font-size:116px;line-height:.95;letter-spacing:-.03em;color:#fff;text-align:center;white-space:nowrap;text-wrap:balance}.font-semibold{font-weight:600}.font-light{font-weight:300}.italic{font-style:italic}</style></head><body><div class="frame">${logoMarkup}</div></body></html>`;
+	return `<!doctype html><html><head><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet"/><style>html,body{margin:0;width:100%;height:100%}body{display:grid;place-items:center;background:${HUMAN_THEME_BACKGROUND}}.frame{width:1200px;height:630px;display:grid;place-items:center}.logo-wordmark{position:relative;font-family:'Cormorant Infant',ui-serif,Georgia,serif;font-size:116px;line-height:.95;letter-spacing:-.03em;color:#fff;text-align:center;white-space:nowrap;text-wrap:balance}.font-semibold{font-weight:600}.font-light{font-weight:300}.italic{font-style:italic}</style></head><body><div class="frame">${logoMarkup}</div></body></html>`;
 }
 
 async function main() {
