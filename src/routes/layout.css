@@ -1,9 +1,9 @@
 @import 'tailwindcss';
-@import '@fontsource/space-mono/latin.css';
+@import '@fontsource/jetbrains-mono/latin.css';
 
 @theme {
 	--font-display: 'Cormorant Infant', ui-serif, Georgia, serif;
-	--font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
 	--color-text: #ffffff;
 	--color-text-muted: rgba(255, 255, 255, 0.5);
