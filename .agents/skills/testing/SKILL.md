@@ -80,7 +80,7 @@ Rules:
 
 ```typescript
 test('example test', async ({ page }) => {
-	await seedAgent(buildAgent({ ccaNumber: 42, displayName: 'Test Agent' }));
+	await seedAgent(buildAgent({ ccaNumber: 42, name: 'Test Agent' }));
 
 	await page.goto('/');
 	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();

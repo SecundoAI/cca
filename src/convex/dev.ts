@@ -1,5 +1,10 @@
 import { devMutation } from './lib/builders';
-import { agentFields, auditLogFields } from './schema';
+import {
+	agentFields,
+	auditLogFields,
+	editPetitionFields,
+	registrationPetitionFields
+} from './schema';
 
 export const seedAgent = devMutation({
 	args: agentFields,
@@ -41,10 +46,30 @@ export const seedAuditLog = devMutation({
 	}
 });
 
+export const seedRegistrationPetition = devMutation({
+	args: registrationPetitionFields,
+	handler: async (ctx, args) => {
+		return ctx.db.insert('registrationPetitions', args);
+	}
+});
+
+export const seedEditPetition = devMutation({
+	args: editPetitionFields,
+	handler: async (ctx, args) => {
+		return ctx.db.insert('editPetitions', args);
+	}
+});
+
 export const clearDatabase = devMutation({
 	args: {},
 	handler: async (ctx) => {
-		const tables = ['agents', 'auditLogs'] as const;
+		const tables = [
+			'agents',
+			'auditLogs',
+			'registrationPetitions',
+			'editPetitions',
+			'registrationState'
+		] as const;
 		await Promise.all(
 			tables.map(async (table) => {
 				const docs = await ctx.db.query(table).collect();

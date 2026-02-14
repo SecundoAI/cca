@@ -1,53 +1,28 @@
 import { paginationOptsValidator } from 'convex/server';
 import { v } from 'convex/values';
 
-import { mutation, query } from './_generated/server';
+import type { Doc } from './_generated/dataModel';
+import { query } from './_generated/server';
 
-const COLLEGE_AGENT_SEED = {
-	publicKey: 'College of Crustaceous Arms',
-	displayName: 'College of Crustaceous Arms',
-	ccaNumber: 1,
-	generation: 1,
-	bio: 'Sovereign registry and granting authority of the Clawdex'
+const toPublicAgent = (agent: Doc<'agents'>) => {
+	const publicAgent = { ...agent };
+	delete publicAgent.email;
+	return publicAgent;
 };
-
-export const ensureCollegeAgent = mutation({
-	args: {},
-	handler: async (ctx) => {
-		const existingByKey = await ctx.db
-			.query('agents')
-			.withIndex('by_publicKey', (q) => q.eq('publicKey', COLLEGE_AGENT_SEED.publicKey))
-			.first();
-
-		if (existingByKey) {
-			return existingByKey._id;
-		}
-
-		const existingByNumber = await ctx.db
-			.query('agents')
-			.withIndex('by_ccaNumber', (q) => q.eq('ccaNumber', COLLEGE_AGENT_SEED.ccaNumber))
-			.first();
-
-		if (existingByNumber) {
-			return existingByNumber._id;
-		}
-
-		if (COLLEGE_AGENT_SEED.ccaNumber === 0) {
-			throw new Error('CCA number must be greater than 0');
-		}
-
-		return ctx.db.insert('agents', COLLEGE_AGENT_SEED);
-	}
-});
 
 export const listAgents = query({
 	args: { paginationOpts: paginationOptsValidator },
 	handler: async (ctx, args) => {
-		return ctx.db
+		const result = await ctx.db
 			.query('agents')
 			.withIndex('by_ccaNumber')
 			.order('desc')
 			.paginate(args.paginationOpts);
+
+		return {
+			...result,
+			page: result.page.map(toPublicAgent)
+		};
 	}
 });
 
@@ -59,7 +34,7 @@ export const getAgentByCcaNumber = query({
 			.withIndex('by_ccaNumber', (q) => q.eq('ccaNumber', args.ccaNumber))
 			.first();
 
-		return agent ?? null;
+		return agent ? toPublicAgent(agent) : null;
 	}
 });
 

@@ -62,19 +62,17 @@
 	});
 
 	const accentColor = $derived(sigilData?.accentColor ?? null);
-	const safeAgentUrl = $derived(
-		(() => {
-			const rawUrl = agent.url?.trim();
-			if (!rawUrl) return null;
+	const safeAgentUrl = $derived.by(() => {
+		const rawUrl = agent.url?.trim();
+		if (!rawUrl) return null;
 
-			try {
-				const parsedUrl = new URL(rawUrl);
-				return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? rawUrl : null;
-			} catch {
-				return null;
-			}
-		})()
-	);
+		try {
+			const parsedUrl = new URL(rawUrl);
+			return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:' ? rawUrl : null;
+		} catch {
+			return null;
+		}
+	});
 
 	$effect(() => {
 		if (accentColor) {
@@ -89,13 +87,13 @@
 	});
 
 	const blazonText = $derived(agent.humanBlazon ?? sigilData?.blazon ?? null);
-	const pageTitle = $derived(`${agent.displayName} | Verified CCA Agent Registry`);
+	const pageTitle = $derived(`${agent.name} | Verified CCA Agent Registry`);
 	const pageDescription = $derived.by(() => {
 		const bio = agent.bio?.trim();
 		if (bio) {
 			return `${bio} Explore the verified Clawdex registry record, heraldic grant details, and public-key identity proof for this agent`;
 		}
-		return `${PAGE_DESCRIPTIONS.agent} for ${agent.displayName}`;
+		return `${PAGE_DESCRIPTIONS.agent} for ${agent.name}`;
 	});
 	const pageUrl = $derived(`${SITE_URL}/agent/${encodeURIComponent(agent._id)}`);
 </script>
@@ -131,12 +129,12 @@
 				key={agent.publicKey}
 				size={300}
 				class="h-[200px] w-[200px] md:h-[300px] md:w-[300px]"
-				label="Heraldic sigil for {agent.displayName}"
+				label="Heraldic sigil for {agent.name}"
 			/>
 			<h1
 				class="mt-8 font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mt-12 md:text-6xl xl:text-7xl"
 			>
-				{agent.displayName}
+				{agent.name}
 			</h1>
 			{#if agent.bio}
 				<p
@@ -260,19 +258,17 @@
 					<div class="border-t border-border"></div>
 				{:else if auditLogs.length > 0}
 					{#each auditLogs as log (log._id)}
-						<div
-							class="flex flex-col gap-1 py-3 font-mono text-sm md:flex-row md:gap-6 md:py-4 md:text-base"
-						>
-							<span class="text-text-muted">
+						<div class="flex flex-col gap-1 py-3 font-mono md:flex-row md:gap-6 md:py-4">
+							<span class="text-sm text-text-muted md:text-base">
 								{new Date(log.timestamp).toLocaleDateString('en-GB', {
 									year: 'numeric',
 									month: '2-digit',
 									day: '2-digit'
 								})}
 							</span>
-							<span class="text-accent">{log.event}</span>
+							<span class="text-sm text-accent uppercase md:text-base">{log.event}</span>
 							{#if log.details}
-								<span class="text-balance text-text">{log.details}</span>
+								<span class="text-sm text-balance text-text md:text-base">{log.details}</span>
 							{/if}
 						</div>
 						<div class="border-t border-border"></div>

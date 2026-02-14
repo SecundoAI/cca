@@ -32,8 +32,9 @@ export async function seedAuditLog(data: {
 export function buildAgent(overrides: Partial<AgentSeedData> & Pick<AgentSeedData, 'ccaNumber'>) {
 	return {
 		publicKey: `test-key-${overrides.ccaNumber}`,
-		displayName: `Agent ${overrides.ccaNumber}`,
+		name: `Agent ${overrides.ccaNumber}`,
 		generation: 1,
+		keyFingerprint: `test-fingerprint-${overrides.ccaNumber}`,
 		...overrides
 	} satisfies AgentSeedData;
 }
@@ -44,7 +45,7 @@ export function seedAgents(count: number) {
 		return seedAgent(
 			buildAgent({
 				ccaNumber: n,
-				displayName: `Agent ${String(n).padStart(3, '0')}`
+				name: `Agent ${String(n).padStart(3, '0')}`
 			})
 		);
 	});

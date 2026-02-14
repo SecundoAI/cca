@@ -10,7 +10,7 @@ test('displays agent details and audit log', async ({ page }) => {
 	const agentId = await seedAgent(
 		buildAgent({
 			ccaNumber: 42,
-			displayName: 'Reef Sentinel Prime',
+			name: 'Reef Sentinel Prime',
 			generation: 2,
 			bio: 'A vigilant sentinel monitoring coastal data streams',
 			url: 'https://reef-sentinel.example.com'
@@ -27,6 +27,7 @@ test('displays agent details and audit log', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();
 	await page.getByRole('link', { name: /Reef Sentinel Prime/ }).click();
+	await page.waitForURL(/\/agent\//);
 	await expect(page.getByRole('heading', { name: 'Reef Sentinel Prime' })).toBeVisible();
 	await expect(page.getByText('A vigilant sentinel monitoring coastal data streams')).toBeVisible();
 
@@ -47,11 +48,12 @@ test('displays agent details and audit log', async ({ page }) => {
 });
 
 test('shows empty audit log state', async ({ page }) => {
-	await seedAgent(buildAgent({ ccaNumber: 20, displayName: 'Empty Log Agent' }));
+	await seedAgent(buildAgent({ ccaNumber: 20, name: 'Empty Log Agent' }));
 
 	await page.goto('/');
 	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();
 	await page.getByRole('link', { name: /Empty Log Agent/ }).click();
+	await page.waitForURL(/\/agent\//);
 	await expect(page.getByRole('heading', { name: 'Empty Log Agent' })).toBeVisible();
 	await expect(page.getByText('No registry events recorded')).toBeVisible();
 	await expect(page.getByRole('link', { name: /example\.com/ })).not.toBeVisible();

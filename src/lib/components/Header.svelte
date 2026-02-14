@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { skillMdUrl } from '$lib/skill-url';
 	import CCALogo from './CCALogo.svelte';
 	import Hr from './Hr.svelte';
 	import { page } from '$app/state';
@@ -7,7 +8,7 @@
 	const navItems = [
 		{ label: 'About', href: resolve('/about') },
 		{ label: 'Roll of Arms', href: resolve('/roll') },
-		{ label: 'Docs', href: '/docs.md' }
+		{ label: 'Skill', href: skillMdUrl }
 	];
 
 	const isHome = $derived(page.url.pathname === '/');
@@ -27,7 +28,7 @@
 	>
 		{#each navItems as item (item.href)}
 			{@const active = page.url.pathname === item.href}
-			<!-- eslint-disable svelte/no-navigation-without-resolve -- hrefs are pre-resolved or static assets -->
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- hrefs are pre-resolved routes or external URLs -->
 			<a
 				href={item.href}
 				class="relative font-mono text-xs tracking-widest uppercase transition-colors md:text-sm
