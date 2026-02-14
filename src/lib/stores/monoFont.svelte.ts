@@ -1,0 +1,86 @@
+export type MonoFontId =
+	| 'space-mono'
+	| 'geist-mono'
+	| 'ibm-plex-mono'
+	| 'jetbrains-mono'
+	| 'decima-pro';
+
+type MonoFontOption = {
+	id: MonoFontId;
+	label: string;
+	family: string;
+};
+
+const STORAGE_KEY = 'cca-mono-font';
+
+const options: MonoFontOption[] = [
+	{
+		id: 'space-mono',
+		label: 'Space Mono',
+		family: "'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+	},
+	{
+		id: 'geist-mono',
+		label: 'Geist Mono',
+		family: "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+	},
+	{
+		id: 'ibm-plex-mono',
+		label: 'IBM Plex Mono',
+		family: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+	},
+	{
+		id: 'jetbrains-mono',
+		label: 'JetBrains Mono',
+		family: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+	},
+	{
+		id: 'decima-pro',
+		label: 'Decima Pro',
+		family: "'Decima Mono Pro', ui-monospace, SFMono-Regular, Menlo, monospace"
+	}
+];
+
+function isMonoFontId(value: string): value is MonoFontId {
+	return options.some((option) => option.id === value);
+}
+
+function createMonoFontStore() {
+	let current = $state<MonoFontId>(readFromStorage());
+
+	const selected = $derived(options.find((option) => option.id === current) ?? options[0]);
+
+	function readFromStorage(): MonoFontId {
+		if (typeof window === 'undefined') return 'space-mono';
+		const stored = localStorage.getItem(STORAGE_KEY);
+		if (stored && isMonoFontId(stored)) {
+			return stored;
+		}
+		return 'space-mono';
+	}
+
+	function persist(value: MonoFontId) {
+		if (typeof window !== 'undefined') {
+			localStorage.setItem(STORAGE_KEY, value);
+		}
+	}
+
+	return {
+		get current() {
+			return current;
+		},
+		get selected() {
+			return selected;
+		},
+		get options() {
+			return options;
+		},
+		switchTo(value: string) {
+			if (!isMonoFontId(value)) return;
+			current = value;
+			persist(current);
+		}
+	};
+}
+
+export const monoFont = createMonoFontStore();
