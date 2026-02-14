@@ -1,5 +1,6 @@
 export type MonoFontId =
 	| 'space-mono'
+	| 'inter'
 	| 'geist-mono'
 	| 'ibm-plex-mono'
 	| 'jetbrains-mono'
@@ -18,6 +19,12 @@ const options: MonoFontOption[] = [
 		id: 'space-mono',
 		label: 'Space Mono',
 		family: "'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+	},
+	{
+		id: 'inter',
+		label: 'Inter',
+		family:
+			"'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 	},
 	{
 		id: 'geist-mono',
