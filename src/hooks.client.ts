@@ -10,6 +10,7 @@ if (sentryEnabled) {
 	Sentry.init({
 		dsn,
 		environment: publicEnv.PUBLIC_RUNTIME_ENV,
+		// Full capture for initial debugging; lower or env-configure after baseline traffic is known.
 		tracesSampleRate: 1,
 		enableLogs: true
 	});

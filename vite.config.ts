@@ -9,7 +9,6 @@ const sentryPluginEnabled =
 	Boolean(process.env.SENTRY_PROJECT);
 
 const plugins = [
-	tailwindcss(),
 	...(sentryPluginEnabled
 		? [
 				sentrySvelteKit({
@@ -21,13 +20,14 @@ const plugins = [
 				})
 			]
 		: []),
+	tailwindcss(),
 	sveltekit()
 ];
 
 export default defineConfig({
 	plugins,
 	build: {
-		sourcemap: true
+		sourcemap: sentryPluginEnabled
 	},
 	server: {
 		watch: {
