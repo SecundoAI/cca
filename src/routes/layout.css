@@ -1,19 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource/space-mono/latin.css';
-@import '@fontsource/inter/latin.css';
-@import '@fontsource/geist-mono/latin.css';
-@import '@fontsource/ibm-plex-mono/latin.css';
 @import '@fontsource/jetbrains-mono/latin.css';
-
-@font-face {
-	font-family: 'Decima Mono Pro';
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src:
-		url('/fonts/DecimaMonoPro-Regular.woff2') format('woff2'),
-		url('/fonts/DecimaMonoPro-Regular.woff') format('woff');
-}
 
 @theme {
 	--font-display: 'Cormorant Infant', ui-serif, Georgia, serif;
