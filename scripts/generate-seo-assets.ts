@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { generateSigilFromKey, type SigilData } from '../src/lib/sigil';
 
-const SEED = 'College of Crustaceous Arms';
+const CCA_PUBLIC_KEY =
+	'ed25519:302a300506032b6570032100e534c9145c2909ef147b035327978c87602bf126b44c4657be6ea3c151150e08';
 const FAVICON_VIEWBOX = '14 4 72 92';
 const HUMAN_THEME_BACKGROUND = '#26221f';
 
@@ -65,7 +66,7 @@ function renderOgHtml(logoMarkup: string) {
 
 async function main() {
 	await mkdir(staticDir, { recursive: true });
-	const sigil = await generateSigilFromKey(SEED);
+	const sigil = await generateSigilFromKey(CCA_PUBLIC_KEY);
 	const logoMarkup = await getOgLogoMarkup();
 
 	await writeFile(resolve(staticDir, 'favicon.svg'), renderFaviconSvg(sigil), 'utf8');
