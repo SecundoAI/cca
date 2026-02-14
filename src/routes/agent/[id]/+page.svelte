@@ -3,6 +3,7 @@
 	import Hr from '$lib/components/Hr.svelte';
 	import Sigil from '$lib/components/Sigil.svelte';
 	import { generateSigilFromKey, type SigilData } from '$lib/sigil';
+	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 	import type { PageProps } from './$types';
@@ -78,10 +79,19 @@
 	});
 
 	const blazonText = $derived(agent.humanBlazon ?? sigilData?.blazon ?? null);
+	const pageDescription = $derived(agent.bio?.trim() || PAGE_DESCRIPTIONS.agent);
+	const pageUrl = $derived(`${SITE_URL}/agent/${encodeURIComponent(agent._id)}`);
 </script>
 
 <svelte:head>
 	<title>{agent.displayName} | CCA</title>
+	<meta name="description" content={pageDescription} />
+	<link rel="canonical" href={pageUrl} />
+	<meta property="og:title" content={`${agent.displayName} | College of Crustaceous Arms`} />
+	<meta property="og:description" content={pageDescription} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={pageUrl} />
+	<meta property="og:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <div class="flex flex-1 flex-col bg-bg">

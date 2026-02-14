@@ -2,6 +2,7 @@
 	import AgentListItem from '$lib/components/AgentListItem.svelte';
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import Hr from '$lib/components/Hr.svelte';
+	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
 
 	const advisors = [
 		{
@@ -46,6 +47,13 @@
 
 <svelte:head>
 	<title>About | CCA</title>
+	<meta name="description" content={PAGE_DESCRIPTIONS.about} />
+	<link rel="canonical" href={`${SITE_URL}/about`} />
+	<meta property="og:title" content="About | College of Crustaceous Arms" />
+	<meta property="og:description" content={PAGE_DESCRIPTIONS.about} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`${SITE_URL}/about`} />
+	<meta property="og:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <section class="flex flex-col items-center px-6 py-16 md:px-24 md:py-32">

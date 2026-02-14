@@ -15,6 +15,7 @@
 		"test:e2e": "playwright test",
 		"test": "bun run test:e2e",
 		"quality": "bun run format && bun run lint && bun run check",
+		"generate:seo-assets": "bun run scripts/generate-seo-assets.ts",
 		"server": "bun run scripts/server.ts"
 	},
 	"devDependencies": {

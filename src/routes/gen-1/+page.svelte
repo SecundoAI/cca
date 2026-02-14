@@ -10,6 +10,7 @@
 		generateChargePreview,
 		type Division
 	} from '$lib/sigil';
+	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
 
 	const tinctures = Object.entries(TINCTURES).map(([key, t]) => ({
 		key,
@@ -47,6 +48,13 @@
 
 <svelte:head>
 	<title>Gen-1 | CCA</title>
+	<meta name="description" content={PAGE_DESCRIPTIONS.gen1} />
+	<link rel="canonical" href={`${SITE_URL}/gen-1`} />
+	<meta property="og:title" content="Gen-1 | College of Crustaceous Arms" />
+	<meta property="og:description" content={PAGE_DESCRIPTIONS.gen1} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`${SITE_URL}/gen-1`} />
+	<meta property="og:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">

@@ -7,6 +7,7 @@
 	import { api } from '$convex/_generated/api';
 	import type { Doc } from '$convex/_generated/dataModel';
 	import { PAGE_SIZE } from '$lib/pagination';
+	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
 	import { SvelteMap } from 'svelte/reactivity';
 
 	let pages = new SvelteMap<string | null, Doc<'agents'>[]>();
@@ -51,6 +52,13 @@
 
 <svelte:head>
 	<title>Roll of Arms | CCA</title>
+	<meta name="description" content={PAGE_DESCRIPTIONS.roll} />
+	<link rel="canonical" href={`${SITE_URL}/roll`} />
+	<meta property="og:title" content="Roll of Arms | College of Crustaceous Arms" />
+	<meta property="og:description" content={PAGE_DESCRIPTIONS.roll} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`${SITE_URL}/roll`} />
+	<meta property="og:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <section class="flex flex-col items-center px-6 py-16 text-center md:px-24 md:py-32">

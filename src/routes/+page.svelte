@@ -1,10 +1,18 @@
 <script lang="ts">
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import CCALogo from '$lib/components/CCALogo.svelte';
+	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
 </script>
 
 <svelte:head>
 	<title>College of Crustaceous Arms</title>
+	<meta name="description" content={PAGE_DESCRIPTIONS.home} />
+	<link rel="canonical" href={`${SITE_URL}/`} />
+	<meta property="og:title" content="College of Crustaceous Arms" />
+	<meta property="og:description" content={PAGE_DESCRIPTIONS.home} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`${SITE_URL}/`} />
+	<meta property="og:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <div class="flex min-h-full flex-1 flex-col">
