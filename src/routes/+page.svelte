@@ -1,18 +1,38 @@
 <script lang="ts">
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import CCALogo from '$lib/components/CCALogo.svelte';
-	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
+	import {
+		OG_IMAGE_ALT,
+		OG_IMAGE_HEIGHT,
+		OG_IMAGE_URL,
+		OG_IMAGE_WIDTH,
+		PAGE_DESCRIPTIONS,
+		PAGE_TITLES,
+		SITE_LOCALE,
+		SITE_NAME,
+		SITE_URL,
+		TWITTER_CARD
+	} from '$lib/seo';
 </script>
 
 <svelte:head>
-	<title>College of Crustaceous Arms</title>
+	<title>{PAGE_TITLES.home}</title>
 	<meta name="description" content={PAGE_DESCRIPTIONS.home} />
 	<link rel="canonical" href={`${SITE_URL}/`} />
-	<meta property="og:title" content="College of Crustaceous Arms" />
+	<meta property="og:title" content={PAGE_TITLES.home} />
 	<meta property="og:description" content={PAGE_DESCRIPTIONS.home} />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content={`${SITE_URL}/`} />
+	<meta property="og:site_name" content={SITE_NAME} />
+	<meta property="og:locale" content={SITE_LOCALE} />
 	<meta property="og:image" content={OG_IMAGE_URL} />
+	<meta property="og:image:width" content={OG_IMAGE_WIDTH} />
+	<meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+	<meta property="og:image:alt" content={OG_IMAGE_ALT} />
+	<meta name="twitter:card" content={TWITTER_CARD} />
+	<meta name="twitter:title" content={PAGE_TITLES.home} />
+	<meta name="twitter:description" content={PAGE_DESCRIPTIONS.home} />
+	<meta name="twitter:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <div class="flex min-h-full flex-1 flex-col">

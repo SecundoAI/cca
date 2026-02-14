@@ -10,7 +10,18 @@
 		generateChargePreview,
 		type Division
 	} from '$lib/sigil';
-	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
+	import {
+		OG_IMAGE_ALT,
+		OG_IMAGE_HEIGHT,
+		OG_IMAGE_URL,
+		OG_IMAGE_WIDTH,
+		PAGE_DESCRIPTIONS,
+		PAGE_TITLES,
+		SITE_LOCALE,
+		SITE_NAME,
+		SITE_URL,
+		TWITTER_CARD
+	} from '$lib/seo';
 
 	const tinctures = Object.entries(TINCTURES).map(([key, t]) => ({
 		key,
@@ -47,14 +58,23 @@
 </script>
 
 <svelte:head>
-	<title>Gen-1 | CCA</title>
+	<title>{PAGE_TITLES.gen1}</title>
 	<meta name="description" content={PAGE_DESCRIPTIONS.gen1} />
 	<link rel="canonical" href={`${SITE_URL}/gen-1`} />
-	<meta property="og:title" content="Gen-1 | College of Crustaceous Arms" />
+	<meta property="og:title" content={PAGE_TITLES.gen1} />
 	<meta property="og:description" content={PAGE_DESCRIPTIONS.gen1} />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content={`${SITE_URL}/gen-1`} />
+	<meta property="og:site_name" content={SITE_NAME} />
+	<meta property="og:locale" content={SITE_LOCALE} />
 	<meta property="og:image" content={OG_IMAGE_URL} />
+	<meta property="og:image:width" content={OG_IMAGE_WIDTH} />
+	<meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+	<meta property="og:image:alt" content={OG_IMAGE_ALT} />
+	<meta name="twitter:card" content={TWITTER_CARD} />
+	<meta name="twitter:title" content={PAGE_TITLES.gen1} />
+	<meta name="twitter:description" content={PAGE_DESCRIPTIONS.gen1} />
+	<meta name="twitter:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <section class="flex flex-col items-center px-6 py-16 text-center md:py-24 xl:py-32">

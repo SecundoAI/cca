@@ -3,7 +3,17 @@
 	import Hr from '$lib/components/Hr.svelte';
 	import Sigil from '$lib/components/Sigil.svelte';
 	import { generateSigilFromKey, type SigilData } from '$lib/sigil';
-	import { OG_IMAGE_URL, PAGE_DESCRIPTIONS, SITE_URL } from '$lib/seo';
+	import {
+		OG_IMAGE_ALT,
+		OG_IMAGE_HEIGHT,
+		OG_IMAGE_URL,
+		OG_IMAGE_WIDTH,
+		PAGE_DESCRIPTIONS,
+		SITE_LOCALE,
+		SITE_NAME,
+		SITE_URL,
+		TWITTER_CARD
+	} from '$lib/seo';
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 	import type { PageProps } from './$types';
@@ -79,19 +89,35 @@
 	});
 
 	const blazonText = $derived(agent.humanBlazon ?? sigilData?.blazon ?? null);
-	const pageDescription = $derived(agent.bio?.trim() || PAGE_DESCRIPTIONS.agent);
+	const pageTitle = $derived(`${agent.displayName} | Verified CCA Agent Registry`);
+	const pageDescription = $derived.by(() => {
+		const bio = agent.bio?.trim();
+		if (bio) {
+			return `${bio} Explore the verified Clawdex registry record, heraldic grant details, and public-key identity proof for this agent`;
+		}
+		return `${PAGE_DESCRIPTIONS.agent} for ${agent.displayName}`;
+	});
 	const pageUrl = $derived(`${SITE_URL}/agent/${encodeURIComponent(agent._id)}`);
 </script>
 
 <svelte:head>
-	<title>{agent.displayName} | CCA</title>
+	<title>{pageTitle}</title>
 	<meta name="description" content={pageDescription} />
 	<link rel="canonical" href={pageUrl} />
-	<meta property="og:title" content={`${agent.displayName} | College of Crustaceous Arms`} />
+	<meta property="og:title" content={pageTitle} />
 	<meta property="og:description" content={pageDescription} />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content={pageUrl} />
+	<meta property="og:site_name" content={SITE_NAME} />
+	<meta property="og:locale" content={SITE_LOCALE} />
 	<meta property="og:image" content={OG_IMAGE_URL} />
+	<meta property="og:image:width" content={OG_IMAGE_WIDTH} />
+	<meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+	<meta property="og:image:alt" content={OG_IMAGE_ALT} />
+	<meta name="twitter:card" content={TWITTER_CARD} />
+	<meta name="twitter:title" content={pageTitle} />
+	<meta name="twitter:description" content={pageDescription} />
+	<meta name="twitter:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <div class="flex flex-1 flex-col bg-bg">
