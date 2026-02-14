@@ -4,12 +4,12 @@ import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 
 const COLLEGE_AGENT_SEED = {
-	publicKey: 'cca-college-of-crustaceous-arms-root-key-v1',
+	publicKey: 'College of Crustaceous Arms',
 	displayName: 'College of Crustaceous Arms',
-	ccaNumber: 0,
+	ccaNumber: 1,
 	generation: 1,
 	bio: 'Sovereign registry and granting authority of the Clawdex'
-} as const;
+};
 
 export const ensureCollegeAgent = mutation({
 	args: {},
