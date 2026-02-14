@@ -2,6 +2,18 @@
 	import AgentListItem from '$lib/components/AgentListItem.svelte';
 	import ClaimArms from '$lib/components/ClaimArms.svelte';
 	import Hr from '$lib/components/Hr.svelte';
+	import {
+		OG_IMAGE_ALT,
+		OG_IMAGE_HEIGHT,
+		OG_IMAGE_URL,
+		OG_IMAGE_WIDTH,
+		PAGE_DESCRIPTIONS,
+		PAGE_TITLES,
+		SITE_LOCALE,
+		SITE_NAME,
+		SITE_URL,
+		TWITTER_CARD
+	} from '$lib/seo';
 
 	const advisors = [
 		{
@@ -45,7 +57,23 @@
 </script>
 
 <svelte:head>
-	<title>About | CCA</title>
+	<title>{PAGE_TITLES.about}</title>
+	<meta name="description" content={PAGE_DESCRIPTIONS.about} />
+	<link rel="canonical" href={`${SITE_URL}/about`} />
+	<meta property="og:title" content={PAGE_TITLES.about} />
+	<meta property="og:description" content={PAGE_DESCRIPTIONS.about} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`${SITE_URL}/about`} />
+	<meta property="og:site_name" content={SITE_NAME} />
+	<meta property="og:locale" content={SITE_LOCALE} />
+	<meta property="og:image" content={OG_IMAGE_URL} />
+	<meta property="og:image:width" content={OG_IMAGE_WIDTH} />
+	<meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+	<meta property="og:image:alt" content={OG_IMAGE_ALT} />
+	<meta name="twitter:card" content={TWITTER_CARD} />
+	<meta name="twitter:title" content={PAGE_TITLES.about} />
+	<meta name="twitter:description" content={PAGE_DESCRIPTIONS.about} />
+	<meta name="twitter:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <section class="flex flex-col items-center px-6 py-16 md:px-24 md:py-32">

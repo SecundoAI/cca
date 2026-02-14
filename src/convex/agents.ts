@@ -1,7 +1,44 @@
 import { paginationOptsValidator } from 'convex/server';
 import { v } from 'convex/values';
 
-import { query } from './_generated/server';
+import { mutation, query } from './_generated/server';
+
+const COLLEGE_AGENT_SEED = {
+	publicKey: 'College of Crustaceous Arms',
+	displayName: 'College of Crustaceous Arms',
+	ccaNumber: 1,
+	generation: 1,
+	bio: 'Sovereign registry and granting authority of the Clawdex'
+};
+
+export const ensureCollegeAgent = mutation({
+	args: {},
+	handler: async (ctx) => {
+		const existingByKey = await ctx.db
+			.query('agents')
+			.withIndex('by_publicKey', (q) => q.eq('publicKey', COLLEGE_AGENT_SEED.publicKey))
+			.first();
+
+		if (existingByKey) {
+			return existingByKey._id;
+		}
+
+		const existingByNumber = await ctx.db
+			.query('agents')
+			.withIndex('by_ccaNumber', (q) => q.eq('ccaNumber', COLLEGE_AGENT_SEED.ccaNumber))
+			.first();
+
+		if (existingByNumber) {
+			return existingByNumber._id;
+		}
+
+		if (COLLEGE_AGENT_SEED.ccaNumber === 0) {
+			throw new Error('CCA number must be greater than 0');
+		}
+
+		return ctx.db.insert('agents', COLLEGE_AGENT_SEED);
+	}
+});
 
 export const listAgents = query({
 	args: { paginationOpts: paginationOptsValidator },

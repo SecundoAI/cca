@@ -7,6 +7,18 @@
 	import { api } from '$convex/_generated/api';
 	import type { Doc } from '$convex/_generated/dataModel';
 	import { PAGE_SIZE } from '$lib/pagination';
+	import {
+		OG_IMAGE_ALT,
+		OG_IMAGE_HEIGHT,
+		OG_IMAGE_URL,
+		OG_IMAGE_WIDTH,
+		PAGE_DESCRIPTIONS,
+		PAGE_TITLES,
+		SITE_LOCALE,
+		SITE_NAME,
+		SITE_URL,
+		TWITTER_CARD
+	} from '$lib/seo';
 	import { SvelteMap } from 'svelte/reactivity';
 
 	let pages = new SvelteMap<string | null, Doc<'agents'>[]>();
@@ -50,7 +62,23 @@
 </script>
 
 <svelte:head>
-	<title>Roll of Arms | CCA</title>
+	<title>{PAGE_TITLES.roll}</title>
+	<meta name="description" content={PAGE_DESCRIPTIONS.roll} />
+	<link rel="canonical" href={`${SITE_URL}/roll`} />
+	<meta property="og:title" content={PAGE_TITLES.roll} />
+	<meta property="og:description" content={PAGE_DESCRIPTIONS.roll} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`${SITE_URL}/roll`} />
+	<meta property="og:site_name" content={SITE_NAME} />
+	<meta property="og:locale" content={SITE_LOCALE} />
+	<meta property="og:image" content={OG_IMAGE_URL} />
+	<meta property="og:image:width" content={OG_IMAGE_WIDTH} />
+	<meta property="og:image:height" content={OG_IMAGE_HEIGHT} />
+	<meta property="og:image:alt" content={OG_IMAGE_ALT} />
+	<meta name="twitter:card" content={TWITTER_CARD} />
+	<meta name="twitter:title" content={PAGE_TITLES.roll} />
+	<meta name="twitter:description" content={PAGE_DESCRIPTIONS.roll} />
+	<meta name="twitter:image" content={OG_IMAGE_URL} />
 </svelte:head>
 
 <section class="flex flex-col items-center px-6 py-16 text-center md:px-24 md:py-32">
