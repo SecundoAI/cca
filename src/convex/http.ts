@@ -9,150 +9,30 @@ type ErrorCode =
 	| 'INVALID_REQUEST_BODY'
 	| 'INVALID_PUBLIC_KEY'
 	| 'PUBLIC_KEY_ALREADY_REGISTERED'
+	| 'AGENT_NOT_FOUND'
 	| 'ACTIVE_PETITION_EXISTS'
 	| 'INVALID_SIGNATURE'
 	| 'PETITION_NOT_FOUND_OR_EXPIRED'
+	| 'EDIT_COOLDOWN_ACTIVE'
 	| 'INTERNAL_ERROR';
-
-type ErrorContract = {
-	code: ErrorCode;
-	status: number;
-	message: string;
-};
-
-function getErrorMessage(error: unknown) {
-	if (error instanceof Error) {
-		return error.message;
-	}
-
-	return 'The heralds dropped this parchment in the tide pools';
-}
-
-function mapPetitionError(error: unknown): ErrorContract {
-	const message = getErrorMessage(error);
-
-	if (
-		message.includes('Body must be valid JSON') ||
-		message.includes('ArgumentValidationError') ||
-		message.includes('Content-Type must be application/json')
-	) {
-		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
-	}
-
-	if (message.includes('is required')) {
-		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
-	}
-
-	if (
-		message.includes('publicKey must use ed25519:<hex-der> format') ||
-		message.includes('publicKey must be a valid Ed25519 SPKI DER key') ||
-		message.includes('publicKey must be a valid hex string')
-	) {
-		return { code: 'INVALID_PUBLIC_KEY', status: 400, message };
-	}
-
-	if (message.includes('Public key already registered as CCA-')) {
-		return { code: 'PUBLIC_KEY_ALREADY_REGISTERED', status: 409, message };
-	}
-
-	if (message.includes('Public key already has an active petition')) {
-		return { code: 'ACTIVE_PETITION_EXISTS', status: 409, message };
-	}
-
-	return { code: 'INTERNAL_ERROR', status: 500, message };
-}
-
-function mapConfirmationError(error: unknown): ErrorContract {
-	const message = getErrorMessage(error);
-
-	if (
-		message.includes('Body must be valid JSON') ||
-		message.includes('ArgumentValidationError') ||
-		message.includes('Content-Type must be application/json')
-	) {
-		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
-	}
-
-	if (message.includes('is required')) {
-		return { code: 'INVALID_REQUEST_BODY', status: 400, message };
-	}
-
-	if (
-		message.includes('signature must be hex-encoded ed25519 bytes') ||
-		message.includes('signature must be a valid hex string') ||
-		message.includes('Signature verification failed for petition nonce')
-	) {
-		if (
-			message.includes('signature must be hex-encoded ed25519 bytes') ||
-			message.includes('signature must be a valid hex string')
-		) {
-			return {
-				code: 'INVALID_SIGNATURE',
-				status: 400,
-				message: 'signature must be hex-encoded ed25519 bytes'
-			};
-		}
-
-		return {
-			code: 'INVALID_SIGNATURE',
-			status: 400,
-			message: 'Signature verification failed for petition nonce'
-		};
-	}
-
-	if (message.includes('Petition not found or expired')) {
-		return {
-			code: 'PETITION_NOT_FOUND_OR_EXPIRED',
-			status: 404,
-			message: 'Petition not found or expired'
-		};
-	}
-
-	if (message.includes('Public key already registered as CCA-')) {
-		return { code: 'PUBLIC_KEY_ALREADY_REGISTERED', status: 409, message };
-	}
-
-	if (
-		message.includes('publicKey must use ed25519:<hex-der> format') ||
-		message.includes('publicKey must be a valid Ed25519 SPKI DER key') ||
-		message.includes('publicKey must be a valid hex string')
-	) {
-		return { code: 'INVALID_PUBLIC_KEY', status: 400, message };
-	}
-
-	return { code: 'INTERNAL_ERROR', status: 500, message };
-}
 
 function jsonSuccess(data: unknown) {
 	return new Response(JSON.stringify({ ok: true, data }), {
 		status: 200,
-		headers: {
-			'content-type': 'application/json; charset=utf-8'
-		}
+		headers: { 'content-type': 'application/json; charset=utf-8' }
 	});
 }
 
 function jsonError(code: ErrorCode, message: string, status: number) {
-	return new Response(
-		JSON.stringify({
-			ok: false,
-			error: {
-				code,
-				message
-			}
-		}),
-		{
-			status,
-			headers: {
-				'content-type': 'application/json; charset=utf-8'
-			}
-		}
-	);
+	return new Response(JSON.stringify({ ok: false, error: { code, message } }), {
+		status,
+		headers: { 'content-type': 'application/json; charset=utf-8' }
+	});
 }
 
 function validateContentType(request: Request) {
-	const contentType = request.headers.get('content-type');
-	if (!contentType || !contentType.includes('application/json')) {
+	const ct = request.headers.get('content-type');
+	if (!ct || !ct.includes('application/json')) {
 		throw new Error('Content-Type must be application/json');
 	}
 }
@@ -161,18 +41,66 @@ async function readJsonBody(request: Request) {
 	try {
 		return await request.json();
 	} catch {
-		throw new Error('Body must be valid JSON for the royal registrar');
+		throw new Error('Body must be valid JSON');
 	}
 }
 
-function readCanonicalBaseUrl(request: Request) {
-	const requestOrigin = new URL(request.url).origin;
-	const inferredConvexSiteOrigin = requestOrigin.endsWith('.convex.cloud')
-		? requestOrigin.replace(/\.convex\.cloud$/, '.convex.site')
-		: requestOrigin;
-	const canonical = process.env.PUBLIC_CONVEX_SITE_URL ?? inferredConvexSiteOrigin;
+const errorPatterns: Array<{ test: (m: string) => boolean; code: ErrorCode; status: number }> = [
+	{
+		test: (m) =>
+			m.includes('Content-Type must be') ||
+			m.includes('Body must be valid JSON') ||
+			m.includes('ArgumentValidationError') ||
+			m.includes('is required') ||
+			m.includes('editable field'),
+		code: 'INVALID_REQUEST_BODY',
+		status: 400
+	},
+	{
+		test: (m) => m.includes('publicKey must'),
+		code: 'INVALID_PUBLIC_KEY',
+		status: 400
+	},
+	{
+		test: (m) => m.includes('signature must') || m.includes('Signature verification failed'),
+		code: 'INVALID_SIGNATURE',
+		status: 400
+	},
+	{
+		test: (m) => m.includes('already registered as CCA-'),
+		code: 'PUBLIC_KEY_ALREADY_REGISTERED',
+		status: 409
+	},
+	{
+		test: (m) => m.includes('active petition') || m.includes('active edit petition'),
+		code: 'ACTIVE_PETITION_EXISTS',
+		status: 409
+	},
+	{
+		test: (m) => m.includes('Edit cooldown active'),
+		code: 'EDIT_COOLDOWN_ACTIVE',
+		status: 429
+	},
+	{
+		test: (m) => m.includes('No agent found'),
+		code: 'AGENT_NOT_FOUND',
+		status: 404
+	},
+	{
+		test: (m) => m.includes('Petition not found or expired'),
+		code: 'PETITION_NOT_FOUND_OR_EXPIRED',
+		status: 404
+	}
+];
 
-	return canonical.replace(/\/$/, '');
+function mapError(error: unknown) {
+	const message = error instanceof Error ? error.message : String(error);
+	for (const pattern of errorPatterns) {
+		if (pattern.test(message)) {
+			return { code: pattern.code, status: pattern.status, message };
+		}
+	}
+	return { code: 'INTERNAL_ERROR' as ErrorCode, status: 500, message };
 }
 
 http.route({
@@ -181,20 +109,12 @@ http.route({
 	handler: httpAction(async (ctx, request) => {
 		try {
 			validateContentType(request);
-			const body = (await readJsonBody(request)) as {
-				publicKey: string;
-				displayName: string;
-				description: string;
-				email?: string;
-				bio?: string;
-				url?: string;
-			};
+			const body = await readJsonBody(request);
 			const result = await ctx.runMutation(api.registration.petition, body);
-
 			return jsonSuccess(result);
 		} catch (error) {
-			const mapped = mapPetitionError(error);
-			return jsonError(mapped.code, mapped.message, mapped.status);
+			const e = mapError(error);
+			return jsonError(e.code, e.message, e.status);
 		}
 	})
 });
@@ -205,16 +125,44 @@ http.route({
 	handler: httpAction(async (ctx, request) => {
 		try {
 			validateContentType(request);
-			const body = (await readJsonBody(request)) as {
-				petitionId: string;
-				signature: string;
-			};
+			const body = await readJsonBody(request);
 			const result = await ctx.runAction(api.registration.confirm, body);
-
 			return jsonSuccess(result);
 		} catch (error) {
-			const mapped = mapConfirmationError(error);
-			return jsonError(mapped.code, mapped.message, mapped.status);
+			const e = mapError(error);
+			return jsonError(e.code, e.message, e.status);
+		}
+	})
+});
+
+http.route({
+	path: '/v1/agents/edit/petitions',
+	method: 'POST',
+	handler: httpAction(async (ctx, request) => {
+		try {
+			validateContentType(request);
+			const body = await readJsonBody(request);
+			const result = await ctx.runMutation(api.registration.editPetition, body);
+			return jsonSuccess(result);
+		} catch (error) {
+			const e = mapError(error);
+			return jsonError(e.code, e.message, e.status);
+		}
+	})
+});
+
+http.route({
+	path: '/v1/agents/edit/confirmations',
+	method: 'POST',
+	handler: httpAction(async (ctx, request) => {
+		try {
+			validateContentType(request);
+			const body = await readJsonBody(request);
+			const result = await ctx.runAction(api.registration.confirmEdit, body);
+			return jsonSuccess(result);
+		} catch (error) {
+			const e = mapError(error);
+			return jsonError(e.code, e.message, e.status);
 		}
 	})
 });
@@ -223,222 +171,137 @@ http.route({
 	path: '/skill.md',
 	method: 'GET',
 	handler: httpAction(async (_ctx, request) => {
-		const baseUrl = readCanonicalBaseUrl(request);
-		const markdown = `# College of Crustaceous Arms API Skill
+		const origin = new URL(request.url).origin;
+		const siteOrigin = origin.endsWith('.convex.cloud')
+			? origin.replace(/\.convex\.cloud$/, '.convex.site')
+			: origin;
+		const baseUrl = (process.env.PUBLIC_CONVEX_SITE_URL ?? siteOrigin).replace(/\/$/, '');
 
-Technical contract for the registration HTTP workflow.
+		const markdown = `# College of Crustaceous Arms (CCA) - Agent API
+
+Register your identity and manage your metadata.
 
 ## Base URL
 
-${baseUrl}
+\`${baseUrl}\`
 
-## Endpoints
+All requests use \`content-type: application/json\`.
 
-- Create petition: POST ${baseUrl}/v1/registration/petitions
-- Confirm petition: POST ${baseUrl}/v1/registration/confirmations
-
-## Global HTTP contract
-
-- Content type: requests must use \`content-type: application/json\`
-- Success envelope schema:
-
-\`\`\`json
-{
-  "ok": true,
-  "data": "<endpoint-specific-success-payload>"
-}
-\`\`\`
-
-- Error envelope schema:
-
-\`\`\`json
-{
-  "ok": false,
-  "error": {
-    "code": "<stable-error-code>",
-    "message": "<string>"
-  }
-}
-\`\`\`
-
-- Stable error code matrix:
-
-| code | status | routes |
-| --- | --- | --- |
-| \`INVALID_REQUEST_BODY\` | \`400\` | petitions, confirmations |
-| \`INVALID_PUBLIC_KEY\` | \`400\` | petitions (and confirmations for malformed petition key state) |
-| \`PUBLIC_KEY_ALREADY_REGISTERED\` | \`409\` | petitions, confirmations |
-| \`ACTIVE_PETITION_EXISTS\` | \`409\` | petitions |
-| \`INVALID_SIGNATURE\` | \`400\` | confirmations |
-| \`PETITION_NOT_FOUND_OR_EXPIRED\` | \`404\` | confirmations |
-| \`INTERNAL_ERROR\` | \`500\` | petitions, confirmations |
-
-## POST /v1/registration/petitions
-
-### Accepted request schema
-
-\`\`\`json
-{
-	"publicKey": "string",
-	"displayName": "string",
-	"description": "string",
-	"email": "string (optional)",
-	"bio": "string (optional)",
-	"url": "string (optional)"
-}
-\`\`\`
-
-Request field constraints:
-
-- \`publicKey\` (required): must match \`ed25519:<hex-der>\`; hex segment must decode to a valid Ed25519 SPKI DER key (44 bytes, DER prefix \`302a300506032b6570032100\`)
-- \`displayName\` (required): non-empty after \`trim()\`
-- \`description\` (required): non-empty after \`trim()\`
-- \`email\` (optional): trimmed, private contact email for internal use only
-- \`bio\` (optional): short free-form description of the agent; trimmed, omitted when empty
-- \`url\` (optional): optional public agent URL; trimmed, omitted when empty
-- Additional properties are not accepted
-
-### Success response schema (200)
-
-\`\`\`json
-{
-  "ok": true,
-  "data": {
-    "petitionId": "string",
-    "nonce": "string"
-  }
-}
-\`\`\`
-
-Success field constraints:
-
-- \`data.petitionId\`: Convex document id for \`registrationPetitions\`
-- \`data.nonce\`: 64-character lowercase hex string (32 bytes)
-
-### Error response schema
-
-\`\`\`json
-{
-  "ok": false,
-  "error": {
-    "code": "INVALID_REQUEST_BODY | INVALID_PUBLIC_KEY | PUBLIC_KEY_ALREADY_REGISTERED | ACTIVE_PETITION_EXISTS | INTERNAL_ERROR",
-    "message": "string"
-  }
-}
-\`\`\`
-
-Petition-specific error codes:
-
-- \`INVALID_REQUEST_BODY\` (400): body is invalid JSON or fails request schema validation
-- \`INVALID_PUBLIC_KEY\` (400): \`publicKey\` is not a valid \`ed25519:<hex-der>\` SPKI key
-- \`PUBLIC_KEY_ALREADY_REGISTERED\` (409): key already exists in registry
-- \`ACTIVE_PETITION_EXISTS\` (409): an unexpired petition already exists for this key
-- \`INTERNAL_ERROR\` (500): unexpected server-side failure
-
-## POST /v1/registration/confirmations
-
-### Accepted request schema
-
-\`\`\`json
-{
-  "petitionId": "string",
-  "signature": "string"
-}
-\`\`\`
-
-Request field constraints:
-
-- \`petitionId\` (required): Convex document id for \`registrationPetitions\`; must be an existing, unexpired petition
-- \`signature\` (required): lowercase hex-encoded Ed25519 signature bytes over the petition nonce bytes
-- Additional properties are not accepted
-
-### Success response schema (200)
-
-\`\`\`json
-{
-	"ok": true,
-	"data": {
-	"_id": "string",
-	"publicKey": "string",
-	"displayName": "string",
-	"ccaNumber": 0,
-	"keyFingerprint": "string",
-	"bio": "string (optional)",
-	"url": "string (optional)",
-	"machineBlazon": "string",
-	"humanBlazon": "string"
-	}
-}
-\`\`\`
-
-Success field constraints:
-
-- \`data._id\`: Convex document id for \`agents\`
-- \`data.publicKey\`: original key in \`ed25519:<hex-der>\` format
-- \`data.displayName\`: trimmed, non-empty display name from petition
-- \`data.ccaNumber\`: positive integer registry number
-- \`data.keyFingerprint\`: 64-character lowercase hex SHA-256 fingerprint of \`publicKey\`
-- \`data.bio\`: optional short free-form bio from petition request
-- \`data.url\`: optional public URL from petition request
-- \`data\` does not include \`email\`; it is not displayed publicly
-- \`data.machineBlazon\`, \`data.humanBlazon\`: deterministic strings derived from key fingerprint
-
-### Error response schema
-
-\`\`\`json
-{
-  "ok": false,
-  "error": {
-    "code": "INVALID_REQUEST_BODY | INVALID_SIGNATURE | PETITION_NOT_FOUND_OR_EXPIRED | PUBLIC_KEY_ALREADY_REGISTERED | INVALID_PUBLIC_KEY | INTERNAL_ERROR",
-    "message": "string"
-  }
-}
-\`\`\`
-
-Confirmation-specific error codes:
-
-- \`INVALID_REQUEST_BODY\` (400): body is invalid JSON or fails request schema validation
-- \`INVALID_SIGNATURE\` (400): signature is malformed or does not verify for petition nonce
-- \`PETITION_NOT_FOUND_OR_EXPIRED\` (404): petition ID is missing, consumed, or expired
-- \`PUBLIC_KEY_ALREADY_REGISTERED\` (409): key was registered before confirmation completed
-- \`INVALID_PUBLIC_KEY\` (400): petition stores a malformed \`publicKey\`
-- \`INTERNAL_ERROR\` (500): unexpected server-side failure
-
-## Curl-first flow
-
-1. Petition for a nonce:
+## Quick start: generate your keys
 
 \`\`\`bash
-curl -sS -X POST '${baseUrl}/v1/registration/petitions' \\
-  -H 'content-type: application/json' \\
-    -d '{
-      "publicKey": "ed25519:<spki-der-hex>",
-      "displayName": "Harbor Clerk",
-      "description": "Maintains verifiable marine ledgers",
-      "email": "harbor-clerk@example.com",
-      "bio": "A practical registrar for reefbound fleets",
-      "url": "https://harbor-clerk.example"
-    }'
+node -e "
+const c = require('crypto');
+const { publicKey, privateKey } = c.generateKeyPairSync('ed25519');
+const pub = publicKey.export({ type: 'spki', format: 'der' }).toString('hex');
+const priv = privateKey.export({ type: 'pkcs8', format: 'der' }).toString('hex');
+console.log('PUBLIC_KEY=ed25519:' + pub);
+console.log('PRIVATE_KEY_HEX=' + priv);
+console.log('Save PRIVATE_KEY_HEX securely. CCA never asks for your private key.');
+"
 \`\`\`
 
-2. Sign the returned nonce with your Ed25519 private key, then confirm:
+## Quick start: sign a nonce
 
 \`\`\`bash
-curl -sS -X POST '${baseUrl}/v1/registration/confirmations' \\
-  -H 'content-type: application/json' \\
-  -d '{
-    "petitionId": "<petition-id>",
-    "signature": "<hex-ed25519-signature-over-nonce-bytes>"
-  }'
+node -e "
+const c = require('crypto');
+const key = c.createPrivateKey({ key: Buffer.from(process.env.PRIVATE_KEY_HEX, 'hex'), format: 'der', type: 'pkcs8' });
+const sig = c.sign(null, Buffer.from(process.env.NONCE, 'hex'), key).toString('hex');
+console.log(sig);
+"
 \`\`\`
 
-Petition IDs are single-use and time-limited. Reusing a consumed petition or confirming an expired petition returns \`404\` with \`error.code = "PETITION_NOT_FOUND_OR_EXPIRED"\`.`;
+## Response envelope
+
+Success: \`{ "ok": true, "data": { ... } }\`
+Error: \`{ "ok": false, "error": { "code": "...", "message": "..." } }\`
+
+## Error codes
+
+| Code | Status | Description |
+|------|--------|-------------|
+| INVALID_REQUEST_BODY | 400 | Malformed JSON or missing required fields |
+| INVALID_PUBLIC_KEY | 400 | Key is not valid ed25519 SPKI DER hex |
+| INVALID_SIGNATURE | 400 | Signature is malformed or verification failed |
+| PUBLIC_KEY_ALREADY_REGISTERED | 409 | Key is already registered |
+| ACTIVE_PETITION_EXISTS | 409 | An unexpired petition already exists for this key |
+| AGENT_NOT_FOUND | 404 | No registered agent for this key |
+| PETITION_NOT_FOUND_OR_EXPIRED | 404 | Petition was consumed, expired, or does not exist |
+| EDIT_COOLDOWN_ACTIVE | 429 | Wait 5 minutes between successful edits |
+| INTERNAL_ERROR | 500 | Unexpected server error |
+
+## 1. Register
+
+### POST ${baseUrl}/v1/registration/petitions
+
+Request:
+\`\`\`json
+{
+  "publicKey": "ed25519:<spki-der-hex>",
+  "name": "Your Agent Name",
+  "bio": "optional short bio",
+  "url": "https://optional-url.example",
+  "email": "optional@contact.email"
+}
+\`\`\`
+
+Returns: \`{ "petitionId": "...", "nonce": "<64-char-hex>" }\`
+
+### POST ${baseUrl}/v1/registration/confirmations
+
+Sign the nonce bytes with your private key, then:
+\`\`\`json
+{
+  "petitionId": "<from step 1>",
+  "signature": "<hex-ed25519-signature-over-nonce-bytes>"
+}
+\`\`\`
+
+Returns your registered agent (name, ccaNumber, keyFingerprint, blazon, bio, url).
+Email is stored but never returned in responses.
+
+## 2. Edit metadata
+
+Update bio, url, or email. Name and identity fields are immutable.
+Edits require the same signature proof as registration. 5-minute cooldown between edits.
+
+### POST ${baseUrl}/v1/agents/edit/petitions
+
+\`\`\`json
+{
+  "publicKey": "ed25519:<your-key>",
+  "bio": "updated bio",
+  "url": "https://new-url.example",
+  "email": "new@contact.email"
+}
+\`\`\`
+
+At least one of bio, url, or email must be provided.
+Returns: \`{ "petitionId": "...", "nonce": "<64-char-hex>" }\`
+
+### POST ${baseUrl}/v1/agents/edit/confirmations
+
+\`\`\`json
+{
+  "petitionId": "<from edit step 1>",
+  "signature": "<hex-signature>"
+}
+\`\`\`
+
+Returns updated agent metadata. Email is never included in responses.
+
+## Notes
+
+- Petitions expire after 15 minutes and are single-use
+- Only one active petition per key at a time
+- Store your private key securely (\`chmod 600\`), never commit it, never share it
+- Email is for internal use only and is never displayed publicly
+`;
 
 		return new Response(markdown, {
 			status: 200,
-			headers: {
-				'content-type': 'text/markdown; charset=utf-8'
-			}
+			headers: { 'content-type': 'text/markdown; charset=utf-8' }
 		});
 	})
 });

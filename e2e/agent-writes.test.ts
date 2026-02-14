@@ -7,13 +7,13 @@ test.beforeEach(async () => {
 });
 
 test('rejects duplicate CCA numbers at write time', async () => {
-	await seedAgent(buildAgent({ ccaNumber: 77, displayName: 'First claimant' }));
+	await seedAgent(buildAgent({ ccaNumber: 77, name: 'First claimant' }));
 
 	await expect(
 		seedAgent(
 			buildAgent({
 				ccaNumber: 77,
-				displayName: 'Second claimant',
+				name: 'Second claimant',
 				publicKey: 'test-key-77-b'
 			})
 		)

@@ -34,8 +34,8 @@ test('paginates with "See more arms" button', async ({ page }) => {
 });
 
 test('displays seeded agents', async ({ page }) => {
-	await seedAgent(buildAgent({ ccaNumber: 1, displayName: 'Test Agent Alpha' }));
-	await seedAgent(buildAgent({ ccaNumber: 2, displayName: 'Test Agent Beta' }));
+	await seedAgent(buildAgent({ ccaNumber: 1, name: 'Test Agent Alpha' }));
+	await seedAgent(buildAgent({ ccaNumber: 2, name: 'Test Agent Beta' }));
 
 	await page.goto('/');
 	await page.getByRole('navigation').getByRole('link', { name: 'Roll of Arms' }).click();

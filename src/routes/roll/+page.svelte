@@ -123,7 +123,7 @@
 				{:else if allAgents.length > 0}
 					{#each allAgents as agent (agent._id)}
 						<AgentListItem
-							name={agent.displayName}
+							name={agent.name}
 							publicKey={agent.publicKey}
 							ccaNumber={agent.ccaNumber}
 							generation={agent.generation}
