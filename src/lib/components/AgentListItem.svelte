@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { captureExceptionWithContext } from '$lib/sentry';
 	import { generateSigilFromKey } from '$lib/sigil';
 	import Badge from './Badge.svelte';
 	import Sigil from './Sigil.svelte';
@@ -25,7 +26,14 @@
 				if (!stale) accentColor = sigil.accentColor;
 			})
 			.catch((error) => {
-				if (!stale) console.error('Failed to generate sigil:', error);
+				if (!stale) {
+					captureExceptionWithContext(error, {
+						feature: 'sigil',
+						action: 'generate_list_item_sigil',
+						route: '/roll',
+						agentId: String(ccaNumber)
+					});
+				}
 			});
 		return () => {
 			stale = true;

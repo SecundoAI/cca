@@ -5,6 +5,7 @@
 		sha256FromHex,
 		type SigilData
 	} from '$lib/sigil';
+	import { captureExceptionWithContext } from '$lib/sentry';
 
 	interface Props {
 		key?: string;
@@ -24,9 +25,16 @@
 			const hashBytes = sha256FromHex(hash);
 			sigilData = generateSigilFromHash(hashBytes);
 		} else if (key) {
-			generateSigilFromKey(key).then((data) => {
-				sigilData = data;
-			});
+			generateSigilFromKey(key)
+				.then((data) => {
+					sigilData = data;
+				})
+				.catch((error) => {
+					captureExceptionWithContext(error, {
+						feature: 'sigil',
+						action: 'generate_sigil_component'
+					});
+				});
 		}
 	});
 </script>

@@ -163,8 +163,11 @@ http.route({
 			});
 			return jsonSuccess(result);
 		} catch (error) {
-			const e = mapError(error);
-			return jsonError(e.code, e.message, e.status);
+			const mapped = mapError(error);
+			if (mapped.code === 'INTERNAL_ERROR') {
+				console.error(error);
+			}
+			return jsonError(mapped.code, mapped.message, mapped.status);
 		}
 	})
 });
@@ -182,8 +185,11 @@ http.route({
 			});
 			return jsonSuccess(result);
 		} catch (error) {
-			const e = mapError(error);
-			return jsonError(e.code, e.message, e.status);
+			const mapped = mapError(error);
+			if (mapped.code === 'INTERNAL_ERROR') {
+				console.error(error);
+			}
+			return jsonError(mapped.code, mapped.message, mapped.status);
 		}
 	})
 });
@@ -203,8 +209,11 @@ http.route({
 			});
 			return jsonSuccess(result);
 		} catch (error) {
-			const e = mapError(error);
-			return jsonError(e.code, e.message, e.status);
+			const mapped = mapError(error);
+			if (mapped.code === 'INTERNAL_ERROR') {
+				console.error(error);
+			}
+			return jsonError(mapped.code, mapped.message, mapped.status);
 		}
 	})
 });
@@ -222,8 +231,11 @@ http.route({
 			});
 			return jsonSuccess(result);
 		} catch (error) {
-			const e = mapError(error);
-			return jsonError(e.code, e.message, e.status);
+			const mapped = mapError(error);
+			if (mapped.code === 'INTERNAL_ERROR') {
+				console.error(error);
+			}
+			return jsonError(mapped.code, mapped.message, mapped.status);
 		}
 	})
 });
