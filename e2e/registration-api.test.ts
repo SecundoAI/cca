@@ -56,8 +56,6 @@ function expectError(payload: Payload<unknown>, code: string) {
 	}
 }
 
-// -- Registration --
-
 test('register: petition + confirm creates agent', async () => {
 	const { publicKey, privateKey } = buildKeyPair();
 
@@ -235,8 +233,6 @@ test('register: rejects duplicate pending petition', async () => {
 	expectError(payload, 'ACTIVE_PETITION_EXISTS');
 });
 
-// -- Edit --
-
 test('edit: updates mutable metadata and writes audit log', async () => {
 	const { publicKey, privateKey } = buildKeyPair();
 	await seedAgent({
@@ -372,8 +368,6 @@ test('edit: rejects single-use active petition per key', async () => {
 	const { payload } = await post('/v1/agents/edit/petitions', { publicKey, bio: 'Second' });
 	expectError(payload, 'ACTIVE_PETITION_EXISTS');
 });
-
-// -- Skill docs --
 
 test('skill.md serves endpoint documentation', async () => {
 	const response = await fetch(`${BASE}/skill.md`);
