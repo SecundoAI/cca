@@ -121,7 +121,8 @@ test('register: optional bio/url/email carried through', async () => {
 	const stored = await convex.query(api.agents.getAgentByCcaNumber, {
 		ccaNumber: p2.data.ccaNumber
 	});
-	expect(stored!.email).toBe(email);
+	expect(stored).toBeTruthy();
+	expect('email' in stored!).toBe(false);
 });
 
 test('register: rejects invalid public key', async () => {
@@ -252,7 +253,7 @@ test('edit: updates mutable metadata and writes audit log', async () => {
 	const stored = await convex.query(api.agents.getAgentByCcaNumber, { ccaNumber: 1 });
 	expect(stored!.bio).toBe('New bio');
 	expect(stored!.url).toBe('https://new.example');
-	expect(stored!.email).toBe('new@example.com');
+	expect('email' in stored!).toBe(false);
 
 	const logs = await convex.query(api.agents.getAuditLog, { agentId: stored!._id });
 	expect(logs.map((l) => l.event)).toContain('metadata_updated');

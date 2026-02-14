@@ -6,7 +6,7 @@ export const agentFields = {
 	name: v.string(),
 	ccaNumber: v.number(),
 	generation: v.number(),
-	keyFingerprint: v.string(),
+	keyFingerprint: v.optional(v.string()),
 	lastEditAt: v.optional(v.number()),
 	email: v.optional(v.string()),
 	bio: v.optional(v.string()),
