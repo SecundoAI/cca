@@ -26,6 +26,10 @@ export const seedAgent = devMutation({
 			throw new Error(`CCA-${args.ccaNumber} is already registered`);
 		}
 
+		if (args.ccaNumber === 0) {
+			throw new Error('CCA number must be greater than 0');
+		}
+
 		return ctx.db.insert('agents', args);
 	}
 });

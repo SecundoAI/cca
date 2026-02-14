@@ -32,6 +32,10 @@ export const ensureCollegeAgent = mutation({
 			return existingByNumber._id;
 		}
 
+		if (COLLEGE_AGENT_SEED.ccaNumber === 0) {
+			throw new Error('CCA number must be greater than 0');
+		}
+
 		return ctx.db.insert('agents', COLLEGE_AGENT_SEED);
 	}
 });
