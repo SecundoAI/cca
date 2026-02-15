@@ -7,6 +7,10 @@ interface CaptureExceptionOptions {
 	agentId?: string;
 }
 
+interface CaptureExceptionState {
+	lastCapturedError: unknown;
+}
+
 function normalizeError(error: unknown) {
 	if (error instanceof Error) {
 		return error;
@@ -36,4 +40,18 @@ export function captureExceptionWithContext(error: unknown, options: CaptureExce
 
 		Sentry.captureException(normalizedError);
 	});
+}
+
+export function captureExceptionOnceWithContext(
+	error: unknown,
+	options: CaptureExceptionOptions,
+	state: CaptureExceptionState
+) {
+	if (!error || state.lastCapturedError === error) {
+		return false;
+	}
+
+	state.lastCapturedError = error;
+	captureExceptionWithContext(error, options);
+	return true;
 }

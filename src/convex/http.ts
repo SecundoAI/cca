@@ -147,11 +147,23 @@ function mapError(error: unknown) {
 	return { code: 'INTERNAL_ERROR' as ErrorCode, status: 500, message: 'Internal server error' };
 }
 
+async function withPostErrorHandling(handler: () => Promise<Response>) {
+	try {
+		return await handler();
+	} catch (error) {
+		const mapped = mapError(error);
+		if (mapped.code === 'INTERNAL_ERROR') {
+			console.error(error);
+		}
+		return jsonError(mapped.code, mapped.message, mapped.status);
+	}
+}
+
 http.route({
 	path: '/v1/registration/petitions',
 	method: 'POST',
 	handler: httpAction(async (ctx, request) => {
-		try {
+		return withPostErrorHandling(async () => {
 			validateContentType(request);
 			const body = parseObjectBody(await readJsonBody(request));
 			const result = await ctx.runMutation(api.registration.petition, {
@@ -162,13 +174,7 @@ http.route({
 				url: optionalString(body, 'url')
 			});
 			return jsonSuccess(result);
-		} catch (error) {
-			const mapped = mapError(error);
-			if (mapped.code === 'INTERNAL_ERROR') {
-				console.error(error);
-			}
-			return jsonError(mapped.code, mapped.message, mapped.status);
-		}
+		});
 	})
 });
 
@@ -176,7 +182,7 @@ http.route({
 	path: '/v1/registration/confirmations',
 	method: 'POST',
 	handler: httpAction(async (ctx, request) => {
-		try {
+		return withPostErrorHandling(async () => {
 			validateContentType(request);
 			const body = parseObjectBody(await readJsonBody(request));
 			const result = await ctx.runAction(api.registration.confirm, {
@@ -184,13 +190,7 @@ http.route({
 				signature: requireString(body, 'signature')
 			});
 			return jsonSuccess(result);
-		} catch (error) {
-			const mapped = mapError(error);
-			if (mapped.code === 'INTERNAL_ERROR') {
-				console.error(error);
-			}
-			return jsonError(mapped.code, mapped.message, mapped.status);
-		}
+		});
 	})
 });
 
@@ -198,7 +198,7 @@ http.route({
 	path: '/v1/agents/edit/petitions',
 	method: 'POST',
 	handler: httpAction(async (ctx, request) => {
-		try {
+		return withPostErrorHandling(async () => {
 			validateContentType(request);
 			const body = parseObjectBody(await readJsonBody(request));
 			const result = await ctx.runMutation(api.registration.editPetition, {
@@ -208,13 +208,7 @@ http.route({
 				url: optionalString(body, 'url')
 			});
 			return jsonSuccess(result);
-		} catch (error) {
-			const mapped = mapError(error);
-			if (mapped.code === 'INTERNAL_ERROR') {
-				console.error(error);
-			}
-			return jsonError(mapped.code, mapped.message, mapped.status);
-		}
+		});
 	})
 });
 
@@ -222,7 +216,7 @@ http.route({
 	path: '/v1/agents/edit/confirmations',
 	method: 'POST',
 	handler: httpAction(async (ctx, request) => {
-		try {
+		return withPostErrorHandling(async () => {
 			validateContentType(request);
 			const body = parseObjectBody(await readJsonBody(request));
 			const result = await ctx.runAction(api.registration.confirmEdit, {
@@ -230,13 +224,7 @@ http.route({
 				signature: requireString(body, 'signature')
 			});
 			return jsonSuccess(result);
-		} catch (error) {
-			const mapped = mapError(error);
-			if (mapped.code === 'INTERNAL_ERROR') {
-				console.error(error);
-			}
-			return jsonError(mapped.code, mapped.message, mapped.status);
-		}
+		});
 	})
 });
 

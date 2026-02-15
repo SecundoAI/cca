@@ -14,7 +14,7 @@
 		SITE_URL,
 		TWITTER_CARD
 	} from '$lib/seo';
-	import { captureExceptionWithContext } from '$lib/sentry';
+	import { captureExceptionOnceWithContext, captureExceptionWithContext } from '$lib/sentry';
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 	import type { PageProps } from './$types';
@@ -29,7 +29,7 @@
 	let sigilData = $state<SigilData | null>(null);
 	let copied = $state(false);
 	let copyResetTimeout: ReturnType<typeof setTimeout> | null = null;
-	let lastCapturedAuditLogError: unknown = $state(null);
+	let auditLogErrorCaptureState = $state({ lastCapturedError: null as unknown });
 
 	async function copyToClipboard() {
 		try {
@@ -52,14 +52,17 @@
 	});
 
 	$effect(() => {
-		if (auditLogQuery.error && auditLogQuery.error !== lastCapturedAuditLogError) {
-			captureExceptionWithContext(auditLogQuery.error, {
-				feature: 'registry',
-				action: 'load_audit_log',
-				route: `/agent/${agent.ccaNumber}`,
-				agentId: agent._id
-			});
-			lastCapturedAuditLogError = auditLogQuery.error;
+		if (auditLogQuery.error) {
+			captureExceptionOnceWithContext(
+				auditLogQuery.error,
+				{
+					feature: 'registry',
+					action: 'load_audit_log',
+					route: `/agent/${agent.ccaNumber}`,
+					agentId: agent._id
+				},
+				auditLogErrorCaptureState
+			);
 		}
 	});
 
