@@ -61,3 +61,8 @@ bun install          # Install dependencies
 bun run dev          # Start dev server (run in separate terminal)
 bun run quality      # Format + lint + type check
 ```
+
+## PR Description Requirement
+
+- For any PR linked to an issue, include a standalone closing keyword line in the description: `Closes #NNN`
+- Use `Fixes #NNN` only when needed; do not omit closing keywords for fully resolved issues

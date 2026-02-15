@@ -2,9 +2,9 @@ import { error } from '@sveltejs/kit';
 import { ConvexHttpClient } from 'convex/browser';
 import { PUBLIC_CONVEX_URL } from '$env/static/public';
 import { api } from '$convex/_generated/api';
-import type { PageServerLoad } from './$types';
+import type { PageLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageLoad = async ({ params }) => {
 	const convex = new ConvexHttpClient(PUBLIC_CONVEX_URL);
 	const ccaNumber = Number(params.id);
 	if (!Number.isInteger(ccaNumber) || ccaNumber < 1) {

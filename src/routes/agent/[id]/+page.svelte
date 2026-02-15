@@ -14,6 +14,7 @@
 		SITE_URL,
 		TWITTER_CARD
 	} from '$lib/seo';
+	import { captureExceptionOnceWithContext, captureExceptionWithContext } from '$lib/sentry';
 	import { useQuery } from 'convex-svelte';
 	import { api } from '$convex/_generated/api';
 	import type { PageProps } from './$types';
@@ -28,6 +29,7 @@
 	let sigilData = $state<SigilData | null>(null);
 	let copied = $state(false);
 	let copyResetTimeout: ReturnType<typeof setTimeout> | null = null;
+	let auditLogErrorCaptureState = $state({ lastCapturedError: null as unknown });
 
 	async function copyToClipboard() {
 		try {
@@ -50,12 +52,35 @@
 	});
 
 	$effect(() => {
+		if (auditLogQuery.error) {
+			captureExceptionOnceWithContext(
+				auditLogQuery.error,
+				{
+					feature: 'registry',
+					action: 'load_audit_log',
+					route: `/agent/${agent.ccaNumber}`,
+					agentId: agent._id
+				},
+				auditLogErrorCaptureState
+			);
+		}
+	});
+
+	$effect(() => {
 		let stale = false;
 		generateSigilFromKey(agent.publicKey)
 			.then((result) => {
 				if (!stale) sigilData = result;
 			})
-			.catch((e) => console.error(e));
+			.catch((error) => {
+				console.error(error);
+				captureExceptionWithContext(error, {
+					feature: 'sigil',
+					action: 'generate_agent_sigil',
+					route: `/agent/${agent.ccaNumber}`,
+					agentId: agent._id
+				});
+			});
 		return () => {
 			stale = true;
 		};

@@ -46,10 +46,11 @@ Keep it high-level - what changed and why, not implementation details. A `## Sum
 
 Detailed explanations of specific logic belong in inline PR comments on the relevant files, not in the description.
 
-**Every PR MUST include `Closes #<issue>` for each issue it fully addresses.** This is not optional — GitHub uses this keyword to auto-close issues on merge. Without it, issues stay open and tracking breaks.
+**Every PR MUST include a standalone closing keyword line for each linked issue.** This is not optional — GitHub uses this keyword to auto-close issues on merge. Without it, issues stay open and tracking breaks.
 
-- If the PR fully resolves an issue: `Closes #<number>`
+- If the PR fully resolves an issue: `Closes #<number>` (preferred)
 - If the PR partially addresses an issue: `Partial #<number>` (issue stays open)
+- Use `Fixes #<number>` only when specifically requested
 - Multiple issues: list each on its own line
 
 Also include:

@@ -19,11 +19,13 @@
 		SITE_URL,
 		TWITTER_CARD
 	} from '$lib/seo';
+	import { captureExceptionOnceWithContext } from '$lib/sentry';
 	import { SvelteMap } from 'svelte/reactivity';
 
 	let pages = new SvelteMap<string | null, Doc<'agents'>[]>();
 	let cursor: string | null = $state(null);
 	let loadingMore = $state(false);
+	let loadAgentsErrorCaptureState = $state({ lastCapturedError: null as unknown });
 
 	const currentPage = useQuery(api.agents.listAgents, () => ({
 		paginationOpts: { numItems: PAGE_SIZE, cursor }
@@ -39,6 +41,15 @@
 
 	$effect(() => {
 		if (currentPage.error) {
+			captureExceptionOnceWithContext(
+				currentPage.error,
+				{
+					feature: 'registry',
+					action: 'load_agents',
+					route: '/roll'
+				},
+				loadAgentsErrorCaptureState
+			);
 			console.error('Failed to load agents:', currentPage.error);
 			loadingMore = false;
 		}
