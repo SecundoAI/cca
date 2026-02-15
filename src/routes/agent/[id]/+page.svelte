@@ -70,6 +70,7 @@
 				if (!stale) sigilData = result;
 			})
 			.catch((error) => {
+				console.error(error);
 				captureExceptionWithContext(error, {
 					feature: 'sigil',
 					action: 'generate_agent_sigil',

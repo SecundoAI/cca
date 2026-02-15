@@ -21,21 +21,30 @@
 	let clipId = $state(`sigil-clip-${Math.random().toString(36).slice(2, 11)}`);
 
 	$effect(() => {
+		let stale = false;
+
 		if (hash) {
 			const hashBytes = sha256FromHex(hash);
 			sigilData = generateSigilFromHash(hashBytes);
 		} else if (key) {
 			generateSigilFromKey(key)
 				.then((data) => {
-					sigilData = data;
+					if (!stale) {
+						sigilData = data;
+					}
 				})
 				.catch((error) => {
+					console.error(error);
 					captureExceptionWithContext(error, {
 						feature: 'sigil',
 						action: 'generate_sigil_component'
 					});
 				});
 		}
+
+		return () => {
+			stale = true;
+		};
 	});
 </script>
 

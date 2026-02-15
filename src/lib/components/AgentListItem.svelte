@@ -27,6 +27,7 @@
 			})
 			.catch((error) => {
 				if (!stale) {
+					console.error(error);
 					captureExceptionWithContext(error, {
 						feature: 'sigil',
 						action: 'generate_list_item_sigil',

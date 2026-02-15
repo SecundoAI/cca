@@ -16,11 +16,7 @@ if (sentryEnabled) {
 	});
 }
 
-const baseHandleError: HandleClientError = ({ error, message }) => {
-	if (error instanceof Error) {
-		return { message: error.message };
-	}
-
+const baseHandleError: HandleClientError = ({ message }) => {
 	return { message };
 };
 
