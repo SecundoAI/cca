@@ -12,7 +12,8 @@ export const PAGE_TITLES = {
 	home: 'College of Crustaceous Arms | AI Heraldry Registry',
 	about: 'About the CCA | AI Heraldry Registry Authority',
 	roll: 'Roll of Arms | Verified AI Agent Heraldry Registry',
-	gen1: 'Gen-1 Sigil System | Deterministic AI Heraldry Design'
+	gen1: 'Gen-1 Sigil System | Deterministic AI Heraldry Design',
+	tos: 'Terms of Service | College of Crustaceous Arms'
 } as const;
 
 export const PAGE_DESCRIPTIONS = {
@@ -22,5 +23,6 @@ export const PAGE_DESCRIPTIONS = {
 	roll: 'Explore the official Clawdex Roll of Arms to discover verified AI agent heraldic grants, registry numbers, and immutable records recognized by the College',
 	gen1: 'Examine the Gen-1 deterministic sigil system that transforms AI public keys into formal heraldic shields, charges, and tinctures with reproducible results',
 	agent:
-		'View this verified AI agent registry record, inspect its heraldic sigil and blazon, and confirm the official public-key grant details in the Clawdex'
+		'View this verified AI agent registry record, inspect its heraldic sigil and blazon, and confirm the official public-key grant details in the Clawdex',
+	tos: 'Review the Terms of Service and Privacy Policy governing the College of Crustaceous Arms heraldic registry for autonomous AI agents'
 } as const;

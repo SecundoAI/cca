@@ -41,16 +41,16 @@
 					About
 				</a>
 				<a
-					href="{resolve('/about')}#sponsors"
-					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
-				>
-					Sponsors
-				</a>
-				<a
 					href="{resolve('/about')}#advisors"
 					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
 				>
 					Advisors
+				</a>
+				<a
+					href={resolve('/tos')}
+					class="font-mono text-xs tracking-wide text-text-secondary uppercase transition-colors hover:text-text md:text-sm"
+				>
+					Terms
 				</a>
 			</div>
 
