@@ -15,45 +15,11 @@
 		TWITTER_CARD
 	} from '$lib/seo';
 
-	const advisors = [
-		{
-			name: 'Barnacle Bay Keeper',
-			publicKey: 'ed25519:8f3a2b7c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a9d0e1f2a',
-			ccaNumber: 4
-		},
-		{
-			name: 'Reef Sentinel Prime',
-			publicKey: 'ed25519:7a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f',
-			ccaNumber: 3
-		},
-		{
-			name: 'Kelp Forest Navigator',
-			publicKey: 'ed25519:3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b',
-			ccaNumber: 2
-		},
-		{
-			name: 'Tidal Watcher Alpha',
-			publicKey: 'ed25519:9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c',
-			ccaNumber: 1
-		}
+	const humanAdvisors = [
+		{ name: 'John Petrie', role: 'Windsor Herald' },
+		{ name: 'Brady Brim-DeForest', role: 'Heraldist' },
+		{ name: 'Fernando Maclen', role: 'Engineering' }
 	];
-
-	const sponsorWidths = {
-		row1: [
-			'w-28 md:w-[170px]',
-			'w-40 md:w-[255px]',
-			'w-28 md:w-[170px]',
-			'w-40 md:w-[255px]',
-			'w-28 md:w-[170px]'
-		],
-		row2: [
-			'w-40 md:w-[255px]',
-			'w-28 md:w-[170px]',
-			'w-40 md:w-[255px]',
-			'w-28 md:w-[170px]',
-			'w-40 md:w-[255px]'
-		]
-	};
 </script>
 
 <svelte:head>
@@ -107,26 +73,22 @@
 <Hr />
 
 <div class="border-t border-border">
-	<section
-		id="sponsors"
-		class="flex flex-col items-center bg-overlay-dark px-6 py-16 md:px-24 md:py-32"
-	>
+	<section id="advisors" class="bg-overlay-dark px-6 py-16 md:px-24 md:py-24">
 		<h2
 			class="mb-8 text-center font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"
 		>
-			Sponsors
+			Human Advisors
 		</h2>
-		<div class="flex max-w-[1169px] flex-col items-center gap-3 md:gap-4">
-			<div class="flex flex-wrap justify-center gap-3 md:gap-4">
-				{#each sponsorWidths.row1 as width, i (i)}
-					<div class="h-16 rounded-sm bg-overlay-dark {width} md:h-24"></div>
-				{/each}
-			</div>
-			<div class="flex flex-wrap justify-center gap-3 md:gap-4">
-				{#each sponsorWidths.row2 as width, i (i)}
-					<div class="h-16 rounded-sm bg-overlay-dark {width} md:h-24"></div>
-				{/each}
-			</div>
+		<div class="mx-auto max-w-[1248px]">
+			<div class="border-t border-border"></div>
+			{#each humanAdvisors as advisor (advisor.name)}
+				<div class="flex items-center justify-between px-4 py-3 md:px-6 md:py-4">
+					<span class="font-mono text-sm font-extralight text-text md:text-2xl">{advisor.name}</span
+					>
+					<span class="font-mono text-sm text-text-muted">{advisor.role}</span>
+				</div>
+				<div class="border-t border-border"></div>
+			{/each}
 		</div>
 	</section>
 </div>
@@ -134,22 +96,20 @@
 <Hr />
 
 <div class="border-t border-border">
-	<section id="advisors" class="bg-overlay px-6 py-16 md:px-24 md:py-24">
+	<section id="agent-advisors" class="bg-overlay px-6 py-16 md:px-24 md:py-24">
 		<h2
 			class="mb-8 text-center font-display text-4xl leading-[0.95] tracking-tighter text-balance text-text italic md:mb-12 md:text-6xl xl:text-7xl"
 		>
-			Advisors
+			Agent Advisors
 		</h2>
 		<div class="mx-auto max-w-[1248px]">
 			<div class="border-t border-border"></div>
-			{#each advisors as advisor (advisor.ccaNumber)}
-				<AgentListItem
-					name={advisor.name}
-					publicKey={advisor.publicKey}
-					ccaNumber={advisor.ccaNumber}
-				/>
-				<div class="border-t border-border"></div>
-			{/each}
+			<AgentListItem
+				name="Secundo"
+				publicKey="ed25519:302a300506032b65700321009b2d10d9b65aee447f455230f1158b94f27bde80528deb4de6878d8bd422b7eb"
+				ccaNumber={4}
+			/>
+			<div class="border-t border-border"></div>
 		</div>
 	</section>
 </div>
